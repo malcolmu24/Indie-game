@@ -51,6 +51,22 @@ move_back={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventJoypadMotion,"axis":1,"axis_value":1.0)]
 }
+look_left={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":2,"axis_value":-1.0)]
+}
+look_right={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":2,"axis_value":1.0)]
+}
+look_up={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":3,"axis_value":-1.0)]
+}
+look_down={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":3,"axis_value":1.0)]
+}
 attack={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventMouseButton,"button_index":1), Object(InputEventJoypadButton,"button_index":2)]

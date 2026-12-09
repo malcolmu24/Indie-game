@@ -6,11 +6,13 @@ signal depleted
 
 @export_range(1, 10000) var maximum: int = 100
 
+var invulnerable: bool = false
+
 @onready var current: int = maximum
 
 
 func damage(hit: DamageInfo) -> void:
-	if current <= 0 or hit.amount <= 0:
+	if invulnerable or current <= 0 or hit.amount <= 0:
 		return
 	current = maxi(current - hit.amount, 0)
 	changed.emit(current, maximum)
