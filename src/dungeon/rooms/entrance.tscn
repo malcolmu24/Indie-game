@@ -91,8 +91,7 @@ mesh = SubResource("BoxMesh_9")
 shape = SubResource("BoxShape3D_10")
 
 [node name="Sign" type="Label3D" parent="."]
-position = Vector3(0, 2.4, -3.2)
-billboard = 1
+position = Vector3(0, 2.8, -3.2)
 pixel_size = 0.008
 font_size = 28
 outline_size = 10

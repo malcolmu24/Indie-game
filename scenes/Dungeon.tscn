@@ -121,8 +121,7 @@ position = Vector3(0, 0.04, 0)
 mesh = SubResource("BoxMesh_6")
 
 [node name="Room1Sign" type="Label3D" parent="."]
-position = Vector3(0, 2.4, -4.5)
-billboard = 1
+position = Vector3(0, 3, -4.5)
 pixel_size = 0.01
 font_size = 40
 outline_size = 10
@@ -130,27 +129,24 @@ modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 1"
 
 [node name="Room2Sign" type="Label3D" parent="."]
-position = Vector3(-3.6, 2.4, -24)
-billboard = 1
-pixel_size = 0.015
+position = Vector3(-3.6, 3, -24)
+pixel_size = 0.01
 font_size = 40
 outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 2"
 
 [node name="Room3Sign" type="Label3D" parent="."]
-position = Vector3(3.6, 2.4, -24)
-billboard = 1
-pixel_size = 0.015
+position = Vector3(3.6, 3, -24)
+pixel_size = 0.01
 font_size = 40
 outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 3 (OPTIONAL)"
 
 [node name="ExtractSign" type="Label3D" parent="."]
-position = Vector3(0, 2.9, -28.2)
-billboard = 1
-pixel_size = 0.015
+position = Vector3(0, 3, -28.2)
+pixel_size = 0.01
 font_size = 40
 outline_size = 10
 modulate = Color(0.4, 1, 0.55, 1)
