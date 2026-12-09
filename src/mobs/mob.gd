@@ -68,14 +68,16 @@ func _update_combat(delta: float) -> void:
 				return
 			if _visual != null and not offset.is_zero_approx():
 				_visual.rotation.y = atan2(-offset.x, -offset.z)
+			var clear_path: bool = _has_clear_strike()
 			if (
 				offset.length() <= definition.attack_reach + definition.lunge_speed * 0.1
-				and _has_clear_strike()
+				and clear_path
 			):
 				_aim = offset.normalized()
 				_set_phase(Phase.WINDUP, definition.windup_seconds)
 			else:
-				_advance(_approach_velocity(offset), delta)
+				var heading: Vector3 = _chase_heading(offset)
+				_advance(_approach_velocity(heading, clear_path), delta)
 		Phase.WINDUP:
 			if _time_left <= 0.0:
 				_struck = false
@@ -104,7 +106,7 @@ func _update_combat(delta: float) -> void:
 				_set_phase(Phase.CHASE, 0.0)
 
 
-func _approach_velocity(offset: Vector3) -> Vector3:
+func _approach_velocity(offset: Vector3, allow_lateral: bool = true) -> Vector3:
 	var forward: Vector3 = offset.normalized()
 	var side: Vector3 = forward.cross(Vector3.UP)
 	var lateral: float = 0.0
@@ -122,6 +124,8 @@ func _approach_velocity(offset: Vector3) -> Vector3:
 			pace = 0.75 + 0.25 * sin(_elapsed * 13.0)
 		MobDef.Movement.STOMP:
 			pace = 0.7 + 0.3 * cos(_elapsed * 5.0)
+	if not allow_lateral:
+		lateral = 0.0
 	return (forward * (1.0 - absf(lateral) * 0.6) + side * lateral) * pace * definition.chase_speed
 
 
@@ -135,6 +139,15 @@ func _advance(heading: Vector3, delta: float) -> void:
 	if chase_bounds.has_area():
 		global_position.x = clampf(global_position.x, chase_bounds.position.x, chase_bounds.end.x)
 		global_position.z = clampf(global_position.z, chase_bounds.position.y, chase_bounds.end.y)
+
+
+## Follows the baked navmesh around cover; steers straight at the target without one.
+func _chase_heading(offset: Vector3) -> Vector3:
+	if navigation == null:
+		return offset.normalized()
+	navigation.target_position = target.global_position
+	var step: Vector3 = (navigation.get_next_path_position() - global_position).slide(Vector3.UP)
+	return step.normalized() if step.length() > 0.05 else offset.normalized()
 
 
 func _in_room(point: Vector3) -> bool:

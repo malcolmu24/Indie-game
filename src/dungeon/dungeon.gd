@@ -20,6 +20,8 @@ var _extraction_in_range: bool = false
 @onready var _hud: DungeonHUD = %HUD
 @onready var _exit: Interactable = %Extraction
 @onready var _gate: StaticBody3D = %JunctionGate
+@onready var _entrance_gate: StaticBody3D = %EntranceGate
+@onready var _entrance_gate_shape: CollisionShape3D = %EntranceGateShape
 
 
 func configure(config: RunConfig) -> void:
@@ -100,7 +102,14 @@ func _on_player_depleted() -> void:
 
 func _on_room_entered(body: Node3D, room: EncounterRoom) -> void:
 	if body == _player and _room_ids.has(room.room_id):
+		if room.room_id == _room_ids[0]:
+			_seal_entrance.call_deferred()
 		_spawn_room.call_deferred(room)
+
+
+func _seal_entrance() -> void:
+	_entrance_gate.show()
+	_entrance_gate_shape.disabled = false
 
 
 func _spawn_room(room: EncounterRoom) -> void:

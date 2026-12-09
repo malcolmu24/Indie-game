@@ -4,6 +4,7 @@ const PLAYER_SCENE: PackedScene = preload("res://src/player/placeholder_player.t
 const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon.tscn")
 const SKITTER: MobDef = preload("res://data/mobs/skitter.tres")
 const BRUTE: MobDef = preload("res://data/mobs/brute.tres")
+const ENTRANCE_INNER_HALF: float = 3.85
 
 
 func test_placeholder_sword_hits_nearby_mob_only() -> void:
@@ -33,16 +34,18 @@ func test_dungeon_player_stays_on_floor_when_moving_into_the_edge() -> void:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	add_child(dungeon)
 	var player: Player = dungeon.get_node("Player") as Player
-	var edge: Vector2 = player.movement_bounds.end
-	player.position = Vector3(edge.x - 0.05, 0.0, edge.y - 0.05)
+	var entrance: Node3D = dungeon.get_node("Level/Entrance") as Node3D
+	player.global_position = entrance.global_position + Vector3(3.0, 0.0, 3.0)
 	Input.action_press(&"move_right")
 	Input.action_press(&"move_back")
-	for frame: int in range(6):
+	for frame: int in range(12):
 		await get_tree().physics_frame
 	Input.action_release(&"move_right")
 	Input.action_release(&"move_back")
-	assert_float(player.position.x).is_equal_approx(edge.x, 0.001)
-	assert_float(player.position.z).is_equal_approx(edge.y, 0.001)
+	var local: Vector3 = entrance.to_local(player.global_position)
+	assert_float(local.x).is_less(ENTRANCE_INNER_HALF)
+	assert_float(local.z).is_less(ENTRANCE_INNER_HALF)
+	assert_float(player.global_position.y).is_equal_approx(0.0, 0.05)
 
 
 func test_sword_whiffs_behind_the_player() -> void:
@@ -86,6 +89,7 @@ func test_brute_slam_can_connect_just_outside_its_chase_boundary() -> void:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	add_child(dungeon)
 	var player: Player = dungeon.get_node("Player")
+	player.position.z = 2.5
 	var brute: Mob = _add_mob(dungeon, BRUTE, Vector3(0, 0, 1.5))
 	brute.chase_bounds = Rect2(-2, 0, 4, 3.0)
 	brute.target = player

@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon.tscn")
 const DEFINITION: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres")
 const CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
+const SIDE_ROOM_BACK: Vector3 = Vector3(0, 0, -5)
 
 var _results: Array[RunResult] = []
 var _dungeon: Dungeon
@@ -29,21 +30,21 @@ func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void
 	var config: RunConfig = _start()
 	assert_int(_dungeon.run_seed()).is_equal(config.seed)
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Seed: 19")
-	await _move_to(Vector3(0, 0, -13))
+	await _move_to(_point("Extraction"))
 	_interact()
 	assert_array(_results).is_empty()
 
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	assert_int(_encounters.get_child_count()).is_equal(2)
 	_kill_encounter()
-	await _move_to(Vector3(0, 0, 0))
+	await _move_to(_point("Level/Junction"))
 	assert_object(_dungeon.get_node_or_null("JunctionGate")).is_null()
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	assert_int(_encounters.get_child_count()).is_equal(0)
 	_interact()
 	assert_array(_results).is_empty()
 	assert_int(GameState.gold).is_equal(7)
-	await _move_to(Vector3(0, 0, -13))
+	await _move_to(_point("Extraction"))
 	_interact()
 	_interact()
 
@@ -61,12 +62,12 @@ func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void
 
 func test_death_after_quota_discards_pending_progress_and_offers_recovery() -> void:
 	var config: RunConfig = _start(CLEAR)
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	_kill_encounter()
-	await _move_to(Vector3(-3, 0, -18))
+	await _move_to(_point("Level/Rooms/Room2"))
 	assert_int(_encounters.get_child_count()).is_equal(2)
 	_kill_encounter()
-	await _move_to(Vector3(0, 0, -13))
+	await _move_to(_point("Extraction"))
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Clear quota: 4 / 4")
 	_damage(_player.health, 100)
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Run rewards lost")
@@ -108,13 +109,13 @@ func test_tonic_restores_up_to_35_hp_once_and_updates_the_hud() -> void:
 
 func test_mobs_can_reach_the_back_of_both_side_rooms() -> void:
 	_start()
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	_kill_encounter()
-	for x: float in [-2.2, 2.2]:
-		await _move_to(Vector3(x, 0, -13))
-		await _move_to(Vector3(x, 0, -22))
+	for room_path: NodePath in [^"Level/Rooms/Room2", ^"Level/Rooms/Room3"]:
+		var room: Node3D = _dungeon.get_node(room_path) as Node3D
+		await _move_to(room.global_position)
 		assert_int(_encounters.get_child_count()).is_equal(2)
-		await _move_to(Vector3(x, 0, -23.5))
+		await _move_to(room.to_global(SIDE_ROOM_BACK))
 		assert_bool(_player.is_on_floor()).is_true()
 		var hp: int = _player.health.current
 		for frame: int in range(180):
@@ -144,6 +145,10 @@ func _move_to(point: Vector3) -> void:
 	_player.position = point
 	for frame: int in range(4):
 		await get_tree().physics_frame
+
+
+func _point(path: NodePath) -> Vector3:
+	return (_dungeon.get_node(path) as Node3D).global_position
 
 
 func _kill_encounter() -> void:

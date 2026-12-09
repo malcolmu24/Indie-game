@@ -33,13 +33,13 @@ func test_every_species_can_hit_and_only_goblin_retreats_after_contact() -> void
 	add_child(arena)
 	var player: Player = arena.get_node("Player")
 	for definition: MobDef in TABLE.mobs:
-		var mob: Mob = _create(arena, definition, Vector3(0, 0, 1.7))
+		var mob: Mob = _create(arena, definition, player.position + Vector3.FORWARD * 0.8)
 		mob.target = player
 		for frame: int in ceili((definition.windup_seconds + 0.38) * 60.0):
 			await get_tree().physics_frame
 		assert_int(player.health.current).is_equal(100 - definition.attack_damage)
 		if definition.movement == MobDef.Movement.SKIRMISH:
-			assert_float(mob.position.z).is_less(1.5)
+			assert_float(mob.position.z).is_less(player.position.z - 1.0)
 		mob.queue_free()
 		player.health.heal(100)
 		await get_tree().physics_frame
