@@ -5,14 +5,7 @@
 [ext_resource type="Script" path="res://src/core/hitbox.gd" id="3"]
 [ext_resource type="Script" path="res://src/core/damage_info.gd" id="4"]
 [ext_resource type="Script" path="res://src/core/state_machine.gd" id="5"]
-
-[sub_resource type="StandardMaterial3D" id="Material"]
-albedo_color = Color(0.27, 0.71, 0.87, 1)
-
-[sub_resource type="CapsuleMesh" id="Mesh"]
-material = SubResource("Material")
-radius = 0.35
-height = 1.4
+[ext_resource type="PackedScene" path="res://src/player/character/modular_character.tscn" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.35
@@ -32,9 +25,7 @@ state_machine = NodePath("StateMachine")
 sword = NodePath("Sword")
 health = NodePath("Health")
 
-[node name="Capsule" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.7, 0)
-mesh = SubResource("Mesh")
+[node name="ModularCharacter" parent="." instance=ExtResource("6")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.7, 0)
