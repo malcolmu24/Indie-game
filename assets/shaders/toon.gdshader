@@ -13,6 +13,9 @@ uniform vec3 emission : source_color = vec3(0.0);
 uniform int outline_class : hint_range(0, 3) = 3;
 // Marks this surface as a gradient that the post-process may Bayer-dither.
 uniform bool gradient_dither = false;
+// Palette ramp (0-7, art-bible order) whose step-1 swatch outlines this surface; -1 takes it
+// per texel from the unlit albedo, so lighting and fog never change the outline ramp.
+uniform int outline_ramp : hint_range(-1, 7) = -1;
 uniform bool vertical_gradient = false;
 uniform vec4 gradient_bottom : source_color = vec4(1.0);
 uniform vec4 gradient_top : source_color = vec4(1.0);
@@ -36,7 +39,8 @@ void fragment() {
 	EMISSION = emission;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
-	ROUGHNESS = encode_surface(outline_class, gradient_dither);
+	int ramp = outline_ramp >= 0 ? outline_ramp : palette_index(linear_to_srgb(color)) / 8;
+	ROUGHNESS = encode_surface(outline_class, gradient_dither, ramp);
 }
 
 void light() {

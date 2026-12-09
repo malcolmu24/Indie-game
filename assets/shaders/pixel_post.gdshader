@@ -1,8 +1,9 @@
 // Full-screen post-process for the 640x360 world SubViewport. Order per docs/art-tech-spec.md:
 // depth fog -> 1px colored depth/normal outlines -> 4x4 Bayer dither (gradient/fog masks only)
 // -> 64-color master palette LUT.
-// Lives on a 2x2 QuadMesh under the camera. It reads the opaque pass, so world VFX should use
-// opaque or alpha-scissor materials to be quantized.
+// Lives on a 2x2 QuadMesh under the camera. Its material has render_priority -128, so it draws
+// first in the transparent pass over the opaque copy, and alpha-blended VFX composite on top;
+// pixel_present.gdshader then snaps the composite to the palette at presentation.
 shader_type spatial;
 render_mode unshaded, fog_disabled, depth_draw_never, depth_test_disabled, cull_disabled;
 
@@ -11,10 +12,6 @@ render_mode unshaded, fog_disabled, depth_draw_never, depth_test_disabled, cull_
 uniform sampler2D screen_texture : hint_screen_texture, filter_nearest;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 uniform sampler2D normal_roughness_texture : hint_normal_roughness_texture, filter_nearest;
-// Baked by tools/bake_palette_lut.gd from MasterPalette. Raw (non-color) data.
-uniform sampler2D palette_lut : filter_nearest;
-uniform sampler2D master_palette : filter_nearest;
-uniform int lut_size = 32;
 
 uniform bool outlines_enabled = true;
 // World units a neighbor must be farther than this pixel for a silhouette edge.
@@ -31,8 +28,8 @@ uniform float fog_start = 18.0;
 uniform float fog_end = 40.0;
 uniform float fog_max : hint_range(0.0, 1.0) = 0.0;
 
-// 0 final, 1 view depth, 2 surface code, 3 outline mask, 4 dither mask.
-uniform int debug_view : hint_range(0, 4) = 0;
+// 0 final, 1 view depth, 2 surface code, 3 outline mask, 4 dither mask, 5 outline ramp.
+uniform int debug_view : hint_range(0, 5) = 0;
 
 const int BAYER_4X4[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 const ivec2 NEIGHBORS[4] = ivec2[](ivec2(-1, 0), ivec2(0, -1), ivec2(1, 0), ivec2(0, 1));
@@ -57,12 +54,6 @@ vec4 normal_roughness(ivec2 pixel, ivec2 size) {
 	return vec4(normalize(packed.xyz * 2.0 - 1.0), packed.w);
 }
 
-int palette_index(vec3 srgb) {
-	ivec3 cell = ivec3(round(clamp(srgb, 0.0, 1.0) * float(lut_size - 1)));
-	float encoded = texelFetch(palette_lut, ivec2(cell.b * lut_size + cell.r, cell.g), 0).r;
-	return int(round(encoded * 255.0 / 4.0));
-}
-
 void fragment() {
 	ivec2 pixel = ivec2(FRAGCOORD.xy);
 	ivec2 size = textureSize(screen_texture, 0);
@@ -72,7 +63,9 @@ void fragment() {
 	bool sky = depth_raw <= 0.0;
 	float depth = view_depth(depth_raw, pixel, size, INV_PROJECTION_MATRIX);
 	vec4 surface = normal_roughness(pixel, size);
-	int code = sky ? 2 : decode_surface(surface.w);
+	int tag = sky ? 16 : decode_surface(surface.w);
+	int code = tag / 8;
+	int ramp = tag % 8;
 	int outline_class = code / 2;
 	bool gradient_mask = !sky && (code % 2) == 0;
 
@@ -109,8 +102,7 @@ void fragment() {
 	bool dither_mask = !edge && outline_class != OUTLINE_ACTOR && (gradient_mask || fog > 0.0);
 	int index;
 	if (edge) {
-		int owner = palette_index(srgb);
-		index = owner - owner % 8;
+		index = ramp * 8;
 	} else {
 		if (dither_enabled && dither_mask) {
 			float threshold = (float(BAYER_4X4[(pixel.y % 4) * 4 + pixel.x % 4]) + 0.5) / 16.0;
@@ -118,7 +110,7 @@ void fragment() {
 		}
 		index = palette_index(srgb);
 	}
-	vec3 color = srgb_to_linear(texelFetch(master_palette, ivec2(index % 8, index / 8), 0).rgb);
+	vec3 color = srgb_to_linear(palette_color(index));
 	if (debug_view == 1) {
 		color = vec3(fract(depth / 10.0));
 	} else if (debug_view == 2) {
@@ -127,6 +119,8 @@ void fragment() {
 		color = vec3(edge ? 1.0 : 0.0);
 	} else if (debug_view == 4) {
 		color = vec3(dither_mask ? 1.0 : 0.0);
+	} else if (debug_view == 5) {
+		color = srgb_to_linear(palette_color(ramp * 8 + 4));
 	}
 	ALBEDO = color;
 }
