@@ -54,6 +54,23 @@ func test_sword_reports_only_real_damage_and_uses_the_lost_hp() -> void:
 	assert_array(amounts).is_equal([5])
 
 
+func test_reduced_effects_shortcut_toggles_hud_and_combat_feedback() -> void:
+	var dungeon: Dungeon = _make_dungeon()
+	var hud: DungeonHUD = dungeon.get_node("%HUD")
+	var feedback: CombatFeedback = dungeon.get_node("%CombatFeedback")
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_R
+	key.pressed = true
+	get_viewport().push_input(key)
+	assert_bool(hud.reduced_effects and feedback.reduced_effects).is_true()
+
+	var button: InputEventJoypadButton = InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_BACK
+	button.pressed = true
+	get_viewport().push_input(button)
+	assert_bool(hud.reduced_effects or feedback.reduced_effects).is_false()
+
+
 func test_spawn_cue_uses_the_same_seeded_room_anchors() -> void:
 	var dungeon: Dungeon = _make_dungeon()
 	var player: Player = dungeon.get_node("Player")

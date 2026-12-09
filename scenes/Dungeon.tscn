@@ -66,6 +66,15 @@ albedo_color = Color(0.15, 0.65, 0.34, 1)
 material = SubResource("ExtractionMaterial")
 size = Vector3(2.6, 0.08, 2.15)
 
+[sub_resource type="InputEventKey" id="ReducedEffectsKey"]
+physical_keycode = 82
+
+[sub_resource type="InputEventJoypadButton" id="ReducedEffectsPad"]
+button_index = 4
+
+[sub_resource type="Shortcut" id="ReducedEffectsShortcut"]
+events = [SubResource("ReducedEffectsKey"), SubResource("ReducedEffectsPad")]
+
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1")
 
@@ -296,6 +305,7 @@ unique_name_in_owner = true
 [node name="ReducedEffects" type="CheckButton" parent="UI/RunPanel"]
 layout_mode = 2
 focus_mode = 0
-text = "Reduced effects"
+shortcut = SubResource("ReducedEffectsShortcut")
+text = "Reduced effects: R / View"
 
 [connection signal="toggled" from="UI/RunPanel/ReducedEffects" to="." method="_on_reduced_effects_toggled"]
