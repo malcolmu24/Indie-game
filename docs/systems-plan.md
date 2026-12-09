@@ -198,10 +198,9 @@ that progress survives without duplicate payouts.
 - Use the linked Steam demo app's own App ID and Windows depot. Keep
   Spacewar (App ID 480) for local testing only, out of distributed builds.
 - The [Steam deploy workflow](../.github/workflows/steam-deploy.yml) is a
-  disabled stub. Once Malcolm has registered the Steamworks account and
-  paid the approved fee, and Marcus has the demo App ID, depot, credentials,
-  and release approval, wire a protected `demo-v*` tag job to upload the
-  exact tested Windows artifact. Pin SteamCMD, pass the app/depot build
+  disabled stub. Once the demo App ID is issued and Marcus has the depot,
+  credentials, and release approval, wire a protected `demo-v*` tag job to
+  upload the exact tested Windows artifact. Pin SteamCMD, pass the app/depot build
   descriptors to SteamPipe, and record the BuildID against the tag, commit,
   and artifact checksum. Do not rebuild for upload.
 - Configure one Windows content depot and launch entry. Stage uploads on
@@ -214,10 +213,10 @@ that progress survives without duplicate payouts.
   or logs. Do not automate public release from branch pushes.
 - Keep the last known-good build selectable for rollback and test save
   compatibility before rolling back a schema change.
-- Malcolm approved the **US$100 Steam Direct fee**. Malcolm alone registers
-  the Steamworks account and pays the fee; Nora tracks that action and
-  confirms completion. Upload stays blocked until that prerequisite and
-  the Steamworks setup above are confirmed.
+- Malcolm paid the **US$100 Steam Direct fee** on Dec 9. His Steamworks
+  identity check is processing, and the demo App ID is pending. Nora tracks
+  onboarding; upload remains blocked until the App ID is issued and the
+  Steamworks setup above is confirmed.
 - The budget is **$1,000, flexible by need**. The $100 social boost, Aseprite
   (~$20), and car SFX are not approved and are not dependencies. Route any
   new spend through Nora for Malcolm's approval.
@@ -249,7 +248,7 @@ that progress survives without duplicate payouts.
 | Marcus | Godot scaffold, Windows export/runtime integration, demo App ID and release flow. |
 | Priya (gameplay routing) | Combat/run event hooks, negotiation feel, interactions, HUD behavior and tuning. |
 | Lena (levels routing) | Three-room layout, spawn anchors, and extraction placement. |
-| Nora → Malcolm | Nora tracks registration and the approved fee; Malcolm registers and pays and approves any new spend. |
+| Nora → Malcolm | Nora tracks Steamworks onboarding; Malcolm approves any new spend. |
 
 ### Verification priorities
 
