@@ -405,7 +405,10 @@ albedo_color = Color(0.61, 0.4, 0.19, 1)
 material = SubResource("StandardMaterial3D_107")
 size = Vector3(4.5, 4.5, 0.2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_109"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_109"]
+size = Vector3(4.5, 4.5, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_110"]
 material = SubResource("StandardMaterial3D_86")
 size = Vector3(0.6, 0.6, 0.6)
 
@@ -920,7 +923,7 @@ shape = SubResource("BoxShape3D_71")
 [node name="Prompt" type="Label3D" parent="Districts/Glassworks/KilnOffice"]
 position = Vector3(0, 2.6, 0)
 billboard = 1
-pixel_size = 0.012
+pixel_size = 0.006
 font_size = 32
 outline_size = 10
 modulate = Color(0.9569, 0.9412, 0.8863, 1)
@@ -942,7 +945,7 @@ shape = SubResource("BoxShape3D_71")
 [node name="Prompt" type="Label3D" parent="Districts/Glassworks/CoatShop"]
 position = Vector3(0, 2.6, 0)
 billboard = 1
-pixel_size = 0.012
+pixel_size = 0.006
 font_size = 32
 outline_size = 10
 modulate = Color(0.9569, 0.9412, 0.8863, 1)
@@ -1194,9 +1197,14 @@ mesh = SubResource("BoxMesh_105")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/Lintel"]
 shape = SubResource("BoxShape3D_106")
 
-[node name="Gate" type="MeshInstance3D" parent="CanalGateArch"]
-position = Vector3(0, 2.25, 0.3)
+[node name="Gate" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+position = Vector3(0, 2.25, -0.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/Gate"]
 mesh = SubResource("BoxMesh_108")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/Gate"]
+shape = SubResource("BoxShape3D_109")
 
 [node name="Sign" type="Label3D" parent="CanalGateArch"]
 position = Vector3(0, 6.6, -0.6)
@@ -1222,7 +1230,7 @@ shape = SubResource("BoxShape3D_71")
 [node name="Prompt" type="Label3D" parent="CanalGate"]
 position = Vector3(0, 2.6, 0)
 billboard = 1
-pixel_size = 0.012
+pixel_size = 0.006
 font_size = 32
 outline_size = 10
 modulate = Color(0.9569, 0.9412, 0.8863, 1)
@@ -1245,7 +1253,7 @@ shape = SubResource("BoxShape3D_102")
 
 [node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp1"]
 position = Vector3(0, 1.7, 0)
-mesh = SubResource("BoxMesh_109")
+mesh = SubResource("BoxMesh_110")
 
 [node name="Lamp2" type="StaticBody3D" parent="WatchLamps"]
 position = Vector3(156.5, 1.5, -65)
@@ -1258,7 +1266,7 @@ shape = SubResource("BoxShape3D_102")
 
 [node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp2"]
 position = Vector3(0, 1.7, 0)
-mesh = SubResource("BoxMesh_109")
+mesh = SubResource("BoxMesh_110")
 
 [node name="Lamp3" type="StaticBody3D" parent="WatchLamps"]
 position = Vector3(163.5, 1.5, -85)
@@ -1271,7 +1279,7 @@ shape = SubResource("BoxShape3D_102")
 
 [node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp3"]
 position = Vector3(0, 1.7, 0)
-mesh = SubResource("BoxMesh_109")
+mesh = SubResource("BoxMesh_110")
 
 [node name="Lamp4" type="StaticBody3D" parent="WatchLamps"]
 position = Vector3(156.5, 1.5, -105)
@@ -1284,7 +1292,7 @@ shape = SubResource("BoxShape3D_102")
 
 [node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp4"]
 position = Vector3(0, 1.7, 0)
-mesh = SubResource("BoxMesh_109")
+mesh = SubResource("BoxMesh_110")
 
 [node name="Player" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true
