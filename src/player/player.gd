@@ -35,6 +35,8 @@ func _ready() -> void:
 		_character = character_scene.instantiate() as Node3D
 		$Visual/Placeholder.hide()
 		_visual.add_child(_character)
+		if _character is ModularCharacter:
+			(_character as ModularCharacter).apply_appearance(GameState.appearance)
 		_uses_attack_window = _character.has_signal(&"attack_hit_window")
 		if _uses_attack_window:
 			_character.connect(&"attack_hit_window", _on_attack_hit_window)
@@ -47,7 +49,6 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"dodge"):
 		_dodge_pending = true
 		get_viewport().set_input_as_handled()
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"attack"):
@@ -76,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = heading.z * speed
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	var previous_position: Vector3 = position
 	move_and_slide()
 	if movement_bounds.has_area():
 		position.x = clampf(position.x, movement_bounds.position.x, movement_bounds.end.x)
@@ -84,7 +86,9 @@ func _physics_process(delta: float) -> void:
 		var locomotion_state: StringName = &"move" if not movement.is_zero_approx() else &"idle"
 		state_machine.transition(&"dodge" if dodging else locomotion_state)
 	if _character != null and _character.has_method(&"set_locomotion"):
-		_character.call(&"set_locomotion", 0.0 if dodging else movement.length())
+		var planar_speed: float = (position - previous_position).slide(Vector3.UP).length() / delta
+		var blend: float = 0.5 * clampf(planar_speed / maxf(walk_speed, 0.001), 0.0, 1.0)
+		_character.call(&"set_locomotion", 0.0 if dodging else blend)
 	if _attack_pending and not dodging:
 		attack_requested.emit()
 		_play_character_action(&"play_attack")
