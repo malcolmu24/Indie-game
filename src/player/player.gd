@@ -62,14 +62,14 @@ func _apply_appearance(appearance: CharacterAppearance) -> void:
 	(_character as ModularCharacter).apply_appearance(appearance)
 
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"dodge"):
+		var focused: BaseButton = get_viewport().gui_get_focus_owner() as BaseButton
+		if focused != null and not focused.disabled and event.is_action_pressed(&"ui_accept"):
+			return
 		_dodge_pending = true
 		get_viewport().set_input_as_handled()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"attack"):
+	elif event.is_action_pressed(&"attack"):
 		_attack_pending = true
 	elif event.is_action_pressed(&"use_item"):
 		use_tonic()

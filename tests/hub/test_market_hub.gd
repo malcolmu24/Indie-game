@@ -100,6 +100,27 @@ func test_glassworks_fronts_emit_their_hooks() -> void:
 	assert_array(opened).is_equal(["office", "shop"])
 
 
+func test_space_activates_focused_office_button_instead_of_dodging() -> void:
+	GameState.add_xp(40)
+	var hub: MarketHub = _make("")
+	var office: PlayerInteractable = hub.get_node("%KilnOffice")
+	var player: Player = hub.get_node("%Player")
+	var dodges: Array[bool] = []
+	player.dodge_cooldown_changed.connect(dodges.append)
+	await _walk_to(hub, office)
+	_press(office)
+	for pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = KEY_SPACE
+		event.physical_keycode = KEY_SPACE
+		event.pressed = pressed
+		get_viewport().push_input(event)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_object(GameState.active_contract).is_same(MarketHub.LEONA_CLEAR)
+	assert_array(dodges).is_empty()
+
+
 func test_canal_gate_fades_without_collapsing_the_camera_arm() -> void:
 	var hub: MarketHub = _make("Extracted")
 	var player: Player = hub.get_node("%Player")
