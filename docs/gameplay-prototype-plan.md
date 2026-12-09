@@ -59,10 +59,10 @@ Can a player learn to fight, decide to leave a dungeon alive, and see that survi
 
 ### Mechanics and knobs
 
-- Enter a small authored layout with visible landmarks and one marked exit. Choose spawns randomly from authored, reachable slots; use the same eligible enemy pool whether or not a contract is active. Keep at least the required number of target mobs available for a contract; do not roll a run with an impossible objective.
-- Generate a new seed per run; retain the seed and selected slots for replay. Exclude slots too close to entry or the exit interaction zone. Start with a cap of two active mobs per encounter and three mobs total; vary the eligible slots between seeds, not the level geometry.
+- Enter a small authored layout with visible landmarks and one marked exit. Choose spawns randomly from authored, reachable slots. Ignore contract state and what the player is looking for: use the same enemy pool, slots and random rolls, with no target weighting or rerolls.
+- Generate a new seed per run; retain the seed and selected slots for replay. Exclude slots too close to entry or the exit interaction zone. Start with two to three mobs per run regardless of contract state and a cap of two active mobs per encounter; vary the selected slots between seeds, not the level geometry.
 - Count kills in pending run state. Interact at the exit while alive to end the run and bank Slayer Rank from kills. With an active contract and its kill target met, bank its gold and faction reputation in the same extraction. Allow early extraction without a contract payout; the player can retry the contract. Death returns to the hub without pending rewards and preserves everything already banked.
-- Start at Rank 0. For the demo, one extracted kill raises Rank enough to unlock the first contract; that contract requires two kills plus extraction. Cap its payout to one successful completion. The payout covers exactly one demo-car purchase at initial tuning.
+- Start at Rank 0. For the demo, one extracted kill raises Rank enough to unlock the first contract; that contract requires two kills plus extraction. Any mob counts because there is only one enemy archetype. Set the kill target at or below the dungeon’s minimum spawn count, never the other way around. Cap its payout to one successful completion. The payout covers exactly one demo-car purchase at initial tuning.
 - Show eligible contracts in the hub, kill progress during a run, and an end-of-run recap that distinguishes banked Rank, gold and reputation from lost run progress.
 
 ### Controls
@@ -79,7 +79,7 @@ Can a player learn to fight, decide to leave a dungeon alive, and see that survi
 
 ### Acceptance and limits
 
-- Check 20 fixed seeds: at least two different valid slot layouts, no enemy in the entry/exit exclusion areas, no unreachable target and enough eligible mobs for the contract every time. Same seed and configuration reproduce the layout.
+- Check 20 fixed seeds with and without an active contract: the same seed and dungeon configuration must produce identical spawn counts, mob types and slots in both cases. Across seeds, see at least two different valid slot layouts, with no enemies in entry/exit exclusion areas or unreachable slots.
 - Test non-contract extraction, extraction below the kill target, successful contract extraction, death and repeat interaction. Only live extraction banks rank; only live extraction with the objective met pays the contract once. Failed runs leave prior banked state unchanged.
 - Aim for 3–5 minutes per run. At least four of five first-time players can identify the exit and explain what is lost on death after playing one run.
 - Out: procedural layouts, dungeon biomes, endless spawns, drops and consumable economy, multiple contracts, persistent saves, and extraction timers.
@@ -155,7 +155,7 @@ Can a player learn to fight, decide to leave a dungeon alive, and see that survi
 
 ## Marcus’s engine gate
 
-Design, paper tests, control maps, greybox sketches and asset briefs can continue now. No gameplay code or engine-specific implementation before Marcus chooses the engine. Unity, Godot and Unreal are examples, not recommendations.
+Design, paper tests, control maps, greybox sketches and asset briefs can continue now. No gameplay code or engine-specific implementation before Marcus chooses the engine. Marcus owns project scaffolding once Malcolm approves the engine. Unity, Godot and Unreal are examples, not recommendations.
 
 | Engine-sensitive decision | What changes after the pick |
 | --- | --- |
