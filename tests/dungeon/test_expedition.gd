@@ -94,6 +94,24 @@ func test_tonic_restores_up_to_35_hp_once_and_updates_the_hud() -> void:
 	assert_int(_player.health.current).is_equal(85)
 
 
+func test_mobs_can_reach_the_back_of_both_side_rooms() -> void:
+	_start()
+	await _move_to(Vector3(0, 0, -4))
+	_kill_encounter()
+	for x: float in [-2.2, 2.2]:
+		await _move_to(Vector3(x, 0, -13))
+		await _move_to(Vector3(x, 0, -22))
+		assert_int(_encounters.get_child_count()).is_equal(2)
+		await _move_to(Vector3(x, 0, -23.5))
+		assert_bool(_player.is_on_floor()).is_true()
+		var hp: int = _player.health.current
+		for frame: int in range(100):
+			await get_tree().physics_frame
+		assert_int(_player.health.current).is_less(hp)
+		_kill_encounter()
+		_player.health.heal(100)
+
+
 func _start(contract: ContractDef = null) -> RunConfig:
 	var config := RunConfig.new()
 	config.dungeon = DEFINITION

@@ -221,7 +221,7 @@ collision_layer = 0
 script = ExtResource("5")
 room_id = 2
 anchors = [NodePath("Slot1"), NodePath("Slot2")]
-chase_bounds = Rect2(-7.5, -22.5, 7, 7)
+chase_bounds = Rect2(-8, -24, 7.85, 9)
 
 [node name="Trigger" type="CollisionShape3D" parent="Rooms/Room2"]
 shape = SubResource("BranchTrigger")
@@ -238,7 +238,7 @@ collision_layer = 0
 script = ExtResource("5")
 room_id = 3
 anchors = [NodePath("Slot1"), NodePath("Slot2")]
-chase_bounds = Rect2(0.5, -22.5, 7, 7)
+chase_bounds = Rect2(0.15, -24, 7.85, 9)
 
 [node name="Trigger" type="CollisionShape3D" parent="Rooms/Room3"]
 shape = SubResource("BranchTrigger")
