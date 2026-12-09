@@ -6,15 +6,15 @@
 
 ## Demo scope
 
-Deliver one complete loop from the [demo GDD](https://github.com/malcolmu24/Indie-game/pull/11): start in the Market, clear rooms in a fixed three-room dungeon, and extract alive to earn Slayer Rank and gold. Unlock Leona Valli's repeatable Clear job at Proven, earn reputation and fresh proof, and use the spinner to negotiate her trade deal. Higher reputation widens the Sign sector. A win posts the deal on a static board; a miss does not block the ending.
+Deliver one complete loop from the [demo GDD](https://github.com/malcolmu24/Indie-game/pull/11): start in the Market, clear rooms in a fixed three-room dungeon, and extract alive to earn Slayer Rank and gold. At Proven, unlock the repeatable Clear job from Leona Valli, the Italian boss of Glassworks (tailored outerwear). Earn reputation and fresh proof, then negotiate her trade deal at the Kiln Office in Glassworks. Higher reputation widens the Sign sector. A win posts the deal on a static board; a miss does not block the ending.
 
 Each room spawns two mobs on first entry. Each spawn is an independent 50/50 draw between the two mob types, regardless of contract or player intent. Clear jobs count kills of either type, not specific species.
 
-- **Must ship:** One Market hub, one replayable three-room dungeon with two mob types, one weapon and one tonic, four rank bands, one playable boss (Leona), one rank-gated Clear job, the spinner and static trade notice with one rival reaction, and one local save slot. Ship the starting House Jacket and one paid cosmetic (Margin Coat), with health and items bottom-middle. Death and a missed negotiation must be readable and recoverable.
+- **Must ship:** One Market hub, one replayable three-room dungeon with two mob types, one weapon and one tonic, four rank bands, one playable boss (Leona Valli), one rank-gated Clear job, the spinner and static trade notice with one rival reaction, and one local save slot. Ship the starting House Jacket and one paid cosmetic (Margin Coat), with health and items bottom-middle. Death and a missed negotiation must be readable and recoverable.
 - **Playable slayer:** A human-like third-person character with a simple character creator. Keep demo customization small: one base mesh and a small set of cosmetic palettes. The House Jacket and the shop's Margin Coat use the same clothing slots; appearance choices persist in the local save.
 - **Minimum path: 30–42 minutes.** One four-kill free hunt and two four-kill Clears reach Trusted; resolve a spin (hit or miss) and buy the Margin Coat to see the end card and return to free play. The 60–90 minute first-session target includes retries or optional progression.
-- **Stretch:** Start Jun only if the full Leona loop passes and Grace confirms capacity. Cut Jun first if not integrated and tested by the Dec 24 freeze, then decorative hub dressing and portrait animation before touching must-ship scope.
-- **Out of scope:** The other bosses beyond Jun, additional job types, simulated territory or product-rights transfers, extra shop inventory, cars or driving, mafia buyouts, and contracts from other slayers. Malcolm confirmed clothing only in the demo; cars come after the demo.
+- **Freeze cut order:** Cut decorative hub dressing and portrait animation before touching must-ship scope.
+- **Out of scope:** Jun is cut; no other boss is playable in the demo. Additional job types, simulated territory or product-rights transfers, extra shop inventory, cars or driving, mafia buyouts, and contracts from other slayers are also out. Malcolm confirmed clothing only in the demo; cars come after the demo.
 
 ## Approved stack and delivery pipeline
 
@@ -60,7 +60,7 @@ Dates are inclusive. Grace confirms availability in week 1 and keeps holiday gat
 | Risk or dependency | Response and owner |
 | --- | --- |
 | Week 1 depends on the repo scaffold | Marcus's scaffold PR is in progress: CI, folder layout and autoloads. Marcus owns landing it and verifying the first Windows x64 artifact; Grace tracks any impact on the Dec 15 milestone. |
-| Holiday availability and compressed integration time | Grace confirms backups before the first milestone; integrate the loop by Dec 22, cut Jun first at the Dec 24 freeze if not ready, and protect the release buffer. |
+| Holiday availability and compressed integration time | Grace confirms backups before the first milestone; integrate the loop by Dec 22, apply the remaining cut order at the Dec 24 freeze, and protect the release buffer. |
 | Character work puts pressure on the four-week schedule | Priya cuts extra palette variants and nonessential animation polish first within character scope. Keep the simple creator, persistent appearance, shared clothing slots and readable core controls; preserve the existing demo-wide stretch cut order. |
 | Randomized spawns or spinner outcomes hide bugs | Jonah provides repeatable seeds and test fixtures; Grace checks deterministic boundaries as well as unseeded play. |
 | Steam review may slow over the holidays | The pending App ID, store-page timing, and reduced review time over the holidays leave little margin. Marcus tracks the gates above; Grace switches to the tested internal Windows x64 build if slippage makes the public Jan 9 target unachievable. |
