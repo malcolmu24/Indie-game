@@ -41,8 +41,8 @@ func test_low_and_high_reputation_fixtures_drive_spinner_odds() -> void:
 
 func test_all_skitter_and_all_brute_fixtures_complete_clear_contract() -> void:
 	for case: Dictionary in [
-		{"fixture": &"all_skitter_run", "mob_id": &"skitter"},
-		{"fixture": &"all_brute_run", "mob_id": &"brute"},
+		{"fixture": &"all_skitter_run", "mob_id": &"spider"},
+		{"fixture": &"all_brute_run", "mob_id": &"troll"},
 	]:
 		assert_bool(FixtureLoader.apply_by_id(case["fixture"])).is_true()
 		assert_object(GameState.active_contract).is_not_null()

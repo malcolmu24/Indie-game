@@ -11,14 +11,18 @@ Build one fixed flooded service-tunnel layout in [Marcus's Godot 4 scaffold](../
 
 ## Mob spawn table
 
-`res://data/dungeons/demo_spawn_table.tres` is the `SpawnTable`; its two entries reference `MobDef` resources. Each of the two markers per room gets an independent uniform draw, with replacement.
+`res://data/dungeons/demo_spawn_table.tres` is the `SpawnTable`; its six entries reference `MobDef` resources. Each of the two markers per room gets an independent uniform draw, with replacement.
 
 | Mob ID | Readable role | Probability per slot |
 |---|---|---:|
-| `skitter` | Quick close and telegraphed lunge | 1/2 |
-| `brute` | Slow approach and telegraphed slam | 1/2 |
+| `spider` | Sideways weave and pounce | 1/6 |
+| `zombie` | Uneven shamble and short grab | 1/6 |
+| `skeleton` | Wide strafes and a standing swipe | 1/6 |
+| `rat` | Fast zigzag and a quick bite | 1/6 |
+| `goblin` | Darts in to stab, then retreats | 1/6 |
+| `troll` | Heavy, pulsing strides and an overhead slam | 1/6 |
 
-On first player entry, `Dungeon.enter_room(room_id)` calls `MobSpawner` with the run seed, stable room ID, table and slot count. The spawner seeds a separate RNG for that room and guards against rolling it twice. Instance each drawn `MobDef.scene` at its corresponding marker (convert from marker world space to the spawn parent's space if needed). Never read the contract, rank, reputation, or player intent to choose a mob; no caps, rerolls, or respawns. Both markers must work for either type, including a room with two brutes.
+On first player entry, `Dungeon.enter_room(room_id)` calls `MobSpawner` with the run seed, stable room ID, table and slot count. The spawner seeds a separate RNG per slot and guards against rolling the room twice. Instance each drawn `MobDef.scene` at its corresponding marker (convert from marker world space to the spawn parent's space if needed). Never read the contract, rank, reputation, or player intent to choose a mob; no caps, rerolls, or respawns. Both markers must work for all six types, including a room with two trolls.
 
 ## Extraction, rank, and contracts
 
@@ -28,6 +32,6 @@ On first player entry, `Dungeon.enter_room(room_id)` calls `MobSpawner` with the
 
 ## Review checks
 
-- In the editor, walk the whole fixed route, verify the junction opens after Room 1, and check both mob types can reach the player from both markers without blocking the extraction door.
-- Replay the same seed with and without Clear; expect identical mob IDs per room/slot, no extra draws on reentry, and a valid quota on all-skitter and all-brute fixtures. See `tests/dungeon/test_mob_spawner.gd` for the seeded-spawn baseline.
+- In the editor, walk the whole fixed route, verify the junction opens after Room 1, and check all six mob types can reach the player from both markers without blocking the extraction door.
+- Replay the same seed with and without Clear; expect identical mob IDs per room/slot, no extra draws on reentry, and a valid quota on all-spider and all-troll fixtures. See `tests/dungeon/test_mob_spawner.gd` for the seeded-spawn baseline.
 - Test two-kill extraction, four-kill Clear, one kill short, death after quota, and duplicate interaction. Check base versus contract rewards on return and verify that the printed room ID and seed reproduce encounter bugs.

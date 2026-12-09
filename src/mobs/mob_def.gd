@@ -1,6 +1,8 @@
 class_name MobDef
 extends Resource
 
+enum Movement { DIRECT, POUNCE, SHAMBLE, STRAFE, SCURRY, SKIRMISH, STOMP }
+
 @export var mob_id: StringName
 @export var scene: PackedScene
 @export_range(1, 10000) var max_health: int = 1
@@ -12,3 +14,4 @@ extends Resource
 @export var windup_seconds: float = 0.4
 @export var recovery_seconds: float = 0.65
 @export var lunge_speed: float = 6.0
+@export var movement: Movement = Movement.DIRECT

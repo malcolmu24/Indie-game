@@ -51,17 +51,18 @@ func test_first_entry_is_repeatable_without_room_order_or_rerolls() -> void:
 
 func test_uniform_pool_allows_either_mob_to_fill_both_slots() -> void:
 	var same_mob: Dictionary[StringName, bool] = {}
-	for run_seed: int in range(128):
+	for run_seed: int in range(500):
 		var spawner: MobSpawner = MobSpawner.new()
 		var picks: Array[MobDef] = spawner.enter_room(run_seed, 1, TABLE, 2)
 		if picks[0] == picks[1]:
 			same_mob[picks[0].mob_id] = true
-	assert_bool(same_mob.has(&"skitter")).is_true()
-	assert_bool(same_mob.has(&"brute")).is_true()
+	for mob: MobDef in TABLE.mobs:
+		assert_bool(same_mob.has(mob.mob_id)).is_true()
 
 
-func test_independent_50_50_distribution_across_seeds() -> void:
-	var counts: Dictionary[StringName, int] = {&"skitter": 0, &"brute": 0}
+func test_uniform_six_species_distribution_across_seeds() -> void:
+	var counts: Dictionary[StringName, int] = {}
+	assert_int(TABLE.mobs.size()).is_equal(6)
 	var total: int = 0
 	for run_seed: int in range(1, 501):
 		var preview: Dictionary = MobSpawner.preview_run(run_seed, DUNGEON)
@@ -69,19 +70,20 @@ func test_independent_50_50_distribution_across_seeds() -> void:
 			var picks: Array[MobDef] = preview[room_id]
 			assert_int(picks.size()).is_equal(DUNGEON.mobs_per_room)
 			for mob: MobDef in picks:
-				counts[mob.mob_id] += 1
+				counts[mob.mob_id] = counts.get(mob.mob_id, 0) + 1
 				total += 1
-	var skitter_ratio: float = float(counts[&"skitter"]) / float(total)
-	assert_float(skitter_ratio).is_between(0.45, 0.55)
+	assert_int(counts.size()).is_equal(6)
+	for count: int in counts.values():
+		assert_float(float(count) / float(total)).is_between(0.14, 0.19)
 
 
-func test_verified_all_skitter_and_all_brute_seeds() -> void:
-	var skitter_run: Dictionary = MobSpawner.preview_run(26, DUNGEON)
+func test_verified_all_spider_and_all_troll_seeds() -> void:
+	var skitter_run: Dictionary = MobSpawner.preview_run(11632, DUNGEON)
 	for room_id: int in DUNGEON.room_ids:
 		for mob: MobDef in skitter_run[room_id]:
-			assert_str(String(mob.mob_id)).is_equal("skitter")
+			assert_str(String(mob.mob_id)).is_equal("spider")
 
-	var brute_run: Dictionary = MobSpawner.preview_run(31, DUNGEON)
+	var brute_run: Dictionary = MobSpawner.preview_run(24270, DUNGEON)
 	for room_id: int in DUNGEON.room_ids:
 		for mob: MobDef in brute_run[room_id]:
-			assert_str(String(mob.mob_id)).is_equal("brute")
+			assert_str(String(mob.mob_id)).is_equal("troll")

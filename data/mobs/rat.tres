@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MobDef" format=3]
+
+[ext_resource type="Script" path="res://src/mobs/mob_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/mobs/placeholder_mob.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+mob_id = &"rat"
+scene = ExtResource("2")
+max_health = 30
+tags = Array[StringName]([&"rat"])
+chase_speed = 5.7
+attack_damage = 9
+attack_reach = 0.84
+windup_seconds = 0.22
+recovery_seconds = 0.43
+lunge_speed = 4.6
+movement = 4

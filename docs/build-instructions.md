@@ -22,7 +22,7 @@ godot --path .
 
 ## Repeatable Spawn Seeds and QA Test Fixtures
 
-Mob spawns are independent 50/50 draws with replacement (`skitter` / `brute`) keyed solely on `(run_seed, room_id, slot_index)` — active contracts, Slayer Rank, and reputation never influence spawns.
+Mob spawns are independent uniform draws with replacement (spider, zombie, skeleton, rat, goblin, troll) keyed solely on `(run_seed, room_id, slot_index)` — active contracts, Slayer Rank, and reputation never influence spawns. Old seeds are deterministic against the old pool, not the expanded pool. Seed `199` shows all six species in one dungeon.
 
 - **In the Market Hub:** Enter any non-negative integer in the **Random seed** field before pressing **Enter Dungeon**. Leave blank for a random seed. The active seed is displayed in the Dungeon panel.
 - **Via CLI flags** (placed after `--` so Godot forwards them as user args):
@@ -33,7 +33,7 @@ godot --path . -- --fixture=low_reputation
 godot --path . -- --fixture=leona_first_clear
 godot --path . -- --fixture=high_reputation
 
-# Launch with verified all-skitter (seed 26) or all-brute (seed 31) Clear runs
+# Launch all-spider (11632) or all-troll (24270) Clear runs using the legacy fixture names
 godot --path . -- --fixture=all_skitter_run
 godot --path . -- --fixture=all_brute_run
 
@@ -47,8 +47,8 @@ godot --path . -- --fixture=high_reputation --seed=999
 | `low_reputation` | I (Unknown) / 0 | 0 | 0 / 0 (locked) | 15% (54°) | 12345 |
 | `leona_first_clear` | II (Proven) / 95 | 105 | 20 / 1 | 20% (72°) | 12345 |
 | `high_reputation` | IV (Headliner) / 315 | 425 | 100 / 1 | 68% (244.8°) | 12345 |
-| `all_skitter_run` | II (Proven) / 40 | 25 | 0 / 0 (Clear active) | 15% (54°) | 26 |
-| `all_brute_run` | II (Proven) / 40 | 25 | 0 / 0 (Clear active) | 15% (54°) | 31 |
+| `all_skitter_run` | II (Proven) / 40 | 25 | 0 / 0 (Clear active) | 15% (54°) | 11632 |
+| `all_brute_run` | II (Proven) / 40 | 25 | 0 / 0 (Clear active) | 15% (54°) | 24270 |
 
 ## Lint, Format, Tests, and Data Validation
 
