@@ -31,30 +31,24 @@ must not pay out progression.
 - Create an entrance-to-exit critical path, then attach optional encounter
   branches within a run's room budget. Use room/connection rules to prevent
   overlaps, mismatched doors, and paths that require unavailable movement abilities.
-- Validate entrance-to-exit reachability, usable spawn points, and contract
-  feasibility before accepting the layout. Try a bounded number of candidates;
-  fall back to a known valid layout if those fail. If even the fallback cannot
-  support the active contract, return the player to the hub without consuming it.
+- Validate entrance-to-exit reachability and usable spawn points before
+  accepting the layout. Try a bounded number of candidates, then fall back
+  to a known valid layout if those fail.
 - Derive separate layout and encounter RNG streams from the run seed. Iterate
   over candidate rooms, mob definitions, and spawn markers in stable ID order.
   This avoids changing encounter rolls when unrelated systems consume randomness.
-- In dev builds record the seed, generator/content versions and active
-  contract ID in diagnostics. Replays are only expected to reproduce procedural
-  choices on the same compatible build and inputs, not combat simulation.
+- In dev builds record the seed, dungeon, depth, and generator/content
+  versions. Replays are only expected to reproduce procedural choices on
+  the same compatible build and inputs, not combat simulation.
 
 ### Encounter selection
 
-- Use non-negative weights in room/biome spawn tables; apply eligibility tags,
-  room capacity, and a difficulty budget before sampling. Keep spawn markers
-  away from the entrance and extraction zone.
-- Proposed reading of “whatever the player is looking for”: when a kill
-  contract is active, upweight its target among eligible mobs but keep other
-  mobs in the mix. Contract-free runs use baseline weights.
-- Weights alone cannot guarantee a feasible objective. Reserve enough eligible
-  target spawns to meet the contract quota, place them in reachable rooms, and
-  fill remaining slots randomly. Treat the guarantee and the meaning of
-  “looking for” (active contract vs. a manually tracked target) as open design
-  questions.
+- Use a spawn table per dungeon and depth. At each usable spawn marker, sample
+  uniformly from the eligible entries. Keep spawn markers away from the
+  entrance and extraction zone.
+- Neither the active contract nor a tracked target affects layout or spawn
+  selection. No reserved target spawns, rerolls, or guarantees: a run may
+  have no mobs of the requested type.
 - Generate encounters once on entry; activate them as rooms are entered. Enemies
   do not endlessly respawn so the same kill cannot farm rank or contract credit.
 
@@ -67,6 +61,9 @@ must not pay out progression.
 | Extract alive short of the quota | Bank rank only; keep the accepted contract available for another run. |
 | Die or abandon the run (including quit during a run) | Discard unbanked rewards and restart in the hub. |
 
+- Any-mob objectives count kills from whatever spawns. For target-specific
+  objectives, only matching kills count; if the target doesn't appear, the
+  player can extract alive and keep trying new runs until it appears.
 - For the demo, extraction is a deliberate interaction at a reachable exit;
   merely visiting the exit or clearing the quota never settles the run. Do not
   lock extraction behind the quota. Show progress toward the objective and
@@ -150,14 +147,15 @@ must not pay out progression.
 | Mafia reputation | Integer per faction ID, initially zero. A completed contract changes only its issuer's value; proposed range: 0–100. |
 | Gold | Non-negative integer awarded by completed contracts; subtract shop prices only on valid purchases. |
 | Faction and boss | Five factions/bosses from distinct countries, with stable IDs; boss-specific negotiation profiles differentiate difficulty. |
-| Dungeon contract | ID, issuer, minimum rank, target mob, quota, and rewards. Eligibility is derived from rank; persistence tracks accepted/completed status. One active contract per demo profile. |
+| Dungeon contract | ID, issuer, minimum rank, objective (any mob or a specified mob), quota, and rewards. Eligibility is derived from rank; persistence tracks accepted/completed status. One active contract per demo profile. |
 | Territory and products | Each territory has one controlling faction and a catalog of the distinct products its owner has the right to sell. |
 | Trade deal | ID, boss, territory/product in scope, and status. Validate the boss still controls the right before negotiation; do not confuse a trade deal with a dungeon contract. |
 
 - Define ranks, factions, contract targets/rewards, items, prices, territories,
   products, and spinner tunables in engine-neutral tables with stable keys.
-  Validate IDs, foreign keys, monotonic rank thresholds, reward/price bounds,
-  and feasible quotas for every launchable contract.
+  Validate IDs, foreign keys, monotonic rank thresholds, and reward/price
+  bounds. Check that a contract's quota is possible for some rolls in an
+  accessible dungeon, without constraining individual runs.
 - Model faction rivalry as a territory-control change that transfers the
   corresponding product rights, with existing deals tied to their original
   parties. Keep demo ownership static; settle how signed deals behave after a
@@ -218,8 +216,8 @@ must not pay out progression.
   Steam BuildID. Keep the last known-good build selectable for rollback and
   test save compatibility before rolling back a schema change.
 - Budget is **$1,000, flexible by need**. Route every spend through **Nora
-  (Ops)** for **Malcolm's approval**, including the Steam Direct **US$100 per
-  applicable product** fee and any paid CI, licenses, or assets. Confirm
+  (Ops)** for **Malcolm's approval**. Payment of the Steam Direct **US$100 per
+  applicable product** fee is pending Malcolm's decision, not authorized. Confirm
   onboarding, app setup, review, and applicable Steam waiting periods with
   Nora in week 1; a playable demo build is the deadline even if public release
   eligibility lands later.
@@ -227,13 +225,13 @@ must not pay out progression.
 ## 7. Scope, owners and milestones
 
 - **Demo proposal:** one dungeon theme, a small set of room/mob definitions,
-  baseline and contract runs, one full negotiation path, and a small hub
-  with clothing and a drivable car. Represent all five factions in data;
-  one playable boss deal is the vertical slice, not five finished quest lines.
-- **After the demo:** full paths for all five bosses, dynamic territory/product
-  rivalry, buying out mafias, and other slayers approaching the player for
-  contracts. Expand dungeons, cosmetics and drivable areas after the core
-  loop proves itself.
+  baseline and contract runs, and a small hub with clothing and a drivable
+  car. One full negotiation path with all five factions represented in data
+  is the recommended slice, pending Malcolm's decision on boss scope.
+- **After the demo:** dynamic territory/product rivalry, buying out mafias,
+  and other slayers approaching the player for contracts. Expand any remaining
+  boss paths, dungeons, cosmetics, and drivable areas after the core loop
+  proves itself.
 
 | Week | Milestone and exit evidence |
 | --- | --- |
@@ -253,8 +251,10 @@ must not pay out progression.
 
 ### Verification priorities
 
-- Generation: deterministic seeds, valid connectivity and reachable quotas
-  over a batch of seeds; force invalid generation and check the fallback.
+- Generation: deterministic seeds and valid connectivity over a batch of
+  seeds; force invalid generation and check the fallback. Verify identical
+  layout and spawns for the same seed, dungeon, and depth with different
+  active contracts (or none), including a run with no target mobs.
 - Transactions: failed and partial runs, duplicate exit events, invalid
   purchases, faction isolation, and a complete contract/negotiation round trip.
 - Saves: round trip; simulate failure before replace, corrupt primary with
@@ -265,10 +265,9 @@ must not pay out progression.
 ### Open questions
 
 - Marcus: which engine/version and Windows export/runtime dependencies?
-- Gameplay: does “looking for” mean an active contract, a tracked target, or
-  something else? Should encounter generation guarantee the contract quota?
-- Scope: is one negotiable boss with data for the other four enough for the
-  demo, and which car/clothing and faction content are approved for the slice?
+- Malcolm: approve or revise the one-boss demo scope and decide whether to
+  authorize the Steam Direct fee through Nora.
+- Scope: which car/clothing and faction content are approved for the slice?
 - Design: do retries require fresh completed contracts? What happens to trade
   deals when a boss loses territory after the demo?
 - Release: is the deadline internal delivery or public Steam availability?
