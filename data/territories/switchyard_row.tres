@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1")
 territory_id = &"switchyard_row"
-product_right = "tailored outerwear"
+display_name = "Switchyard Row"
+product_right = "Tailored outerwear"

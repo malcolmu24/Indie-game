@@ -9,6 +9,7 @@
 script = ExtResource("1")
 faction_id = &"margin_office"
 boss_name = "Leona Valli"
+organization = "The Margin Office"
 country = "Italy"
 negotiation = ExtResource("2")
 territories = Array[ExtResource("3")]([ExtResource("4")])

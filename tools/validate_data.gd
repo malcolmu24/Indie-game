@@ -4,6 +4,7 @@ var _ids: Dictionary[String, String] = {}
 var _contracts: Array[Dictionary] = []
 var _checked: int = 0
 var _failed: bool = false
+var _ui_font: Font = load(NarrativeCopy.UI_FONT_PATH)
 
 
 func _initialize() -> void:
@@ -37,6 +38,9 @@ func _check_resource(resource: Resource, resource_path: String) -> void:
 		"item_id",
 		"option_id",
 		"ramp_id",
+		"dialogue_id",
+		"copy_id",
+		"notice_id",
 		"fixture_id",
 	]:
 		if field in resource and not (resource is ContractDef and field == "faction_id"):
@@ -53,6 +57,8 @@ func _check_resource(resource: Resource, resource_path: String) -> void:
 		_check_faction(resource, resource_path)
 	elif resource is ProgressionFixture:
 		_check_fixture(resource, resource_path)
+	elif resource is BossDialogueDef or resource is ContractCopyDef or resource is TradeNoticeDef:
+		_check_copy(resource, resource_path)
 	elif resource is AppearanceCatalog:
 		_check_appearance_catalog(resource, resource_path)
 	elif resource is CharacterAppearance:
@@ -79,8 +85,8 @@ func _check_contract(contract: ContractDef, resource_path: String) -> void:
 
 
 func _check_faction(faction: FactionDef, resource_path: String) -> void:
-	if faction.boss_name.is_empty() or faction.negotiation == null:
-		_fail("Faction missing boss_name or negotiation config: %s" % resource_path)
+	if faction.boss_name.is_empty() or faction.negotiation == null or faction.territories.has(null):
+		_fail("Faction missing boss_name, negotiation, or territory: %s" % resource_path)
 
 
 func _check_fixture(fixture: ProgressionFixture, resource_path: String) -> void:
@@ -111,6 +117,20 @@ func _check_appearance_catalog(catalog: AppearanceCatalog, path: String) -> void
 	for field: StringName in CharacterAppearance.FIELDS:
 		if catalog.ids_for(field).is_empty():
 			_fail("Empty catalog category '%s' in %s" % [String(field), path])
+
+
+func _check_copy(copy: Resource, path: String) -> void:
+	for problem: String in NarrativeCopy.problems(copy, _ui_font):
+		_fail("%s in %s" % [problem, path])
+	var linked: Resource = null
+	if copy is BossDialogueDef:
+		linked = copy.faction
+	elif copy is ContractCopyDef:
+		linked = copy.contract
+	elif copy is TradeNoticeDef:
+		linked = copy.territory
+	if linked == null:
+		_fail("Copy is not linked to its definition: %s" % path)
 
 
 func _check_id(field: String, id: String, path: String) -> void:

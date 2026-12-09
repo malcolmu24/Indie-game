@@ -3,6 +3,7 @@ extends Resource
 
 @export var faction_id: StringName
 @export var boss_name: String
+@export var organization: String
 @export var country: String
 @export var negotiation: PersuasionConfig
 @export var territories: Array[TerritoryDef] = []
