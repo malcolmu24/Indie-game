@@ -5,12 +5,12 @@ const VERSION: int = 2
 
 
 func save_game() -> Error:
-	if not GameState.active_fixture_id.is_empty():
-		return OK
 	return save_to_path(PATH)
 
 
 func save_to_path(path: String) -> Error:
+	if path == PATH and not GameState.active_fixture_id.is_empty():
+		return OK
 	var file: FileAccess = FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()

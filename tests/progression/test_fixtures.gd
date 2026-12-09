@@ -80,6 +80,7 @@ func test_fixture_session_does_not_overwrite_player_save() -> void:
 
 	assert_bool(FixtureLoader.apply_by_id(&"high_reputation")).is_true()
 	assert_int(SaveManager.save_game()).is_equal(OK)
+	assert_int(SaveManager.save_to_path(SaveManager.PATH)).is_equal(OK)
 
 	GameState.reset_state()
 	assert_int(SaveManager.load_game()).is_equal(OK)
