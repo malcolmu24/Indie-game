@@ -5,6 +5,8 @@ const VERSION: int = 2
 
 
 func save_game() -> Error:
+	if not GameState.active_fixture_id.is_empty():
+		return OK
 	return save_to_path(PATH)
 
 
