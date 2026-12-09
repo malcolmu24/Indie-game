@@ -2,19 +2,18 @@
 
 Owner: Dante Wright (Narrative & Community). Dates follow Grace's demo plan ([PR #3](https://github.com/malcolmu24/Indie-game/pull/3)): feature freeze Dec 24, RC Jan 5, demo handoff Jan 8, demo live Jan 9.
 
-**Demo scope (playable, Malcolm 2026-12-09):** 1 dungeon, exactly 1 boss: Leona Valli of the Glassworks district (Kiln Office + coat shop, per Lena's hub layout), a rank-gated contract, the reputation-scaled persuasion spinner, a small clothing shop, bottom-middle HUD. Built in Godot 4.
-**Teased only (full game):** Jun, Nadia, Rui, Tess, drivable cars (cut from the demo per Ava's GDD), territory sim, mafia buyouts. Marketing never presents teased content as playable in the demo.
+**Demo scope (playable, Malcolm 2026-12-09):** 1 dungeon, exactly 1 boss: Leona Valli (Italy, tailored outerwear), met at her demo venue, the Kiln Office in Glassworks (Lena's hub layout), a rank-gated contract, the reputation-scaled persuasion spinner, a small clothing shop, bottom-middle HUD. Built in Godot 4.
+**Teased only (full game):** Jun (cut from the demo), Nadia, Rui, Tess, drivable cars (cut from the demo per Ava's GDD), territory sim, mafia buyouts. Marketing never presents teased content as playable in the demo.
 Bosses come from `docs/narrative/narrative-premise-and-bosses.md` and Ava's demo GDD ([PR #11](https://github.com/malcolmu24/Indie-game/pull/11)). Countries are real origins and the groups are fictional. No national accents or stereotypes in any copy, voice or art.
 
 | Boss | Faction / origin | District → product | Hard to deal with | Marketing status |
 |---|---|---|---|---|
-| **Leona Valli** | The Margin Office / Italy | Glassworks (demo hub name) → cloth coats | Precision (amber square) | **Playable in demo.** Face of every demo asset. |
+| **Leona Valli** | The Margin Office / Italy | Switchyard Row → tailored outerwear; demo venue: Glassworks (Kiln Office) | Precision (amber square) | **Playable in demo.** Face of every demo asset. |
 | Jun Takeda | First Shift / Japan | Glass Mile → neon signage and shop lamps | Pace (cyan bolt) | Teased (full game). |
 | Nadia El Mansouri | The A-Side / Morocco | Coda Court → portable radios | Focus (violet triangle) | Teased (full game). |
 | Rui Nascimento | The Switchback Club / Brazil | Spoke Terrace → performance tires | Adaptability (coral bent arrow) | Teased (full game). |
 | Tess Mercer | The Last Pour / Canada | Quay Locks → roasted coffee | Nerve (mint hourglass) | Teased (full game). |
 
-Open naming conflict for Ava and Lena: Lena's hub layout calls the demo district Glassworks (cloth coats, Boss A from Portugal), while the GDD has Leona's district as Switchyard Row (tailored outerwear, Italy). Marketing uses Leona + Glassworks until that is settled.
 
 ## Positioning
 
