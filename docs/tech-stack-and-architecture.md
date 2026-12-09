@@ -118,7 +118,7 @@ SceneRouter <────────────── RunResult ────�
 - **Dungeon:** fixed authored rooms (Lena owns the layout; the generator exposes their order). `Spawner` spawns mobs purely at random from the dungeon's `SpawnTable` (uniform draws with replacement, seeded by run seed and room ID and only rolled on first entry), independent of the player's active contract or targets; contracts only count what spawns. Exit ends the run; death discards pending rewards and preserves banked progression.
 - **Progression:** `SlayerRank` thresholds in `data/progression/ranks.tres`.
 - **Contracts:** `ContractDef` (faction, min_rank, objectives: kill N of tag X / survive T seconds, rewards). `ContractTracker` listens to `EventBus` during a run.
-- **Factions:** `FactionDef` describes a boss, country, negotiation modifier, and territories. `TerritoryDef` holds product rights. Only Glassworks offers a boss interaction, job, spinner, and shop in the demo; the other districts are set dressing. Keep the data model extensible to all five factions after the demo. Territory ownership and product rights stay fixed in the demo.
+- **Factions:** `FactionDef` describes a boss, country, negotiation modifier, and territories. `TerritoryDef` holds product rights. Only Glassworks (Leona Valli) offers a boss interaction, job, spinner, and shop in the demo; the other districts are set dressing. Keep the data model extensible to all five factions after the demo. Territory ownership and product rights stay fixed in the demo.
 - **Persuasion spinner:** self-contained UI scene. Input: `PersuasionConfig` (target color, base odds, reputation contribution and boss penalty). Output: `persuasion_finished(success)`. Clamp the target to 1,500–8,000 basis points (15–80%); a uniform bin below the threshold wins. Use its midpoint for landing and a separate RNG from dungeon spawns.
 - **Economy:** `Wallet` in GameState; `ShopDef`/`ItemDef`; clothes swap material/mesh on player; cars and driving are post-demo.
 - **UI:** HUD bottom-middle (health bar + item slots) bound to signals, never polling; contract board, shop, spinner, pause/settings.
@@ -126,9 +126,9 @@ SceneRouter <────────────── RunResult ────�
 
 ### 5.4 Demo scope (to fit 4 weeks)
 
-**Locked demo scope:** One playable boss: Glassworks’ Boss A at the Kiln Office, as shown in the [hub layout](level-design/hub-city-layout.md#glassworks-deal-and-shop). The loop is dungeon hunt and living extraction → rank-gated Glassworks contract → reputation and spinner → one purchasable cosmetic coat. Keep the bottom-middle HUD and one local save.
+**Locked demo scope:** One playable boss: Leona Valli (Italian, tailored outerwear), boss of Glassworks at the Kiln Office, as shown in the [hub layout](level-design/hub-city-layout.md#glassworks-deal-and-shop). The loop is dungeon hunt and living extraction → rank-gated Glassworks contract → reputation and spinner → one purchasable cosmetic coat. Keep the bottom-middle HUD and one local save.
 
-**Post-demo only:** The other four playable bosses (no second boss as stretch), cars and driving, territory simulation, buyouts, and rival slayers. The demo hub is pedestrian and its shop sells clothing only, consistent with the [GDD’s vehicle cut](demo-gdd.md#demo-scope-cuts-and-delivery).
+**Post-demo only:** The other four bosses (Jun is cut; no second boss as stretch), cars and driving, territory simulation, buyouts, and rival slayers. The demo hub is pedestrian and its shop sells clothing only, consistent with the [GDD’s vehicle cut](demo-gdd.md#demo-scope-cuts-and-delivery).
 
 ## 6. Code standards
 

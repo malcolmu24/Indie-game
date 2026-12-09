@@ -2,7 +2,7 @@
 
 Install standard Godot **4.7.2-stable** (see `.godot-version`) and use its matching Windows export templates. Open `project.godot` or run `godot --path .`. The menu leads to a Market stub with an animated spinner and a dungeon where each room button spawns the drawn capsule mobs. Use WASD or the left stick to move; press F, left-click away from the UI, or use the west face button to attack nearby mobs. This is not the playable demo: enemy behavior, authored levels, full negotiation/proof and save rules, final UI styling, and Sofia's world viewport remain follow-up work.
 
-The scaffold’s Leona/Margin Office fixtures are placeholders, not the locked demo roster. The [demo scope](tech-stack-and-architecture.md#54-demo-scope-to-fit-4-weeks) has one playable boss at Glassworks and a cosmetic coat purchase; other bosses, cars, and driving are post-demo.
+The [demo scope](tech-stack-and-architecture.md#54-demo-scope-to-fit-4-weeks) has one playable boss, Leona Valli of Glassworks, and a cosmetic coat purchase; other bosses, cars, and driving are post-demo.
 
 ```sh
 python -m pip install -r tools/requirements.txt
