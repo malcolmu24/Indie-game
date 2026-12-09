@@ -18,6 +18,7 @@ var _appearance: CharacterAppearance
 var _bind_skin: Skin
 var _material: ShaderMaterial
 var _asset_material: ShaderMaterial
+var _attack_in_progress := false
 var _window_open := false
 
 @onready var _skeleton: Skeleton3D = $Skeleton3D
@@ -86,7 +87,8 @@ func set_locomotion(speed_ratio: float) -> void:
 
 
 func play_attack() -> void:
-	_play_action(&"attack")
+	if not _attack_in_progress:
+		_play_action(&"attack")
 
 
 func play_hit() -> void:
@@ -116,6 +118,7 @@ func _add_mesh_instance(group: Node3D, id: StringName) -> void:
 
 
 func _play_action(action: StringName) -> void:
+	_attack_in_progress = action == &"attack"
 	_set_attack_window(false)
 	for other: StringName in ACTIONS:
 		var request := AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
@@ -131,5 +134,7 @@ func _set_attack_window(active: bool) -> void:
 
 
 func _on_animation_finished(animation: StringName) -> void:
+	if animation == &"attack":
+		_attack_in_progress = false
 	if animation in ACTIONS:
 		action_finished.emit(animation)
