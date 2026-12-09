@@ -1,12 +1,19 @@
 # Demo test plan
 
-**Owner:** Grace Kim · **Target:** Steam / Windows PC · **Release candidate:** Jan 5, 2027
+**Owner:** Grace Kim · **Target:** Steam / Windows x64 (pending Malcolm's engine approval) · **Release candidate:** Jan 5, 2027
 
 **Scope:** The one-dungeon, one-faction loop in the [demo plan](demo-plan.md). Add coverage for a second boss only if it ships.
 
 ## Approach and system checks
 
-Run deterministic gameplay checks on each integrated build where fixtures are available, then replay the full loop in the packaged Windows build. Use fixed seeds or forced outcomes to reproduce failures and unseeded runs to check normal play. Build commands, persistence details, Steam launch path, and final performance targets are provisional until Marcus's stack recommendation lands; use Ava's GDD to lock gameplay expectations.
+Run deterministic gameplay checks on each integrated build where fixtures are available, then replay the full loop in the packaged Windows build. Use fixed seeds or forced outcomes to reproduce failures and unseeded runs to check normal play. Use Ava's GDD to lock gameplay expectations.
+
+### Build and delivery checks — pending Malcolm's engine approval
+
+- **Stack:** Godot 4 (pinned stable 4.x), statically typed GDScript, Windows x64.
+- **Every PR:** Require GitHub Actions checks for headless import, `gdlint` / `gdformat`, gdUnit4 tests, data validation, and a Windows x64 export smoke build.
+- **Nightly QA:** Every merge to `main` produces a Windows x64 build artifact. Run the packaged-build smoke test on each artifact and record the source commit and artifact ID.
+- **Steam candidate:** With GodotSteam, a `demo-v*` tag uploads the candidate to the demo App ID's beta branch. QA verifies the tagged build from Steam; promote that beta build manually only after sign-off.
 
 | Area | Checks and expected result | Owner |
 | --- | --- | --- |
@@ -18,7 +25,7 @@ Run deterministic gameplay checks on each integrated build where fixtures are av
 | Gold and clothing shop | Buy an item with sufficient and exactly sufficient gold; debit once and verify the item is owned. Reject an unaffordable purchase without changing the balance or inventory. | Priya Nair |
 | HUD | Confirm health and items stay bottom-middle and readable at 1280×720 and 1920×1080, update on damage and inventory changes, and do not obstruct essential prompts. | Sofia Marquez / Grace Kim |
 | Save/load | Quit and relaunch after a completed contract and a purchase; verify rank, gold, faction reputation, trade-contract result and clothing ownership at the agreed checkpoints. Verify loading cannot duplicate a payout. Mid-run saves are not required for the demo. | Jonah Brooks |
-| Windows and Steam delivery | Clean-install the packaged build on a Windows test PC without development tools. Check launch, input, audio, exit and relaunch. Test install and launch from the intended Steam distribution channel on an authorized test account; record the build/depot ID. | Marcus Reyes / Grace Kim |
+| Windows and Steam delivery | Clean-install the Windows x64 artifact on a test PC without development tools. Check launch, input, audio, exit and relaunch. For a public candidate, install and launch the tagged build from the demo App ID's beta branch on an authorized Steam test account; record the tag and build/depot ID. | Marcus Reyes / Grace Kim |
 | Performance | **Provisional:** On the reference Windows PC Marcus and Grace agree in week 1, record specs and settings. Measure a packaged 1080p run including the busiest encounter: target ≥60 FPS average and ≥30 FPS 1% low, with no crash or sustained input stalls. Record results and confirm thresholds before beta. | Marcus Reyes / Grace Kim |
 
 ## Smoke test for every packaged build
@@ -44,5 +51,5 @@ Log build ID, severity, owner, repro steps/seed, expected vs. actual, and eviden
 
 ## Release gates
 
-- **Enter release-candidate testing:** Scope locked; all must-ship systems present; identified Windows package and install instructions available; reference machine and account access confirmed; smoke passes and fixtures cover unlock, reputation and spinner outcomes.
-- **Exit / go:** Smoke and all must-ship checks pass on the exact release candidate, including clean install and the agreed Steam delivery path; performance meets the agreed targets; zero open Sev 1 or Sev 2 defects. Document remaining Sev 3/4 defects and any scope cuts. Grace records the tested build and evidence and issues the go/no-go recommendation; Marcus confirms delivery readiness and Ava confirms creative acceptance.
+- **Enter release-candidate testing:** Scope locked; all must-ship systems present; exact Windows x64 artifact and install instructions available; reference machine confirmed; smoke passes and fixtures cover unlock, reputation and spinner outcomes. For a public candidate, confirm access to the Steam demo beta branch.
+- **Exit / go:** Smoke and all must-ship checks pass on the exact release candidate, including clean install; performance meets the agreed targets; zero open Sev 1 or Sev 2 defects. For public release, verify the tagged Steam beta build and confirm Steam timing and review requirements before manual promotion. If the Steam timeline rules out public release, hand off the tested Windows x64 artifact as the Jan 9 internal playable build; do not promote it publicly. Document remaining Sev 3/4 defects and any scope cuts. Grace records the tested build and evidence and issues the go/no-go recommendation; Marcus confirms delivery readiness and Ava confirms creative acceptance.
