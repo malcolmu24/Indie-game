@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hub.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PersuasionSpinner.tscn" id="2"]
+[ext_resource type="Script" path="res://src/ui/pixel_grid_canvas.gd" id="3"]
+
+[node name="Hub" type="Node3D"]
+script = ExtResource("1")
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("3")
+
+[node name="Title" type="Label" parent="UI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 320.0
+offset_bottom = 44.0
+text = "Market / scaffold"
+
+[node name="Enter" type="Button" parent="UI"]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 176.0
+offset_bottom = 84.0
+unique_name_in_owner = true
+text = "Enter Dungeon"
+
+[node name="PersuasionSpinner" parent="UI" instance=ExtResource("2")]
+unique_name_in_owner = true
+offset_left = 380.0
+offset_top = 24.0
+offset_right = 610.0
+offset_bottom = 144.0
+
+[connection signal="pressed" from="UI/Enter" to="." method="_on_enter_pressed"]

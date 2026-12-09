@@ -1,0 +1,66 @@
+class_name Dungeon
+extends Node3D
+
+var _config: RunConfig
+var _spawner: MobSpawner = MobSpawner.new()
+var _tracker: ContractTracker = ContractTracker.new()
+var _kills: int = 0
+var _finished: bool = false
+var _room_ids: Array[int] = []
+var _next_room_index: int = 0
+
+@onready var _status: Label = %Status
+
+
+func configure(config: RunConfig) -> void:
+	_config = config
+	_tracker.definition = config.contract
+
+
+func _ready() -> void:
+	EventBus.mob_killed.connect(_on_mob_killed)
+	_room_ids = DungeonGenerator.rooms_for(_config.dungeon)
+	%NextRoom.grab_focus()
+
+
+func enter_room(room_id: int) -> Array[MobDef]:
+	return _spawner.enter_room(
+		_config.seed, room_id, _config.dungeon.spawn_table, _config.dungeon.mobs_per_room
+	)
+
+
+func finish(survived: bool) -> void:
+	if _finished:
+		return
+	_finished = true
+	var result: RunResult = RunResult.new()
+	result.survived = survived
+	result.kills = _kills
+	if _tracker.completed(survived):
+		result.completed_contract = _tracker.definition
+	EventBus.dungeon_exited.emit(survived)
+	SceneRouter.return_from_dungeon(_config, result)
+
+
+func _on_mob_killed(tags: Array[StringName]) -> void:
+	if not _finished:
+		_kills += 1
+		_tracker.record_kill(tags)
+
+
+func _on_extract_pressed() -> void:
+	finish(true)
+
+
+func _on_next_room_pressed() -> void:
+	if _next_room_index >= _room_ids.size():
+		return
+	var room_id: int = _room_ids[_next_room_index]
+	_next_room_index += 1
+	var ids: PackedStringArray = PackedStringArray()
+	for mob: MobDef in enter_room(room_id):
+		ids.append(String(mob.mob_id))
+	_status.text += "\nRoom %d: %s" % [room_id, ", ".join(ids)]
+	if _next_room_index == _room_ids.size():
+		%NextRoom.disabled = true
+		%Extract.grab_focus()
