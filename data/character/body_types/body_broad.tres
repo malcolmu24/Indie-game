@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AppearanceOptionDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/appearance_option_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+option_id = "body_broad"
+display_name = "Broad"
+category = &"body_type"
+mesh_key = "body_broad"
+body_scale = Vector3(1.1, 1.0, 1.06)

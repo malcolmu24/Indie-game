@@ -1,6 +1,9 @@
 extends Node
 
 const RANKS: SlayerRank = preload("res://data/progression/ranks.tres")
+const APPEARANCE_CATALOG: AppearanceCatalog = preload(
+	"res://data/character/appearance_catalog.tres"
+)
 
 var xp: int = 0
 var gold: int = 0
@@ -8,6 +11,12 @@ var reputation: Dictionary[String, int] = {}
 var owned_items: Array[String] = []
 var territory_owners: Dictionary[String, String] = {}
 var active_contract: ContractDef
+var appearance: CharacterAppearance = APPEARANCE_CATALOG.default_appearance()
+
+
+func set_appearance(next_appearance: CharacterAppearance) -> void:
+	appearance = APPEARANCE_CATALOG.sanitize(next_appearance)
+	EventBus.appearance_changed.emit(appearance)
 
 
 func add_xp(amount: int) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "skin_clay_light"
+display_name = "Pale Sand"
+category = &"skin_tone"
+outline_color = Color(0.172549, 0.125490, 0.121569, 1)
+shadow_color = Color(0.627451, 0.435294, 0.345098, 1)
+mid_color = Color(0.878431, 0.686275, 0.529412, 1)
+light_color = Color(0.956863, 0.831373, 0.674510, 1)
+accent_color = Color(0.772549, 0.549020, 0.419608, 1)
