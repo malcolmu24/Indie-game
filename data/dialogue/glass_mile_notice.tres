@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TradeNoticeDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/narrative/trade_notice_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/territories/glass_mile.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+notice_id = &"glass_mile_notice"
+territory = ExtResource("2")
+board_title = "Vesper Quay District Board"
+unsigned_entry = "Glass Mile: First Shift (Jun Takeda). Licensed for neon signage and shop lamps."
+signed_headline = "SIGNED: Glass Mile changes hands"
+signed_entry = "Glass Mile and its exclusive neon signage and shop-lamp license pass from First Shift (Jun Takeda) to the Margin Office (Leona Valli). Brokered by an independent slayer."
+rival_name = "Jun Takeda, First Shift"
+rival_reaction = "Lost the Mile. Fair deal, fast pen. Tell Leona my crews still fix her lamps. Rush rates apply."
+recap_signed = "Leona signed. Glass Mile's lamps now answer to the Margin Office, and Jun is already pricing the repairs."
+recap_unsigned = "Leona has not signed yet. The pen stays capped, the stairs keep refilling, and the Kiln Office keeps your chair."

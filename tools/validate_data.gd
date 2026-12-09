@@ -3,6 +3,7 @@ extends SceneTree
 var _ids: Dictionary[String, String] = {}
 var _checked: int = 0
 var _failed: bool = false
+var _ui_font: Font = load(NarrativeCopy.UI_FONT_PATH)
 
 
 func _initialize() -> void:
@@ -31,6 +32,9 @@ func _check_directory(path: String) -> void:
 			"item_id",
 			"option_id",
 			"ramp_id",
+			"dialogue_id",
+			"copy_id",
+			"notice_id",
 		]:
 			if field in resource and not (resource is ContractDef and field == "faction_id"):
 				_check_id(field, String(resource.get(field)), resource_path)
@@ -38,6 +42,13 @@ func _check_directory(path: String) -> void:
 			_fail("Missing spawn table: %s" % resource_path)
 		if resource is SpawnTable and (resource.mobs.is_empty() or resource.mobs.has(null)):
 			_fail("Missing mob definitions: %s" % resource_path)
+		if resource is BossDialogueDef or resource is ContractCopyDef or resource is TradeNoticeDef:
+			_check_copy(resource, resource_path)
+		if (
+			resource is FactionDef
+			and (resource.negotiation == null or resource.territories.has(null))
+		):
+			_fail("Missing negotiation or territory: %s" % resource_path)
 		if resource is AppearanceCatalog:
 			_check_appearance_catalog(resource, resource_path)
 		if resource is CharacterAppearance:
@@ -52,6 +63,20 @@ func _check_appearance_catalog(catalog: AppearanceCatalog, path: String) -> void
 	for field: StringName in CharacterAppearance.FIELDS:
 		if catalog.ids_for(field).is_empty():
 			_fail("Empty catalog category '%s' in %s" % [String(field), path])
+
+
+func _check_copy(copy: Resource, path: String) -> void:
+	for problem: String in NarrativeCopy.problems(copy, _ui_font):
+		_fail("%s in %s" % [problem, path])
+	var linked: Resource = null
+	if copy is BossDialogueDef:
+		linked = copy.faction
+	elif copy is ContractCopyDef:
+		linked = copy.contract
+	elif copy is TradeNoticeDef:
+		linked = copy.territory
+	if linked == null:
+		_fail("Copy is not linked to its definition: %s" % path)
 
 
 func _check_id(field: String, id: String, path: String) -> void:
