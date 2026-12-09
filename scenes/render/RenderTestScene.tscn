@@ -1,0 +1,163 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/toon.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="Mat_terrain"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.145098, 0.329412, 0.282353, 1)
+shader_parameter/outline_class = 1
+
+[sub_resource type="ShaderMaterial" id="Mat_backdrop"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/light_bands = 1
+shader_parameter/emission = Color(0, 0, 0, 1)
+shader_parameter/outline_class = 0
+shader_parameter/gradient_dither = true
+shader_parameter/vertical_gradient = true
+shader_parameter/gradient_bottom = Color(0.192157, 0.254902, 0.435294, 1)
+shader_parameter/gradient_top = Color(0.505882, 0.811765, 0.807843, 1)
+shader_parameter/gradient_height_range = Vector2(0, 9)
+
+[sub_resource type="ShaderMaterial" id="Mat_actor"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.686275, 0.258824, 0.27451, 1)
+shader_parameter/outline_class = 3
+
+[sub_resource type="ShaderMaterial" id="Mat_mob"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.556863, 0.352941, 0.647059, 1)
+shader_parameter/outline_class = 3
+
+[sub_resource type="ShaderMaterial" id="Mat_crate"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.505882, 0.341176, 0.286275, 1)
+shader_parameter/outline_class = 2
+
+[sub_resource type="ShaderMaterial" id="Mat_pillar"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.682353, 0.454902, 0.243137, 1)
+shader_parameter/outline_class = 2
+
+[sub_resource type="ShaderMaterial" id="Mat_lamp"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.956863, 0.768627, 0.415686, 1)
+shader_parameter/emission = Color(0.956863, 0.768627, 0.415686, 1)
+shader_parameter/outline_class = 2
+
+[sub_resource type="ShaderMaterial" id="Mat_fog_crate"]
+shader = ExtResource("1")
+shader_parameter/albedo = Color(0.52549, 0.196078, 0.239216, 1)
+shader_parameter/outline_class = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_warning"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.905882, 0.0156863, 0.905882, 0.7)
+
+[sub_resource type="PlaneMesh" id="Mesh_warning"]
+size = Vector2(1.6, 1.6)
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+size = Vector2(60, 60)
+
+[sub_resource type="BoxMesh" id="Mesh_wall"]
+size = Vector3(60, 9, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh_actor"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="Mesh_mob"]
+size = Vector3(1.2, 0.9, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_crate"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_pillar"]
+top_radius = 0.5
+bottom_radius = 0.6
+height = 4.0
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_lamp"]
+radius = 0.3
+height = 0.6
+radial_segments = 8
+rings = 4
+
+[node name="RenderTestScene" type="Node3D"]
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 8, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.5, 0.383022, -0.777146, 0, 0.897258, 0.442216, 0.866025, 0.221138, -0.448686, 0, 8, 0)
+light_color = Color(0.64, 0.74, 0.91, 1)
+light_energy = 0.35
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = SubResource("Mat_terrain")
+
+[node name="Backdrop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -10)
+mesh = SubResource("Mesh_wall")
+surface_material_override/0 = SubResource("Mat_backdrop")
+
+[node name="BackdropSide" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 4.5, 0)
+mesh = SubResource("Mesh_wall")
+surface_material_override/0 = SubResource("Mat_backdrop")
+
+[node name="Slayer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("Mesh_actor")
+surface_material_override/0 = SubResource("Mat_actor")
+
+[node name="Mob" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 2.2, 0.45, -1.2)
+mesh = SubResource("Mesh_mob")
+surface_material_override/0 = SubResource("Mat_mob")
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -2, 0.5, 1.5)
+mesh = SubResource("Mesh_crate")
+surface_material_override/0 = SubResource("Mat_crate")
+
+[node name="CrateStacked" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -2, 1.5, 1.5)
+mesh = SubResource("Mesh_crate")
+surface_material_override/0 = SubResource("Mat_crate")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2, -4)
+mesh = SubResource("Mesh_pillar")
+surface_material_override/0 = SubResource("Mat_pillar")
+
+[node name="PillarFar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, -7)
+mesh = SubResource("Mesh_pillar")
+surface_material_override/0 = SubResource("Mat_pillar")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 4.3, -4)
+mesh = SubResource("Mesh_lamp")
+surface_material_override/0 = SubResource("Mat_lamp")
+
+[node name="FogCrate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -8)
+mesh = SubResource("Mesh_crate")
+surface_material_override/0 = SubResource("Mat_fog_crate")
+
+[node name="WarningDecal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.02, 1.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_warning")
+surface_material_override/0 = SubResource("Mat_warning")

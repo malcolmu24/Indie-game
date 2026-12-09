@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/pixel_post.gdshader" id="1"]
+
+[resource]
+render_priority = -128
+shader = ExtResource("1")
+shader_parameter/fog_color = Vector3(0.106, 0.133, 0.188)
+shader_parameter/fog_start = 22.0
+shader_parameter/fog_end = 34.0
+shader_parameter/fog_max = 0.55

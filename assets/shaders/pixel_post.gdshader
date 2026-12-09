@@ -1,0 +1,126 @@
+// Full-screen post-process for the 640x360 world SubViewport. Order per docs/art-tech-spec.md:
+// depth fog -> 1px colored depth/normal outlines -> 4x4 Bayer dither (gradient/fog masks only)
+// -> 64-color master palette LUT.
+// Lives on a 2x2 QuadMesh under the camera. Its material has render_priority -128, so it draws
+// first in the transparent pass over the opaque copy, and alpha-blended VFX composite on top;
+// pixel_present.gdshader then snaps the composite to the palette at presentation.
+shader_type spatial;
+render_mode unshaded, fog_disabled, depth_draw_never, depth_test_disabled, cull_disabled;
+
+#include "res://assets/shaders/pixel_common.gdshaderinc"
+
+uniform sampler2D screen_texture : hint_screen_texture, filter_nearest;
+uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
+uniform sampler2D normal_roughness_texture : hint_normal_roughness_texture, filter_nearest;
+
+uniform bool outlines_enabled = true;
+// World units a neighbor must be farther than this pixel for a silhouette edge.
+uniform float depth_threshold : hint_range(0.0, 10.0) = 0.3;
+// Neighbor normals with a dot product below this make a form edge.
+uniform float normal_threshold : hint_range(-1.0, 1.0) = 0.7;
+
+uniform bool dither_enabled = true;
+uniform float dither_spread : hint_range(0.0, 0.5) = 0.08;
+
+// Depth fog in the low-res stack so fogged pixels can be dither-masked. sRGB color.
+uniform vec3 fog_color = vec3(0.106, 0.133, 0.188);
+uniform float fog_start = 18.0;
+uniform float fog_end = 40.0;
+uniform float fog_max : hint_range(0.0, 1.0) = 0.0;
+
+// 0 final, 1 view depth, 2 surface code, 3 outline mask, 4 dither mask, 5 outline ramp.
+uniform int debug_view : hint_range(0, 5) = 0;
+
+const int BAYER_4X4[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+const ivec2 NEIGHBORS[4] = ivec2[](ivec2(-1, 0), ivec2(0, -1), ivec2(1, 0), ivec2(0, 1));
+
+void vertex() {
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+
+float raw_depth(ivec2 pixel, ivec2 size) {
+	return texelFetch(depth_texture, clamp(pixel, ivec2(0), size - 1), 0).r;
+}
+
+float view_depth(float depth, ivec2 pixel, ivec2 size, mat4 inv_projection) {
+	vec2 ndc = (vec2(pixel) + 0.5) / vec2(size) * 2.0 - 1.0;
+	vec4 view = inv_projection * vec4(ndc, depth, 1.0);
+	return -view.z / view.w;
+}
+
+vec4 normal_roughness(ivec2 pixel, ivec2 size) {
+	vec4 packed = texelFetch(normal_roughness_texture, clamp(pixel, ivec2(0), size - 1), 0);
+	// Godot 4.7 Forward+ stores material roughness unpacked in the alpha channel.
+	return vec4(normalize(packed.xyz * 2.0 - 1.0), packed.w);
+}
+
+void fragment() {
+	ivec2 pixel = ivec2(FRAGCOORD.xy);
+	ivec2 size = textureSize(screen_texture, 0);
+	vec3 srgb = linear_to_srgb(texelFetch(screen_texture, pixel, 0).rgb);
+
+	float depth_raw = raw_depth(pixel, size);
+	bool sky = depth_raw <= 0.0;
+	float depth = view_depth(depth_raw, pixel, size, INV_PROJECTION_MATRIX);
+	vec4 surface = normal_roughness(pixel, size);
+	int tag = sky ? 16 : decode_surface(surface.w);
+	int code = tag / 8;
+	int ramp = tag % 8;
+	int outline_class = code / 2;
+	bool gradient_mask = !sky && (code % 2) == 0;
+
+	float fog = 0.0;
+	if (!sky && fog_max > 0.0) {
+		fog = clamp((depth - fog_start) / max(fog_end - fog_start, 0.001), 0.0, 1.0) * fog_max;
+		srgb = mix(srgb, fog_color, fog);
+	}
+
+	bool edge = false;
+	if (outlines_enabled && !sky && outline_class > OUTLINE_NONE) {
+		for (int i = 0; i < 4; i++) {
+			ivec2 neighbor = pixel + NEIGHBORS[i];
+			float neighbor_raw = raw_depth(neighbor, size);
+			// This pixel owns a silhouette edge when it is the nearer side.
+			if (neighbor_raw <= 0.0
+					|| view_depth(neighbor_raw, neighbor, size, INV_PROJECTION_MATRIX) - depth
+							> depth_threshold) {
+				edge = true;
+			}
+			// Form edges only look left and up so each crease is one pixel wide.
+			if (outline_class >= OUTLINE_PROP && i < 2 && neighbor_raw > 0.0) {
+				vec3 neighbor_normal = normal_roughness(neighbor, size).xyz;
+				float neighbor_depth =
+						view_depth(neighbor_raw, neighbor, size, INV_PROJECTION_MATRIX);
+				if (abs(neighbor_depth - depth) <= depth_threshold
+						&& dot(surface.xyz, neighbor_normal) < normal_threshold) {
+					edge = true;
+				}
+			}
+		}
+	}
+
+	bool dither_mask = !edge && outline_class != OUTLINE_ACTOR && (gradient_mask || fog > 0.0);
+	int index;
+	if (edge) {
+		index = ramp * 8;
+	} else {
+		if (dither_enabled && dither_mask) {
+			float threshold = (float(BAYER_4X4[(pixel.y % 4) * 4 + pixel.x % 4]) + 0.5) / 16.0;
+			srgb += (threshold - 0.5) * dither_spread;
+		}
+		index = palette_index(srgb);
+	}
+	vec3 color = srgb_to_linear(palette_color(index));
+	if (debug_view == 1) {
+		color = vec3(fract(depth / 10.0));
+	} else if (debug_view == 2) {
+		color = vec3(float(code) / 7.0);
+	} else if (debug_view == 3) {
+		color = vec3(edge ? 1.0 : 0.0);
+	} else if (debug_view == 4) {
+		color = vec3(dither_mask ? 1.0 : 0.0);
+	} else if (debug_view == 5) {
+		color = srgb_to_linear(palette_color(ramp * 8 + 4));
+	}
+	ALBEDO = color;
+}
