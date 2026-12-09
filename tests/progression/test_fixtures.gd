@@ -97,9 +97,9 @@ func test_fixture_session_does_not_overwrite_player_save() -> void:
 
 func test_cleared_hub_seed_input_resets_forced_run_seed() -> void:
 	var hub_script: Script = load("res://src/ui/hub.gd")
-	var fixture: ProgressionFixture = preload("res://data/fixtures/all_skitter_run.tres")
+	const FIXTURE: ProgressionFixture = preload("res://data/fixtures/all_skitter_run.tres")
 	assert_bool(FixtureLoader.apply_by_id(&"all_skitter_run")).is_true()
-	assert_int(GameState.forced_run_seed).is_equal(fixture.run_seed)
+	assert_int(GameState.forced_run_seed).is_equal(FIXTURE.run_seed)
 	assert_int(hub_script.call("resolve_seed_input", "77")).is_equal(77)
 	assert_int(hub_script.call("resolve_seed_input", "   ")).is_equal(-1)
 	assert_int(GameState.forced_run_seed).is_equal(-1)
