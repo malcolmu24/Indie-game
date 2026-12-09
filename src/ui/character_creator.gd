@@ -35,6 +35,7 @@ var _next_buttons: Dictionary[StringName, Button] = {}
 @onready var _palette_swatches: HBoxContainer = %PaletteSwatches
 @onready var _summary_label: Label = %SummaryLabel
 @onready var _preview_mount: Control = %PreviewMount
+@onready var _preview_character: ModularCharacter = %PreviewCharacter
 @onready var _back_button: Button = %BackButton
 @onready var _randomize_button: Button = %RandomizeButton
 @onready var _confirm_button: Button = %ConfirmButton
@@ -72,9 +73,9 @@ func randomize_draft(rng: RandomNumberGenerator = null) -> void:
 	draft_changed.emit(_draft.duplicate_appearance())
 
 
-func confirm() -> void:
+func confirm(save_path: String = SaveManager.PATH) -> void:
 	GameState.set_appearance(_draft)
-	var error: Error = SaveManager.save_game()
+	var error: Error = SaveManager.save_to_path(save_path)
 	if error != OK:
 		push_warning("Could not save character appearance: %s" % error_string(error))
 	confirmed.emit(GameState.appearance.duplicate_appearance())
@@ -161,6 +162,7 @@ func _make_button_style(border_color: Color) -> StyleBoxFlat:
 
 
 func _refresh_ui() -> void:
+	_preview_character.apply_appearance(_draft)
 	for field: StringName in CharacterAppearance.FIELDS:
 		if _value_labels.has(field):
 			var id: String = String(_draft.get(field))
@@ -172,11 +174,8 @@ func _refresh_ui() -> void:
 	for part: StringName in hidden:
 		hidden_names.append(String(part))
 	var hidden_text: String = ", ".join(hidden_names) if not hidden_names.is_empty() else "none"
-	_summary_label.text = (
-		"1.75M SLAYER RIG\n"
-		+ "BODY: %s\n" % catalog.display_name_for(&"body_type", _draft.body_type)
-		+ "HIDES: %s" % hidden_text
-	)
+	_summary_label.tooltip_text = "HIDES: %s" % hidden_text
+	_summary_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _update_swatches(container: HBoxContainer, ramp: PaletteRampDef) -> void:

@@ -117,6 +117,29 @@ func test_locomotion_and_one_shot_signals() -> void:
 	assert_array(windows).contains_exactly([true, false, true, false])
 
 
+func test_repeated_attack_requests_do_not_restart_the_windup() -> void:
+	var rig := _add_rig()
+	var tree: AnimationTree = rig.get_node("AnimationTree")
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	await get_tree().process_frame
+	_advance_frames(tree, 1)
+	var windows: Array[bool] = []
+	rig.attack_hit_window.connect(func(active: bool) -> void: windows.append(active))
+
+	for press: int in 3:
+		rig.play_attack()
+		_advance_frames(tree, 5)
+	await get_tree().process_frame
+	assert_array(windows).contains_exactly([true])
+
+	_advance_frames(tree, 24)
+	await get_tree().process_frame
+	rig.play_attack()
+	_advance_frames(tree, 15)
+	await get_tree().process_frame
+	assert_array(windows).contains_exactly([true, false, true])
+
+
 func _advance_frames(tree: AnimationTree, frames: int) -> void:
 	for frame: int in frames:
 		tree.advance(1.0 / 60.0)
