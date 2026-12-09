@@ -149,6 +149,42 @@ func test_attack_input_emits_hook_and_strikes_once_at_the_animation_window() -> 
 	assert_int(mob.health.current).is_equal(30)
 
 
+func test_hit_stop_does_not_charge_recovery_for_a_rejected_attack() -> void:
+	var dungeon: Dungeon = _make_dungeon()
+	var player: Player = dungeon.get_node("Player")
+	var rig: ModularCharacter = player.get_node("Visual/ModularCharacter")
+	var tree: AnimationTree = rig.get_node("AnimationTree")
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var attacks: Array[bool] = []
+	player.attack_requested.connect(func() -> void: attacks.append(true))
+	var mob: Mob = SKITTER.scene.instantiate() as Mob
+	mob.definition = SKITTER
+	mob.position = player.position + Vector3.FORWARD
+	dungeon.add_child(mob)
+	await _physics_frames(3)
+
+	_press(&"attack")
+	await _physics_frames(2)
+	_advance_animation(tree, 15)
+	await _physics_frames(33)
+	assert_int(mob.health.current).is_equal(30)
+	assert_float(player._attack_remaining).is_equal(0.0)
+	assert_bool(rig._attack_in_progress).is_true()
+	_press(&"attack")
+	await _physics_frames(2)
+	assert_array(attacks).is_equal([true])
+
+	_advance_animation(tree, 22)
+	await get_tree().process_frame
+	assert_bool(rig._attack_in_progress).is_false()
+	_press(&"attack")
+	await _physics_frames(2)
+	assert_array(attacks).is_equal([true, true])
+	_advance_animation(tree, 15)
+	await _physics_frames(2)
+	assert_bool(not is_instance_valid(mob)).is_true()
+
+
 func test_attack_input_emits_hook_and_preserves_scaffold_strike() -> void:
 	var dungeon: Dungeon = _make_dungeon(STATIC_SLAYER)
 	var player: Player = dungeon.get_node("Player") as Player

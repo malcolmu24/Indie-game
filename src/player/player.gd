@@ -123,11 +123,7 @@ func _physics_process(delta: float) -> void:
 		_locomotion_blend = move_toward(_locomotion_blend, 0.0 if dodging else blend, 4.0 * delta)
 		_character.call(&"set_locomotion", _locomotion_blend)
 	if _attack_pending and not dodging and _attack_remaining <= 0.0:
-		_attack_remaining = ATTACK_RECOVERY
-		attack_requested.emit()
-		_play_character_action(&"play_attack")
-		if not _uses_attack_window:
-			_strike()
+		_try_attack()
 	_attack_pending = false
 
 
@@ -168,6 +164,18 @@ func _play_character_action(method: StringName) -> void:
 
 func _on_attack_hit_window(active: bool) -> void:
 	_strike_pending = active
+
+
+func _try_attack() -> void:
+	if _character is ModularCharacter:
+		if not (_character as ModularCharacter).play_attack():
+			return
+	else:
+		_play_character_action(&"play_attack")
+	_attack_remaining = ATTACK_RECOVERY
+	attack_requested.emit()
+	if not _uses_attack_window:
+		_strike()
 
 
 func _strike() -> void:
