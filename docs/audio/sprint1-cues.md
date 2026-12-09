@@ -14,7 +14,7 @@ UI buses send to Master; Music starts at −8 dB for room under combat cues.
 | Cue(s) | Bus | Peak | Trigger |
 | --- | --- | ---: | --- |
 | `combat_hit_01`–`03` | SFX | −10 dBFS | `HealthComponent.damage()` on accepted positive damage only; variants rotate, one audible impact at a time. |
-| `tonic_use` | SFX | −13 dBFS | `Dungeon.use_tonic()` after a tonic is consumed. |
+| `tonic_use` | SFX | −13 dBFS | `Player.use_tonic()` after consuming a tonic and restoring health. |
 | `dungeon_extraction` | SFX | −11 dBFS | `EventBus.dungeon_exited(true)`; keeps playing across the return to the hub. Death does not play it. |
 | `spinner_release` | UI | −16 dBFS | Once an accepted spin starts. |
 | `spinner_tick_01`–`02` | UI | −19 dBFS | As the visible Sign/No Deal boundaries pass the pointer. Variants alternate; multiple crossings in one update coalesce, and busy tick playback drops repeats. |
@@ -24,4 +24,4 @@ For a listening check, hit a mob in the dungeon (a missed swing should stay
 silent), extract to the hub, then spin. Try both outcomes across separate hub
 visits. Check that impact and landing stay clear at low volume and that the
 spinner's text still communicates the outcome with audio muted. Use a tonic
-after taking damage to check the tonic cue.
+after taking damage to check its cue.

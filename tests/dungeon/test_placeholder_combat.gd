@@ -45,6 +45,59 @@ func test_dungeon_player_stays_on_floor_when_moving_into_the_edge() -> void:
 	assert_float(player.position.z).is_equal_approx(edge.y, 0.001)
 
 
+func test_sword_whiffs_behind_the_player() -> void:
+	var arena: Node3D = auto_free(Node3D.new()) as Node3D
+	add_child(arena)
+	var player: Player = PLAYER_SCENE.instantiate() as Player
+	arena.add_child(player)
+	player.set_physics_process(false)
+	var mob: Mob = _add_mob(arena, SKITTER, Vector3.BACK)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	player.sword.strike(Vector3.FORWARD)
+	assert_int(mob.health.current).is_equal(60)
+
+
+func test_both_enemies_telegraph_then_strike_for_their_own_damage() -> void:
+	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
+	add_child(dungeon)
+	var player: Player = dungeon.get_node("Player")
+	var skitter: Mob = _add_mob(dungeon, SKITTER, player.position + Vector3.FORWARD)
+	skitter.target = player
+	for frame: int in range(15):
+		await get_tree().physics_frame
+	assert_int(player.health.current).is_equal(100)
+	for frame: int in range(20):
+		await get_tree().physics_frame
+	assert_int(player.health.current).is_equal(85)
+	skitter.queue_free()
+
+	var brute: Mob = _add_mob(dungeon, BRUTE, player.position + Vector3.FORWARD)
+	brute.target = player
+	for frame: int in range(30):
+		await get_tree().physics_frame
+	assert_int(player.health.current).is_equal(85)
+	for frame: int in range(31):
+		await get_tree().physics_frame
+	assert_int(player.health.current).is_equal(60)
+
+
+func test_brute_slam_can_connect_just_outside_its_chase_boundary() -> void:
+	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
+	add_child(dungeon)
+	var player: Player = dungeon.get_node("Player")
+	var brute: Mob = _add_mob(dungeon, BRUTE, Vector3(0, 0, 1.5))
+	brute.chase_bounds = Rect2(-2, 0, 4, 3.0)
+	brute.target = player
+	for frame: int in range(15):
+		await get_tree().physics_frame
+	player.position.z = 3.02
+	for frame: int in range(45):
+		await get_tree().physics_frame
+	assert_float(brute.position.z).is_equal_approx(1.5, 0.001)
+	assert_int(player.health.current).is_equal(75)
+
+
 func _add_mob(arena: Node3D, definition: MobDef, position: Vector3) -> Mob:
 	var mob: Mob = definition.scene.instantiate() as Mob
 	mob.definition = definition

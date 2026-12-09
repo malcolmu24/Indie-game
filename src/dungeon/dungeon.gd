@@ -1,8 +1,8 @@
 class_name Dungeon
 extends Node3D
 
-const TONIC_HEAL: int = 35
-const SPAWN_LEAD: float = 0.32
+signal run_finished(result: RunResult)
+
 const OUTCOME_HOLD: float = 0.8
 
 var _config: RunConfig
@@ -11,14 +11,18 @@ var _tracker: ContractTracker = ContractTracker.new()
 var _kills: int = 0
 var _finished: bool = false
 var _room_ids: Array[int] = []
-var _next_room_index: int = 0
-var _tonics: int = 1
+var _remaining: Dictionary[int, int] = {}
+var _cleared_rooms: int = 0
+var _entrance_cleared: bool = false
+var _extraction_in_range: bool = false
 
 @onready var _status: Label = %Status
 @onready var _mobs: Node3D = %Mobs
 @onready var _player: Player = %Player
 @onready var _hud: DungeonHUD = %HUD
 @onready var _feedback: CombatFeedback = %CombatFeedback
+@onready var _exit: Interactable = %Extraction
+@onready var _gate: StaticBody3D = %JunctionGate
 
 
 func configure(config: RunConfig) -> void:
@@ -27,33 +31,20 @@ func configure(config: RunConfig) -> void:
 
 
 func _ready() -> void:
-	EventBus.mob_killed.connect(_on_mob_killed)
 	if _config != null:
 		_room_ids = DungeonGenerator.rooms_for(_config.dungeon)
-		_status.text = "Dungeon / Seed: %d" % _config.seed
+		for room: EncounterRoom in %Rooms.get_children():
+			room.body_entered.connect(_on_room_entered.bind(room))
 	_hud.bind_health(_player.health)
-	_hud.show_items(_tonics)
-	_player.health.depleted.connect(finish.bind(false))
+	_player.tonics_changed.connect(_hud.show_items)
+	_hud.show_items(1)
 	_player.sword.swung.connect(_on_swing)
 	_player.sword.hit_confirmed.connect(_on_hit)
-	%NextRoom.grab_focus()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"use_item") and use_tonic():
-		get_viewport().set_input_as_handled()
-
-
-func use_tonic() -> bool:
-	if _finished or _tonics == 0 or _player.health.current <= 0:
-		return false
-	if _player.health.current == _player.health.maximum:
-		return false
-	_tonics -= 1
-	_player.health.heal(TONIC_HEAL)
-	_hud.show_items(_tonics)
-	AudioManager.play_tonic_use()
-	return true
+	_player.health.depleted.connect(_on_player_depleted)
+	_exit.interacted.connect(_on_extraction_interacted)
+	_exit.body_entered.connect(_on_extraction_overlap.bind(true))
+	_exit.body_exited.connect(_on_extraction_overlap.bind(false))
+	_update_status()
 
 
 func run_seed() -> int:
@@ -69,27 +60,24 @@ func enter_room(room_id: int) -> Array[MobDef]:
 func finish(survived: bool) -> void:
 	if _finished or _config == null:
 		return
+	if survived != (_player.health.current > 0):
+		return
+	if survived and (not _entrance_cleared or not _extraction_in_range):
+		return
 	_finished = true
 	var result: RunResult = RunResult.new()
 	result.survived = survived
-	result.kills = _kills
+	result.kills = _kills if survived else 0
 	if _tracker.completed(survived):
 		result.completed_contract = _tracker.definition
-	SceneRouter.bank_dungeon_result(_config, result)
-	EventBus.dungeon_exited.emit(survived)
-	%NextRoom.disabled = true
-	%Extract.disabled = true
 	_player.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	_mobs.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	_hud.show_outcome(survived)
 	_feedback.clear()
-	var cue: CombatFeedback.Kind = (
-		CombatFeedback.Kind.EXIT if survived else CombatFeedback.Kind.DEATH
-	)
-	_feedback.play(cue, _player.global_position + Vector3.UP * (0.1 if survived else 1.0))
-	await get_tree().create_timer(OUTCOME_HOLD, false).timeout
-	if is_inside_tree():
-		SceneRouter.show_hub()
+	if survived:
+		_feedback.play(CombatFeedback.Kind.EXIT, _exit.global_position + Vector3.UP * 0.1)
+	EventBus.dungeon_exited.emit(survived)
+	run_finished.emit(result)
 
 
 func _on_swing(at: Vector3, direction: Vector3) -> void:
@@ -111,44 +99,91 @@ func _on_reduced_effects_toggled(enabled: bool) -> void:
 	_hud.queue_redraw()
 
 
-func _on_mob_killed(tags: Array[StringName]) -> void:
-	if not _finished:
-		_kills += 1
-		_tracker.record_kill(tags)
-
-
-func _on_extract_pressed() -> void:
-	finish(true)
-
-
-func _on_next_room_pressed() -> void:
-	if _finished or _next_room_index >= _room_ids.size():
+func _unhandled_input(event: InputEvent) -> void:
+	if _config == null or _finished or not event.is_action_pressed(&"interact"):
 		return
-	var room_id: int = _room_ids[_next_room_index]
-	_next_room_index += 1
-	var ids: PackedStringArray = PackedStringArray()
-	var picks: Array[MobDef] = enter_room(room_id)
+	if _player.health.current == 0:
+		finish(false)
+	elif _entrance_cleared and _extraction_in_range:
+		_exit.interact(_player)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _on_extraction_interacted(actor: Node3D) -> void:
+	if actor == _player and _entrance_cleared and _extraction_in_range:
+		finish(true)
+
+
+func _on_extraction_overlap(body: Node3D, in_range: bool) -> void:
+	if body == _player:
+		_extraction_in_range = in_range
+		_update_status()
+
+
+func _on_player_depleted() -> void:
+	_kills = 0
+	_tracker.kills = 0
+	_feedback.play(CombatFeedback.Kind.DEATH, _player.global_position + Vector3.UP)
+	_update_status()
+
+
+func _on_room_entered(body: Node3D, room: EncounterRoom) -> void:
+	if body == _player and _room_ids.has(room.room_id):
+		_spawn_room.call_deferred(room)
+
+
+func _spawn_room(room: EncounterRoom) -> void:
+	if _finished or _player.health.current == 0:
+		return
+	var picks: Array[MobDef] = enter_room(room.room_id)
+	if picks.is_empty():
+		return
+	_remaining[room.room_id] = picks.size()
 	for slot: int in picks.size():
-		var definition: MobDef = picks[slot]
-		ids.append(String(definition.mob_id))
-		_spawn_mob(definition, slot, picks.size())
-	_status.text += "\nRoom %d: %s" % [room_id, ", ".join(ids)]
-	if _next_room_index == _room_ids.size():
-		%NextRoom.disabled = true
-		%Extract.grab_focus()
+		_spawn_mob(picks[slot], room, slot)
 
 
-func _spawn_mob(definition: MobDef, slot: int, count: int) -> void:
-	if definition.scene == null:
-		return
-	var position_in_room: Vector3 = Vector3(
-		(slot - (count - 1) * 0.5) * 2.5, 0, -1.8 * _next_room_index
-	)
-	_feedback.play(CombatFeedback.Kind.SPAWN, _mobs.to_global(position_in_room))
-	await get_tree().create_timer(SPAWN_LEAD, false).timeout
-	if _finished or not is_inside_tree():
-		return
+func _spawn_mob(definition: MobDef, room: EncounterRoom, slot: int) -> void:
+	var anchor: Vector3 = room.anchors[slot].global_position
+	_feedback.play(CombatFeedback.Kind.SPAWN, anchor)
 	var mob: Mob = definition.scene.instantiate() as Mob
 	mob.definition = definition
-	mob.position = position_in_room
+	mob.position = _mobs.to_local(anchor)
+	mob.target = _player
+	mob.chase_bounds = room.chase_bounds
+	mob.defeated.connect(_on_mob_defeated.bind(room.room_id))
 	_mobs.add_child(mob)
+
+
+func _on_mob_defeated(tags: Array[StringName], room_id: int) -> void:
+	if _finished or _player.health.current == 0:
+		return
+	_kills += 1
+	_tracker.record_kill(tags)
+	_remaining[room_id] -= 1
+	if _remaining[room_id] == 0:
+		_cleared_rooms += 1
+		if room_id == _room_ids[0]:
+			_entrance_cleared = true
+			_gate.queue_free()
+	_update_status()
+
+
+func _update_status() -> void:
+	var seed_line: String = "Seed: %d\n" % run_seed() if _config != null else ""
+	if _player.health.current == 0:
+		_status.text = seed_line + "Defeated. Run rewards lost.\nE / A: Return to the Market"
+		return
+	var objective: String = "Clear Room 1 to open extraction."
+	if _entrance_cleared:
+		objective = "Follow the green extraction sign or explore the two side rooms."
+		if _extraction_in_range:
+			objective = "E / A: Extract alive and bank rewards"
+	_status.text = (
+		"%s%s\nPending kills: %d   Rooms cleared: %d"
+		% [seed_line, objective, _kills, _cleared_rooms]
+	)
+	if _tracker.definition != null:
+		_status.text += "\nClear quota: %d / %d" % [_tracker.kills, _tracker.definition.kill_quota]

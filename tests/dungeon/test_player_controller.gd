@@ -123,7 +123,7 @@ func test_dodge_protects_health_and_cannot_repeat_until_cooldown_expires() -> vo
 	player.health.damage(hit)
 	assert_int(player.health.current).is_equal(80)
 
-	await _physics_frames(20)
+	await _physics_frames(44)
 	assert_array(cooldown).is_equal([true, false])
 	_press(&"dodge")
 	await _physics_frames(3)
@@ -137,7 +137,7 @@ func test_attack_input_emits_hook_and_strikes_once_at_the_animation_window() -> 
 	player.attack_requested.connect(func() -> void: attacks.append(true))
 	var mob: Mob = SKITTER.scene.instantiate() as Mob
 	mob.definition = SKITTER
-	mob.position = player.position + Vector3(1.0, 0.0, 0.0)
+	mob.position = player.position + Vector3.FORWARD
 	dungeon.add_child(mob)
 	await _physics_frames(3)
 
@@ -156,7 +156,7 @@ func test_attack_input_emits_hook_and_preserves_scaffold_strike() -> void:
 	player.attack_requested.connect(func() -> void: attacks.append(true))
 	var mob: Mob = SKITTER.scene.instantiate() as Mob
 	mob.definition = SKITTER
-	mob.position = player.position + Vector3(1.0, 0.0, 0.0)
+	mob.position = player.position + Vector3.FORWARD
 	dungeon.add_child(mob)
 	await _physics_frames(3)
 
