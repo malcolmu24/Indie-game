@@ -2,75 +2,72 @@
 
 **Target:** playable Windows PC demo by ~2027-01-09 · **Owner:** Jonah (systems and pipeline)
 
-This is an engine-agnostic design, not an implementation. Marcus picks the engine before
-any game code, engine project files, or build workflows are written. Numbers and
-demo cuts below are proposed defaults, not changes to Malcolm's game brief.
+**Stack:** Godot 4 and GDScript, approved by Malcolm. Use the editor version
+pinned in `.godot-version` and build on Marcus's scaffold. For the demo,
+the [GDD](demo-gdd.md), [delivery plan](demo-plan.md), and
+[QA plan](test-plan.md) take precedence over older level and prototype targets.
 
 ## 1. The demo loop
 
-1. Enter a dungeon with or without an active contract.
-2. Fight randomly selected mobs and extract alive to earn Slayer Rank progress.
-3. Use rank to unlock mafia contracts. Accept one before entering the dungeon.
-4. Meet the contract objective and extract alive to earn gold and reputation with
-   the issuing mafia.
-5. Negotiate a trade contract with a boss using the persuasion spinner.
-6. Spend gold on clothes or a drivable car.
+1. Enter the three-room dungeon from the Market with or without a Clear job.
+2. Fight randomly selected mobs and extract alive to bank Slayer XP (SXP) and gold.
+3. At Proven, accept Leona Valli's repeatable Clear job at the Glassworks.
+4. Kill at least four mobs of either type and extract alive to earn the Clear
+   bonus, Glassworks reputation, and fresh proof.
+5. Use fresh proof to resolve Leona's trade offer on the persuasion spinner.
+6. Spend gold on the Margin Coat and equip it in the Market.
 
-**Demo acceptance:** starting from a clean profile, a player can complete the
-loop through a first trade deal, buy and equip clothing, buy and drive a car in a
-small hub area, then exit and reload with their progress intact. A failed run
-must not pay out progression.
+**Demo acceptance:** from a clean profile, one four-kill free hunt and two
+four-kill Clears reach Trusted. Resolve a spin (hit or miss) and buy the
+Margin Coat to see the end card and return to free play. Restart and verify
+that progress survives without duplicate payouts.
 
-## 2. Procedural dungeon and extraction
+## 2. Dungeon layout, procedural encounters, and extraction
 
-### Generation
+### Layout
 
-- Build a connected graph from authored 3D room templates with tagged sockets
-  and spawn markers rather than generating arbitrary geometry. The demo uses one
-  dungeon theme and a small pool of reusable entrance, encounter, and exit rooms.
-- Create an entrance-to-exit critical path, then attach optional encounter
-  branches within a run's room budget. Use room/connection rules to prevent
-  overlaps, mismatched doors, and paths that require unavailable movement abilities.
-- Validate entrance-to-exit reachability and usable spawn points before
-  accepting the layout. Try a bounded number of candidates, then fall back
-  to a known valid layout if those fail.
-- Derive separate layout and encounter RNG streams from the run seed. Iterate
-  over candidate rooms, mob definitions, and spawn markers in stable ID order.
-  This avoids changing encounter rolls when unrelated systems consume randomness.
-- In dev builds record the seed, dungeon, depth, and generator/content
-  versions. Replays are only expected to reproduce procedural choices on
-  the same compatible build and inputs, not combat simulation.
+- Use an authored `PackedScene` layout for the demo: one entrance, three
+  combat rooms, and one extraction door. Close the entrance on entry;
+  clearing room one opens and marks the exit junction. Rooms two and three
+  branch from that junction. Extract after room one, take a second room for
+  a standard Clear, or fight in all three for extra SXP.
+- Author two reachable `Marker3D` spawn points per room, away from doorways
+  and the extraction zone. Validate the route and both anchors for either mob.
+- Keep procedural geometry out of the demo. The authored sockets and modular
+  rooms in the [level design](level-design/dungeon-generation.md) can support
+  a room-graph generator later; its larger layout and quotas are not the demo
+  defaults.
 
 ### Encounter selection
 
-- Use a spawn table per dungeon and depth. At each usable spawn marker, sample
-  uniformly from the eligible entries. Keep spawn markers away from the
-  entrance and extraction zone.
+- On first entry to each room, use a Godot `RandomNumberGenerator` seeded
+  from the run seed and stable room ID. Roll each slot independently, with
+  replacement, from the dungeon/depth `SpawnTable` Resource; the demo table
+  is 50/50 Skitter or Brute. Use stable slot ordering and spawn once per slot.
 - Neither the active contract nor a tracked target affects layout or spawn
-  selection. No reserved target spawns, rerolls, or guarantees: a run may
-  have no mobs of the requested type.
-- Generate encounters once on entry; activate them as rooms are entered. Enemies
-  do not endlessly respawn so the same kill cannot farm rank or contract credit.
+  selection. No reserved targets, composition caps, or rerolls.
+- Log the seed, dungeon, room IDs, and build/content version in dev builds.
+  Replay spawn choices on the same compatible build, not the combat simulation;
+  spinner draws use a separate RNG stream.
 
 ### Run settlement
 
 | Outcome | Persistent result |
 | --- | --- |
-| Extract alive with credited kills | Bank rank progress for those kills. |
-| Extract alive and meet the accepted contract quota | Also complete the contract and bank its gold and faction reputation. |
-| Extract alive short of the quota | Bank rank only; keep the accepted contract available for another run. |
-| Die or abandon the run (including quit during a run) | Discard unbanked rewards and restart in the hub. |
+| Extract alive without a job | Bank 25 gold and base SXP (20 + 5 × kills). |
+| Extract alive with at least four kills on a Clear | Bank the base rewards plus 55 gold, 15 SXP, +20 issuer reputation, and fresh proof. |
+| Extract alive below the Clear quota | Bank base rewards only; apply −5 issuer reputation. |
+| Die or abandon the run (including quit during a run) | Bank no run rewards; fail the in-flight job once and apply −5 issuer reputation if there was a job. |
 
-- Any-mob objectives count kills from whatever spawns. For target-specific
-  objectives, only matching kills count; if the target doesn't appear, the
-  player can extract alive and keep trying new runs until it appears.
-- For the demo, extraction is a deliberate interaction at a reachable exit;
-  merely visiting the exit or clearing the quota never settles the run. Do not
-  lock extraction behind the quota. Show progress toward the objective and
-  distinguish banked rewards from pending ones.
-- Track kills and contract progress in run memory only. Latch the terminal
-  outcome once: a dead player cannot extract, and repeated exit events cannot
-  trigger duplicate rewards. Save the new hub state before confirming settlement.
+- Clear counts kills from whatever spawns. No species-specific objectives
+  ship in the demo. A later species-specific job must use the same random
+  table and let players extract and retry if the target doesn't appear.
+- Extract by interacting at the open junction door while alive. Merely
+  reaching it or meeting the quota does not settle the run. Extraction is
+  never locked behind the contract quota.
+- Count each defeated mob once. Keep pending kills in run memory, then
+  settle the expedition once and show the itemized result. Any job ends on
+  return; accept it again in the Market to retry.
 
 ## 3. Save and load
 
@@ -78,16 +75,18 @@ must not pay out progression.
 
 | Location | Candidate contents |
 | --- | --- |
-| Versioned local profile | Schema version, save revision, rank XP, faction reputation, gold, contract states, signed deals, territory/product rights, owned items/clothes/cars, equipped IDs, and hub resume point. |
-| Local settings | Display, input, and accessibility preferences; keep device-specific settings outside Cloud sync. |
+| `user://save.json` | Schema version, save revision, SXP, gold, per-boss reputation/proof, contract state, in-flight expedition ID and job, signed-deal state, territory/product rights, owned/equipped gear, and demo goals. |
+| `user://settings.cfg` | Godot `ConfigFile` for display, input, and accessibility preferences; excluded from Cloud sync. |
 | Run memory only | Current layout/seed, health, room/enemy state, pending rewards, and quota progress. |
 
-- Use stable IDs and basic serialized values, not references to engine objects.
-  Derive rank tier from saved XP and resolve definitions from the content
-  catalog. Keep a schema version independent of the build and content versions.
-- One profile slot for the demo with one writer. Save at extraction settlement
-  and durable hub transactions (e.g. contract accept, purchase, equip, and
-  negotiation result); never rely on a quit callback as the only save point.
+- Use stable IDs and JSON values, not serialized Nodes or Resource instances.
+  Derive rank from saved SXP and resolve definitions from the Resource catalog.
+  Keep the save schema version independent of the build and content versions.
+- Extend the scaffold's `SaveManager` autoload; it owns the one local slot.
+  Autosave at dungeon entry, after results, purchase/equip, and spin. The
+  entry checkpoint records the job and expedition ID, not live enemy state.
+  On load, settle an unfinished run as a failure and clear the checkpoint
+  in the same save before returning to the hub.
 - Confirm a spinner result and any associated deal or attempt consumption only
   after saving them together. Likewise save purchases and their gold deduction,
   and extraction and all its rewards, as single transactions. On write failure,
@@ -95,11 +94,13 @@ must not pay out progression.
 
 ### Durability and compatibility
 
-1. Serialize and validate a candidate profile. Preserve a known-good previous
-   save as a backup; never replace that backup with an invalid primary.
-2. Write the candidate to a temporary file in the same directory, flush and
-   close it, and replace the primary using the platform's atomic replace
-   operation. Do not delete the primary first. Clear stale temp files separately.
+1. Serialize and validate a candidate profile using Godot `JSON`. Preserve
+   a known-good previous primary as `user://save.json.bak`; never overwrite
+   that backup with an invalid primary.
+2. Write `user://save.json.tmp` with `FileAccess`, check errors, flush and
+   close it, then replace the primary using `DirAccess.rename_absolute`.
+   Verify same-directory replacement on Windows without deleting the primary
+   first. Ignore stale temp files when loading.
 3. At startup validate the primary and fall back to the backup if the primary is
    missing, corrupted, or invalid. If both are unusable, surface the error;
    don't silently erase progress. Start a new profile only with player consent.
@@ -109,33 +110,35 @@ must not pay out progression.
 
 ### Steam Cloud readiness
 
-- Use a stable user-writable profile directory, independent of the install
-  folder. Once the AppID and paths are known, configure Steam Auto-Cloud to
-  sync only the canonical profile, not temp files, backups, or device settings.
+- Integrate the GodotSteam GDExtension behind `SteamService` for Steamworks;
+  keep it optional for local runs and CI. For Cloud, configure Steam Auto-Cloud
+  against the Windows path Godot resolves for `user://save.json` once the real
+  demo App ID is configured. Sync only the primary. Auto-Cloud does not
+  require separate GodotSteam Remote Storage writes to that file.
 - Keep local play and save/load working without Steam or a network. Allow
   Steam's conflict UI to resolve divergent saves rather than merging balances
   or inventory. Test sync on two installs, offline recovery, and a conflict
   followed by local save/load. Confirm account isolation on shared PCs.
-- Local save durability is a demo gate. Cloud activation depends on Steamworks
-  setup and validation; defer activation if it would threaten the demo date.
+- Local save durability is a demo gate. Steam Cloud activation is post-demo;
+  keep the primary save compatible with it now.
 
 ## 4. Inventory and HUD
 
 | Category | State | Proposed demo interaction |
 | --- | --- | --- |
-| Usable items | Stable item ID, stack count, quick-slot assignments | Use one item type from a quick slot; validate counts and prevent underflow. |
-| Clothes | Owned IDs and equipped ID per supported slot | Buy and equip a cosmetic piece in the hub; no stats or set bonuses. |
-| Cars | Owned IDs and selected car ID | Buy one car and drive it in a bounded hub test area; no dungeon driving. |
+| Usable items | Stable item ID, stack count, one quick slot | Use the tonic from the quick slot; validate counts and prevent underflow. |
+| Clothes | Owned IDs and equipped outfit ID | Start with the House Jacket, buy the 65-gold Margin Coat, and equip it in the Market. Cosmetics only. |
 
-- Keep immutable item definitions separate from owned quantities and equipped
+- Keep item Resource definitions separate from owned quantities and equipped
   or selected IDs. Validate ownership, stack limits, and equipment compatibility
   on load and on every transaction. Do not charge for an invalid or duplicate
   unique-item purchase.
 - Snapshot consumables at entry; a successful extraction saves remaining
   quantities, and death/abandonment restores the entry loadout for the demo.
   Keep health in run state and initialize it on dungeon entry.
-- Place **health and items at the bottom middle**: current/max health and quick
-  slots with item icon, count, and selection. Update from state changes so UI
+- Place **health and items at the bottom middle**: current/max health and a quick
+  slot with tonic icon and count. Keep quota and the exit marker outside that
+  area. Update the Godot `Control` HUD by signals so UI
   never owns authoritative health or inventory. Test readable scaling and
   keyboard interaction at the demo's supported resolutions.
 
@@ -143,68 +146,65 @@ must not pay out progression.
 
 | Record | Authoritative fields and transitions |
 | --- | --- |
-| Slayer Rank | Non-negative XP awarded for extracted kills; a threshold table derives the rank tier used to gate contract availability. |
-| Mafia reputation | Integer per faction ID, initially zero. A completed contract changes only its issuer's value; proposed range: 0–100. |
-| Gold | Non-negative integer awarded by completed contracts; subtract shop prices only on valid purchases. |
-| Faction and boss | Five factions/bosses from distinct countries, with stable IDs; boss-specific negotiation profiles differentiate difficulty. |
-| Dungeon contract | ID, issuer, minimum rank, objective (any mob or a specified mob), quota, and rewards. Eligibility is derived from rank; persistence tracks accepted/completed status. One active contract per demo profile. |
-| Territory and products | Each territory has one controlling faction and a catalog of the distinct products its owner has the right to sell. |
-| Trade deal | ID, boss, territory/product in scope, and status. Validate the boss still controls the right before negotiation; do not confuse a trade deal with a dungeon contract. |
+| Slayer Rank | Derive from lifetime SXP: Unknown 0, Proven 40, Trusted 150, Headliner 300. Clear unlocks at Proven and remains available above it. |
+| Mafia reputation and proof | Per boss ID: rep starts at 0, clamps to 0–100, and only the job issuer is affected. Successful Clears grant one fresh proof, capped at one. Free hunts and pre-entry cancellations do not affect reputation. |
+| Gold | Non-negative integer: living extraction, Clear bonus, and a one-time signing bonus. Subtract gold only for valid purchases. |
+| Faction and boss | Glassworks is the only playable demo boss scope, with Leona Valli as its contact. The other four bosses are post-demo. |
+| Dungeon contract | ID, issuer, rank gate, quota, and rewards. Leona's repeatable Clear requires Proven, any four kills, and living extraction. One accepted job, locked on entry. |
+| Territory and products | Each district has one controller and an exclusive product license. |
+| Trade deal | One playable offer and at most one signature per save; Leona's signature transfers Glass Mile and its signage/lamp license from Jun via a static notice and awards 40 gold once. A miss changes neither board nor gold. |
 
-- Define ranks, factions, contract targets/rewards, items, prices, territories,
-  products, and spinner tunables in engine-neutral tables with stable keys.
-  Validate IDs, foreign keys, monotonic rank thresholds, and reward/price
-  bounds. Check that a contract's quota is possible for some rolls in an
-  accessible dungeon, without constraining individual runs.
-- Model faction rivalry as a territory-control change that transfers the
-  corresponding product rights, with existing deals tied to their original
-  parties. Keep demo ownership static; settle how signed deals behave after a
-  transfer before enabling dynamic rivalry.
+- Author ranks, spawn tables, factions, jobs, gear, shop stock, territory,
+  and persuasion settings as typed GDScript `Resource` classes and `.tres`
+  assets under `data/`. Use stable IDs and validate references, increasing
+  rank thresholds, non-negative amounts, and Clear feasibility with either
+  all-Skitter or all-Brute rolls. Validation never changes a spawn.
+- Keep the demo board a static substitution keyed by the signed-deal flag.
+  Defer autonomous rivalry and general territory transfers.
 
-### Spinner default
+### Persuasion spinner
 
-- For the selected boss, use **p = min(0.85, base + 0.60 × rep / 100)**, with
-  reputation clamped to 0–100 and a tunable boss-specific base (start at 0.20
-  for the first boss). At rep 0/50/100 that boss has 20%/50%/80% odds.
-- Give the marked success section an angular width of **360° × p**. Choose
-  a uniform landing angle once per attempt and animate to that result; use
-  the same section boundaries for visuals and evaluation. Mark the target
-  with a symbol or label as well as color.
-- A proposed retry rule is one attempt per completed contract with that boss
-  (spend one attempt on either result; earned attempts can be saved). Track
-  earned/spent attempts in the profile. Give testers enough available work
-  for at least one retry and tune demo pacing against the first deal.
+- Leona requires at least 20 reputation and one fresh proof. Both outcomes
+  consume the proof; another successful Clear replenishes it.
+- For reputation **R** and Leona's **12 percentage point** penalty **D**,
+  use **T = clamp(2000 + 60 × R − 100 × D, 1500, 8000)**. The Sign sector
+  is **360° × T / 10000**. Draw **u** uniformly from **0–9999** with a
+  separate `RandomNumberGenerator`; sign only if **u < T**. Animate to
+  **(u + 0.5) × 0.036°**. Use the same threshold for the displayed odds,
+  sector, and scoring; mark Sign with text and Leona's amber square.
+- Persist proof consumption, result, and any signature rewards before
+  animation. A miss must not block the demo end card.
 
 ## 6. Windows build and Steam delivery
 
-### CI after Marcus's decision
+### Godot checks and Windows export
 
-1. Pin the editor, build tools, export/runtime dependencies, and runner OS.
-   Run headless checks and a Windows x64 build in GitHub Actions; PR jobs may
-   validate/build but never receive Steam credentials.
-2. Stage only release files and required redistributables. Publish a CI
+1. Use the scaffold's [Godot Actions workflow](../.github/workflows/godot.yml)
+   to install the pinned Godot 4 editor and matching export templates (no
+   .NET), import assets headlessly, run GDScript lint/format checks and
+   gdUnit4, and validate Resources with `tools/validate_data.gd`.
+2. Export the Windows x64 preset with
+   `godot --headless --export-release "Windows Desktop" build/MonsterSlayer.exe`
+   and verify the executable and PCK. PR checks never receive Steam credentials.
+3. Stage only release files and required redistributables. Publish a CI
    artifact with a manifest containing version, commit SHA, engine version,
    build configuration and checksum. Keep debug symbols separately if produced.
-3. Smoke-test a clean Windows install: launch without the editor, reach the hub,
+4. Smoke-test a clean Windows install: launch without the editor, reach the hub,
    complete and fail a dungeon, restart and reload, then verify packaged inputs
    and HUD. Repeat the launch/save and update checks from the Steam beta build.
-4. Upload that exact tested artifact in a protected, manually triggered
-   publishing job. Pin/distribute SteamCMD, run SteamPipe with the app/depot
-   build descriptors, and record the resulting Steam BuildID alongside the
-   version and commit SHA. No rebuild just for upload.
-
-| Marcus's choice | Engine-specific follow-up |
-| --- | --- |
-| Godot | Pin Godot and matching export templates; validate a headless Windows release export and packaged dependencies. Evaluate a Windows runner if native integrations require it. |
-| Unity | Pin Unity editor and Windows build-support modules; confirm CI licensing/activation with Ops and use a batch-mode Windows x64 player build. |
 
 ### Steamworks setup and promotion
 
-- Decide whether the release is a Steam demo app linked to the base game.
-  For a standalone Steam demo listing, use the demo's own AppID and Windows
-  depot, not the parent game's default branch. Until Steam access exists,
-  deliver an internal Windows CI artifact for playtesting.
-- Configure one Windows content depot and a launch entry. Stage uploads on
+- Use the linked Steam demo app's own App ID and Windows depot. Keep
+  Spacewar (App ID 480) for local testing only, out of distributed builds.
+- The [Steam deploy workflow](../.github/workflows/steam-deploy.yml) is a
+  disabled stub. Once Malcolm has registered the Steamworks account and
+  paid the approved fee, and Marcus has the demo App ID, depot, credentials,
+  and release approval, wire a protected `demo-v*` tag job to upload the
+  exact tested Windows artifact. Pin SteamCMD, pass the app/depot build
+  descriptors to SteamPipe, and record the BuildID against the tag, commit,
+  and artifact checksum. Do not rebuild for upload.
+- Configure one Windows content depot and launch entry. Stage uploads on
   a password-protected beta branch for testers. Keep default untouched until
   sign-off; promote the same Steam BuildID to default via Steamworks, then
   follow Valve's release process for public availability.
@@ -212,63 +212,59 @@ must not pay out progression.
   Steam Guard securely with Ops. Store any required credentials only as
   protected GitHub environment secrets, never in the repo, packaged artifacts,
   or logs. Do not automate public release from branch pushes.
-- Tag release candidates (e.g. `v0.1.0-demo.1`) and log version → commit →
-  Steam BuildID. Keep the last known-good build selectable for rollback and
-  test save compatibility before rolling back a schema change.
-- Budget is **$1,000, flexible by need**. Route every spend through **Nora
-  (Ops)** for **Malcolm's approval**. Payment of the Steam Direct **US$100 per
-  applicable product** fee is pending Malcolm's decision, not authorized. Confirm
-  onboarding, app setup, review, and applicable Steam waiting periods with
-  Nora in week 1; a playable demo build is the deadline even if public release
-  eligibility lands later.
+- Keep the last known-good build selectable for rollback and test save
+  compatibility before rolling back a schema change.
+- Malcolm approved the **US$100 Steam Direct fee**. Malcolm alone registers
+  the Steamworks account and pays the fee; Nora tracks that action and
+  confirms completion. Upload stays blocked until that prerequisite and
+  the Steamworks setup above are confirmed.
+- The budget is **$1,000, flexible by need**. The $100 social boost, Aseprite
+  (~$20), and car SFX are not approved and are not dependencies. Route any
+  new spend through Nora for Malcolm's approval.
+- Target public Steam on Jan 9 subject to app readiness, Valve review, and
+  release approval. If any gate slips, deliver the tested internal Windows
+  x64 artifact instead.
 
 ## 7. Scope, owners and milestones
 
-- **Demo proposal:** one dungeon theme, a small set of room/mob definitions,
-  baseline and contract runs, and a small hub with clothing and a drivable
-  car. One full negotiation path with all five factions represented in data
-  is the recommended slice, pending Malcolm's decision on boss scope.
-- **After the demo:** dynamic territory/product rivalry, buying out mafias,
-  and other slayers approaching the player for contracts. Expand any remaining
-  boss paths, dungeons, cosmetics, and drivable areas after the core loop
-  proves itself.
+- **Demo:** One Market hub, one fixed three-room dungeon, two mob types,
+  base hunts and the repeatable Clear, Glassworks/Leona as the only playable
+  boss, one spinner offer, and the Margin Coat. No second playable boss
+  and no car purchases, showroom, or driving unless Malcolm changes scope.
+- **After the demo:** Other playable bosses, procedural room graphs,
+  dynamic territory/product rivalry, cars and driving, buying out mafias,
+  and other slayers approaching the player for contracts.
 
 | Week | Milestone and exit evidence |
 | --- | --- |
-| 1 · Dec 9–15 | Marcus selects engine; settle demo content/interfaces; establish a clean Windows export and start Steam onboarding and approval routing. If engine selection slips, continue design and content planning without writing code. |
-| 2 · Dec 16–22 | Play a seeded dungeon from entrance to exit or death; test layout validity, visible HUD and kill/rank settlement. |
-| 3 · Dec 23–29 | Complete the contract-to-spinner loop, buy/equip clothes and drive a car, and reload the resulting profile. Produce a versioned Windows CI artifact. |
-| 4 · Dec 30–Jan 5 | Cut a release candidate; test clean install, save recovery, and Steam beta install/update/sync where access permits. |
+| 1 · Dec 9–15 | Build on Marcus's Godot scaffold; prove the Windows export and seeded dungeon stub, including death and extraction. Confirm Steam availability with Nora and Marcus. |
+| 2 · Dec 16–22 | Complete the graybox loop through Clear, spinner, coat purchase/equip, and profile reload. |
+| 3 · Dec 23–29 | Freeze features/content Dec 24. Smoke-test the integrated Windows beta candidate by Dec 29. |
+| 4 · Dec 30–Jan 5 | Cut a release candidate; test clean install, save recovery, and Steam beta install/update if enabled. Make the Steam vs. internal go/no-go recommendation Jan 5. |
 | Jan 6–9 | Fix release blockers; hand off the tested demo artifact and Steam BuildID if available. No new features. |
 
 | Owner / proposed routing | Responsibility |
 | --- | --- |
 | Jonah | Systems design, save/progression integration, CI and SteamPipe plan, release checklist. |
-| Marcus | Engine selection and export/runtime integration decisions. |
+| Marcus | Godot scaffold, Windows export/runtime integration, demo App ID and release flow. |
 | Priya (gameplay routing) | Combat/run event hooks, negotiation feel, interactions, HUD behavior and tuning. |
-| Lena (levels routing) | Modular rooms, marker/socket conventions, extraction placement and bounded driving area. |
-| Nora → Malcolm | Ops routes access and spending needs; Malcolm approves all spending and scope decisions. |
+| Lena (levels routing) | Three-room layout, spawn anchors, and extraction placement. |
+| Nora → Malcolm | Nora tracks registration and the approved fee; Malcolm registers and pays and approves any new spend. |
 
 ### Verification priorities
 
-- Generation: deterministic seeds and valid connectivity over a batch of
-  seeds; force invalid generation and check the fallback. Verify identical
-  layout and spawns for the same seed, dungeon, and depth with different
-  active contracts (or none), including a run with no target mobs.
+- Dungeon: validate the fixed room/exit flow and two spawns per room.
+  Verify identical spawns for the same seed with and without Clear.
+  Force all-Skitter and all-Brute runs; both count toward the same quota.
 - Transactions: failed and partial runs, duplicate exit events, invalid
   purchases, faction isolation, and a complete contract/negotiation round trip.
-- Saves: round trip; simulate failure before replace, corrupt primary with
-  valid backup, unsupported schema, and migration when a new schema is added.
+- Saves: round trip; quit mid-run or just after Spin, restart twice, and
+  verify settlement once. Check failed replacement, corrupt primary with
+  valid backup, unsupported schema, and migration when a schema is added.
 - Progression/UI: rank threshold unlocks, spinner bounds and deterministic
   section edge tests, displayed odds matching the wheel, and bottom-middle HUD.
 
 ### Open questions
 
-- Marcus: which engine/version and Windows export/runtime dependencies?
-- Malcolm: approve or revise the one-boss demo scope and decide whether to
-  authorize the Steam Direct fee through Nora.
-- Scope: which car/clothing and faction content are approved for the slice?
-- Design: do retries require fresh completed contracts? What happens to trade
-  deals when a boss loses territory after the demo?
-- Release: is the deadline internal delivery or public Steam availability?
-  Who owns the Steamworks app/branch access, and which AppID should Cloud use?
+- Marcus: what is the real demo App ID, and when will access to the beta
+  branch be available for a Windows install/update smoke test?
