@@ -10,25 +10,25 @@ PANEL = "#17252d"
 INK = "#f4f0e2"
 MUTED = "#b6c8cc"
 PATH = "#9babb0"
-ROAD = "#172027"
-ROAD_EDGE = "#6c828a"
+RULE = "#6c828a"
 ACCENT = "#f1d19b"
+PLAYABLE_BOSS = "A"
 DISTRICTS = (
     ("01", "Glassworks", "A", "Cloth coats", "Kiln stack",
      "#e7ad7d", "#513b31", ((0, 240), (151, 240), (151, 167), (0, 167)),
-     (14, 227), (82, 203), (108, 193), (60, 193), "C"),
+     (14, 227), (82, 203), (108, 193), (60, 193)),
     ("02", "Signal Hill", "B", "Pocket radios", "Relay mast",
      "#89cece", "#28464c", ((169, 240), (320, 240), (320, 167), (169, 167)),
-     (185, 227), (222, 205), (247, 195), (263, 205), None),
+     (185, 227), (222, 205), (247, 195), (263, 205)),
     ("03", "Switchyard", "C", "Compact cars", "Gantry crane",
      "#e4d387", "#484629", ((220, 166), (320, 166), (320, 55), (220, 55)),
-     (224, 158), (244, 143), (248, 103), (294, 139), "G"),
+     (224, 158), (244, 143), None, (294, 139)),
     ("04", "Lantern Court", "D", "Oil lanterns", "Lantern arch",
      "#d2a6e9", "#45354f", ((180, 53), (320, 53), (320, 20), (180, 20)),
-     (252, 44), (205, 44), (229, 33), (254, 27), None),
+     (252, 44), (205, 44), (229, 33), (254, 27)),
     ("05", "Patchmarket", "E", "Leather boots", "Patchwork canopy",
      "#a1d7aa", "#2e463b", ((0, 166), (105, 166), (105, 55), (0, 55)),
-     (54, 157), (78, 137), (80, 95), (24, 102), "B"),
+     (54, 157), (78, 137), (80, 95), (24, 102)),
 )
 
 image = Image.new("RGB", (1600, 1056), BG)
@@ -64,16 +64,18 @@ def marker(xy, kind, color, name=""):
         corners = (x - 13, y - 13, x + 13, y + 13)
         if kind == "hq":
             draw.ellipse(corners, fill=color, outline=BG, width=2)
+        elif kind == "facade":
+            draw.ellipse(corners, fill=PANEL, outline=color, width=2)
         else:
             draw.rectangle(corners, fill=color, outline=BG, width=2)
-        label((x, y), name, 17, BG, "mm")
+        label((x, y), name, 17, color if kind == "facade" else BG, "mm")
 
 
 def render():
     label((48, 33), "LEVEL DESIGN   /   DEMO PLAN 01", 19, ACCENT)
     label((48, 66), "BREAKWATER WARD", 58)
-    label((50, 134), "Top-down blockout  /  320 x 240 m  /  Starting ownership", 23, MUTED)
-    draw.line((48, 169, 1552, 169), fill=ROAD_EDGE)
+    label((50, 134), "Pedestrian demo blockout  /  320 x 240 m  /  Starting ownership", 23, MUTED)
+    draw.line((48, 169, 1552, 169), fill=RULE)
 
     draw.rectangle((*point((0, 240)), *point((320, 0))), fill=PANEL)
     draw.rectangle((*point((0, 19)), *point((320, 0))), fill="#183f50")
@@ -84,37 +86,23 @@ def render():
         draw.polygon([point(vertex) for vertex in polygon], fill=fill, outline=edge, width=1)
 
     footpaths = (
-        ((160, 30), (160, 217)),
-        ((33, 120), (287, 120)),
+        ((160, 30), (160, 188)),
+        ((42, 120), (264, 120)),
         ((82, 203), (95, 192), (108, 193), (124, 188), (160, 188)),
         ((160, 188), (185, 188), (222, 205), (247, 195)),
         ((78, 137), (80, 120), (80, 95)),
-        ((244, 143), (248, 120), (248, 103)),
+        ((244, 143), (248, 120)),
         ((160, 50), (191, 50), (205, 44), (229, 33)),
     )
     for vertices in footpaths:
         route(vertices, PATH, 4)
 
-    road = ((100, 178), (266, 178), (275, 169), (275, 71), (266, 62),
-            (54, 62), (45, 71), (45, 169), (54, 178), (101, 178))
-    spur = ((275, 103), (248, 103))
-    for vertices in (road, spur):
-        route(vertices, ROAD_EDGE, 28)
-    for vertices in (road, spur):
-        route(vertices, ROAD, 23)
-    route(road, "#a78b65", 2)
-    for x, y in ((160, 178), (160, 62), (45, 120), (275, 120)):
-        for offset in (-8, -4, 0, 4, 8):
-            px, py = point((x, y))
-            if x == 160:
-                draw.line((px - 8, py + offset, px + 8, py + offset), fill=INK, width=2)
-            else:
-                draw.line((px + offset, py - 8, px + offset, py + 8), fill=INK, width=2)
-
-    for number, district, boss, _, _, color, _, _, title, hq, shop, sight, shop_id in DISTRICTS:
+    for number, district, boss, _, _, color, _, _, title, hq, shop, sight in DISTRICTS:
+        playable = boss == PLAYABLE_BOSS
         label(point(title), f"{number}   {district.upper()}", 15, color, "lm")
-        marker(point(hq), "hq", color, boss)
-        marker(point(shop), "shop" if shop_id else "display", color, shop_id)
+        marker(point(hq), "hq" if playable else "facade", color, boss)
+        if shop:
+            marker(point(shop), "shop" if playable else "display", color, "C")
         marker(point(sight), "sight", color)
 
     for xy, kind, color, name, side in (
@@ -144,15 +132,17 @@ def render():
         draw.line((1062, y, 1522, y), fill="#40555d")
         label((1062, y + 13), number, 23, color)
         label((1108, y + 12), district, 24)
+        status = "PLAYABLE DEAL" if boss == PLAYABLE_BOSS else "WALKABLE SET DRESSING"
+        label((1522, y + 23), status, 13, color if boss == PLAYABLE_BOSS else MUTED, "rm")
         label((1108, y + 42), f"{boss}  /  {product}  /  {sight}", 18, MUTED)
 
     label((1061, 694), "KEY", 25)
     for index, (kind, symbol, caption) in enumerate((
-        ("hq", "A", "Boss HQ (A-E)"),
+        ("hq", "A", "Playable boss HQ"),
+        ("facade", "B", "HQ facade (B-E)"),
+        ("shop", "C", "Playable coat shop"),
+        ("display", "", "Shuttered storefront"),
         ("sight", "", "Landmark"),
-        ("shop", "C", "Coats (C) / boots (B)"),
-        ("shop", "G", "Garage / car sales"),
-        ("display", "", "Display storefront"),
         ("desk", "", "Neutral Slayer Desk"),
         ("gate", "", "Dungeon entry / return"),
     )):
@@ -162,12 +152,8 @@ def render():
         label((x + 23, y), caption, 16, INK, "lm")
 
     draw.line((1062, 916, 1522, 916), fill="#40555d")
-    draw.line((1064, 953, 1100, 953), fill=ROAD_EDGE, width=13)
-    draw.line((1064, 953, 1100, 953), fill=ROAD, width=9)
-    draw.line((1064, 953, 1100, 953), fill="#a78b65", width=2)
-    label((1111, 953), "Driveable loop", 16, INK, "lm")
-    draw.line((1303, 953, 1338, 953), fill=PATH, width=4)
-    label((1348, 953), "Pedestrian link", 16, INK, "lm")
+    draw.line((1064, 953, 1100, 953), fill=PATH, width=4)
+    label((1111, 953), "Pedestrian link", 16, INK, "lm")
     image.save(Path(__file__).with_name("hub-map.png"))
 
 
