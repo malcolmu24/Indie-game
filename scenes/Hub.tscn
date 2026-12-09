@@ -1307,16 +1307,25 @@ offset_top = 24.0
 offset_right = 610.0
 offset_bottom = 144.0
 
-[node name="Progress" type="Label" parent="UI"]
+[node name="SeedInput" type="LineEdit" parent="UI"]
 unique_name_in_owner = true
 offset_left = 24.0
 offset_top = 52.0
+offset_right = 176.0
+offset_bottom = 76.0
+placeholder_text = "Random seed"
+
+[node name="Progression" type="Label" parent="UI"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 84.0
 offset_right = 360.0
+offset_bottom = 128.0
 
 [node name="Recap" type="Label" parent="UI"]
 unique_name_in_owner = true
 offset_left = 24.0
-offset_top = 80.0
+offset_top = 136.0
 offset_right = 360.0
 
 [node name="Status" type="Label" parent="UI"]

@@ -44,6 +44,10 @@ func _ready() -> void:
 	_update_status()
 
 
+func run_seed() -> int:
+	return _config.seed if _config != null else 0
+
+
 func enter_room(room_id: int) -> Array[MobDef]:
 	return _spawner.enter_room(
 		_config.seed, room_id, _config.dungeon.spawn_table, _config.dungeon.mobs_per_room
@@ -155,3 +159,5 @@ func _update_status() -> void:
 	_status.text = "%s\nPending kills: %d   Rooms cleared: %d" % [objective, _kills, _cleared_rooms]
 	if _tracker.definition != null:
 		_status.text += "\nClear quota: %d / %d" % [_tracker.kills, _tracker.definition.kill_quota]
+	if _config != null:
+		_status.text += "\nSeed: %d" % _config.seed

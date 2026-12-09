@@ -7,26 +7,34 @@ signal kiln_office_opened
 signal coat_shop_opened
 
 const DEMO_DUNGEON: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres")
-const DEMO_BOSS: String = "margin_office"
+const DEMO_BOSS: StringName = &"margin_office"
 const LEONA_CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
 
+## Off in tests so a gate interaction only emits `dungeon_requested`.
 @export var auto_route: bool = true
 
 var run_recap: String
 var _leaving: bool = false
 
 @onready var _spinner: PersuasionSpinner = %PersuasionSpinner
+@onready var _seed_input: LineEdit = %SeedInput
+@onready var _progression: Label = %Progression
 @onready var _player: Player = %Player
 @onready var _status: Label = %Status
 
 
 func _ready() -> void:
 	%Recap.text = run_recap
-	%Progress.text = (
-		"Slayer Rank %d  |  %d SXP  |  %d gold" % [GameState.rank(), GameState.xp, GameState.gold]
-	)
-	_spinner.set_reputation(GameState.reputation.get(DEMO_BOSS, 0))
+	var rep: int = GameState.reputation_for(DEMO_BOSS)
+	var proof: int = GameState.fresh_proof_for(DEMO_BOSS)
+	_spinner.set_reputation(rep)
 	_spinner.hide()
+	_progression.text = (
+		"Rank %d (%s) | SXP %d | Gold %d\nLeona Rep %d | Proof %d"
+		% [GameState.rank(), GameState.rank_name(), GameState.xp, GameState.gold, rep, proof]
+	)
+	if GameState.forced_run_seed >= 0:
+		_seed_input.text = str(GameState.forced_run_seed)
 	var arrival: Marker3D = %DeskSpawn if run_recap.is_empty() else %GateReturn
 	_player.global_transform = arrival.global_transform
 	%CanalGate.interacted.connect(_on_canal_gate_interacted)
@@ -34,13 +42,19 @@ func _ready() -> void:
 	%CoatShop.interacted.connect(_on_coat_shop_interacted)
 
 
+## The typed QA seed, or -1 so `SceneRouter` rolls a fresh one.
+func requested_seed() -> int:
+	var seed_text: String = _seed_input.text.strip_edges()
+	if seed_text.is_valid_int() and seed_text.to_int() >= 0:
+		return seed_text.to_int()
+	return -1
+
+
 func _on_canal_gate_interacted(_actor: Node3D) -> void:
 	if _leaving:
 		return
 	_leaving = true
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.randomize()
-	var run_seed: int = rng.randi()
+	var run_seed: int = requested_seed()
 	dungeon_requested.emit(run_seed)
 	if auto_route:
 		SceneRouter.enter_dungeon(DEMO_DUNGEON, run_seed)

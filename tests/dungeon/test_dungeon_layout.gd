@@ -34,14 +34,16 @@ func test_baked_navmesh_reaches_every_anchor_and_the_extraction_door() -> void:
 	var level: NavigationRegion3D = dungeon.get_node("Level") as NavigationRegion3D
 	assert_int(level.navigation_mesh.get_polygon_count()).is_greater(0)
 	var map: RID = level.get_navigation_map()
-	for frame: int in range(10):
-		if NavigationServer3D.map_get_iteration_id(map) > 0:
-			break
+	var extraction: Vector3 = (dungeon.get_node("Extraction") as Node3D).global_position
+	for frame: int in range(30):
 		await get_tree().physics_frame
+		var probe: Vector3 = NavigationServer3D.map_get_closest_point(map, extraction)
+		if (probe - extraction).slide(Vector3.UP).length() < NAVMESH_SNAP:
+			break
 	var start: Vector3 = NavigationServer3D.map_get_closest_point(
 		map, (dungeon.get_node("Player") as Node3D).global_position
 	)
-	var targets: Array[Vector3] = [(dungeon.get_node("Extraction") as Node3D).global_position]
+	var targets: Array[Vector3] = [extraction]
 	for room: EncounterRoom in _rooms(dungeon):
 		for anchor: Marker3D in room.anchors:
 			targets.append(anchor.global_position)
