@@ -25,11 +25,17 @@ func _ready() -> void:
 	%Enter.grab_focus()
 
 
-func _on_enter_pressed() -> void:
-	var seed_text: String = _seed_input.text.strip_edges()
-	var run_seed: int = -1
-	if not seed_text.is_empty() and seed_text.is_valid_int():
+static func resolve_seed_input(raw_text: String) -> int:
+	var seed_text: String = raw_text.strip_edges()
+	if seed_text.is_empty():
+		GameState.forced_run_seed = -1
+		return -1
+	if seed_text.is_valid_int():
 		var parsed: int = seed_text.to_int()
 		if parsed >= 0:
-			run_seed = parsed
-	SceneRouter.enter_dungeon(DEMO_DUNGEON, run_seed)
+			return parsed
+	return -1
+
+
+func _on_enter_pressed() -> void:
+	SceneRouter.enter_dungeon(DEMO_DUNGEON, resolve_seed_input(_seed_input.text))
