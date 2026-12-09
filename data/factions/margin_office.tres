@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FactionDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/factions/faction_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/factions/leona_persuasion.tres" id="2"]
+[ext_resource type="Script" path="res://src/factions/territory_def.gd" id="3"]
+[ext_resource type="Resource" path="res://data/territories/switchyard_row.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+faction_id = &"margin_office"
+boss_name = "Leona Valli"
+organization = "The Margin Office"
+country = "Italy"
+negotiation = ExtResource("2")
+territories = Array[ExtResource("3")]([ExtResource("4")])

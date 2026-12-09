@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BossDialogueDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/narrative/boss_dialogue_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/factions/margin_office.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+dialogue_id = &"leona_kiln_office"
+faction = ExtResource("2")
+venue_name = "Kiln Office, Glassworks"
+high_reputation_min = 40
+rank_locked = "I hire slayers with a record. Come back when the Slayer Desk has you down as Proven."
+first_meeting = "You said 'roughly safe.' Which half of the staircase do you mean?"
+greeting = "Sit. The tea is for you. The paperwork is not."
+high_reputation = "Every job, a clean handover. For you, I leave the pen uncapped."
+needs_reputation = "We have not worked together yet. I do not sign on a stranger's estimate."
+needs_proof = "Proof goes stale once it leaves the stairwell. Bring me a fresh Clear and we will talk terms."
+offer_terms = "Jun's Glass Mile and its neon signage and shop-lamp license. You broker it to me; I pay you 40 gold. Those are the terms."
+penalty_label = "Exacting terms: -12 points to Sign"
+penalty_explainer = "Leona will not sign an approximate promise, so her Sign section starts narrow. Every Clear you finish for her widens it."
+sign_label = "Sign"
+no_deal_label = "No Deal"
+spin_prompt = "Spin when your number is final. I do not do second readings."
+back_out = "Take your time. Leaving the table is free. Ink is not."
+sign_line = "That is a promise I can put in ink. Pass me the good pen."
+sign_result = "Deal signed. +40 gold. Glass Mile and its lamp license now belong to the Margin Office."
+miss_line = "Close is a measurement, not a signature."
+miss_result = "No deal this time. Your proof is spent; your gold and reputation are untouched. Finish another Clear to try again."
+signed_closed = "The Glass Mile papers are filed. I still have stairs, if you still have a sword."
