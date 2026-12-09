@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://src/dungeon/rooms/encounter_room_through.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://src/dungeon/rooms/encounter_room_dead_end.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://src/dungeon/rooms/junction.tscn" id="11"]
+[ext_resource type="Script" path="res://src/ui/combat_feedback.gd" id="12"]
+[ext_resource type="Theme" path="res://assets/fonts/pixel_theme.tres" id="13"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.61, 0.4, 0.19, 1)
@@ -31,6 +33,15 @@ albedo_color = Color(0.15, 0.65, 0.34, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_6"]
 material = SubResource("StandardMaterial3D_5")
 size = Vector3(2.6, 0.08, 2.15)
+
+[sub_resource type="InputEventKey" id="ReducedEffectsKey"]
+physical_keycode = 82
+
+[sub_resource type="InputEventJoypadButton" id="ReducedEffectsPad"]
+button_index = 4
+
+[sub_resource type="Shortcut" id="ReducedEffectsShortcut"]
+events = [SubResource("ReducedEffectsKey"), SubResource("ReducedEffectsPad")]
 
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1")
@@ -162,6 +173,13 @@ unique_name_in_owner = true
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("3")
 
+[node name="CombatFeedback" type="Control" parent="UI"]
+unique_name_in_owner = true
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("13")
+script = ExtResource("12")
+
 [node name="RunPanel" type="VBoxContainer" parent="UI"]
 offset_left = 24.0
 offset_top = 24.0
@@ -171,7 +189,8 @@ theme_override_constants/separation = 6
 
 [node name="Controls" type="Label" parent="UI/RunPanel"]
 layout_mode = 2
-text = "Move: WASD / LS    Attack: F / Click / X    Dodge: Space / B"
+text = "Move: WASD / LS    Attack: F / Click / X    Dodge: Space / B
+Tonic: Q / Y    Orbit: Right drag / RS"
 
 [node name="Status" type="Label" parent="UI/RunPanel"]
 unique_name_in_owner = true
@@ -179,3 +198,11 @@ layout_mode = 2
 
 [node name="HUD" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true
+
+[node name="ReducedEffects" type="CheckButton" parent="UI/RunPanel"]
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("ReducedEffectsShortcut")
+text = "Reduced effects: R / View"
+
+[connection signal="toggled" from="UI/RunPanel/ReducedEffects" to="." method="_on_reduced_effects_toggled"]

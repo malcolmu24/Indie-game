@@ -3,6 +3,8 @@ extends Node3D
 
 signal run_finished(result: RunResult)
 
+const OUTCOME_HOLD: float = 0.8
+
 var _config: RunConfig
 var _spawner: MobSpawner = MobSpawner.new()
 var _tracker: ContractTracker = ContractTracker.new()
@@ -18,6 +20,7 @@ var _extraction_in_range: bool = false
 @onready var _mobs: Node3D = %Mobs
 @onready var _player: Player = %Player
 @onready var _hud: DungeonHUD = %HUD
+@onready var _feedback: CombatFeedback = %CombatFeedback
 @onready var _exit: Interactable = %Extraction
 @onready var _gate: StaticBody3D = %JunctionGate
 @onready var _entrance_gate: StaticBody3D = %EntranceGate
@@ -37,6 +40,8 @@ func _ready() -> void:
 	_hud.bind_health(_player.health)
 	_player.tonics_changed.connect(_hud.show_items)
 	_hud.show_items(1)
+	_player.sword.swung.connect(_on_swing)
+	_player.sword.hit_confirmed.connect(_on_hit)
 	_player.health.depleted.connect(_on_player_depleted)
 	_exit.interacted.connect(_on_extraction_interacted)
 	_exit.body_entered.connect(_on_extraction_overlap.bind(true))
@@ -67,8 +72,33 @@ func finish(survived: bool) -> void:
 	result.kills = _kills if survived else 0
 	if _tracker.completed(survived):
 		result.completed_contract = _tracker.definition
+	_player.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+	_mobs.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+	_hud.show_outcome(survived)
+	_feedback.clear()
+	if survived:
+		_feedback.play(CombatFeedback.Kind.EXIT, _exit.global_position + Vector3.UP * 0.1)
 	EventBus.dungeon_exited.emit(survived)
 	run_finished.emit(result)
+
+
+func _on_swing(at: Vector3, direction: Vector3) -> void:
+	if not _finished:
+		_feedback.play(CombatFeedback.Kind.SWING, at, direction)
+
+
+func _on_hit(at: Vector3, direction: Vector3, amount: int, lethal: bool) -> void:
+	if not _finished:
+		_feedback.play(CombatFeedback.Kind.HIT, at, direction, amount)
+		_player.pause_hit_animation()
+		if lethal:
+			_feedback.play(CombatFeedback.Kind.DEATH, at)
+
+
+func _on_reduced_effects_toggled(enabled: bool) -> void:
+	_feedback.reduced_effects = enabled
+	_hud.reduced_effects = enabled
+	_hud.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -97,6 +127,7 @@ func _on_extraction_overlap(body: Node3D, in_range: bool) -> void:
 func _on_player_depleted() -> void:
 	_kills = 0
 	_tracker.kills = 0
+	_feedback.play(CombatFeedback.Kind.DEATH, _player.global_position + Vector3.UP)
 	_update_status()
 
 
@@ -124,9 +155,11 @@ func _spawn_room(room: EncounterRoom) -> void:
 
 
 func _spawn_mob(definition: MobDef, room: EncounterRoom, slot: int) -> void:
+	var anchor: Vector3 = room.anchors[slot].global_position
+	_feedback.play(CombatFeedback.Kind.SPAWN, anchor)
 	var mob: Mob = definition.scene.instantiate() as Mob
 	mob.definition = definition
-	mob.position = _mobs.to_local(room.anchors[slot].global_position)
+	mob.position = _mobs.to_local(anchor)
 	mob.target = _player
 	mob.chase_bounds = room.chase_bounds
 	mob.defeated.connect(_on_mob_defeated.bind(room.room_id))

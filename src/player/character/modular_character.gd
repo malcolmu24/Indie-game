@@ -86,9 +86,11 @@ func set_locomotion(speed_ratio: float) -> void:
 	_tree.set("parameters/stride_rate/scale", clampf(blend * 2.0, 0.35, 1.5))
 
 
-func play_attack() -> void:
-	if not _attack_in_progress:
-		_play_action(&"attack")
+func play_attack() -> bool:
+	if _attack_in_progress:
+		return false
+	_play_action(&"attack")
+	return true
 
 
 func play_hit() -> void:

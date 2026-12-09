@@ -37,20 +37,23 @@ func enter_dungeon(definition: DungeonDef, run_seed: int = -1) -> void:
 	config.contract = GameState.active_contract
 	var dungeon: Dungeon = load(DUNGEON_PATH).instantiate() as Dungeon
 	dungeon.configure(config)
-	dungeon.run_finished.connect(_on_run_finished.bind(config), CONNECT_DEFERRED)
+	dungeon.run_finished.connect(_on_run_finished.bind(config, dungeon), CONNECT_ONE_SHOT)
 	_swap(dungeon)
 
 
-func _on_run_finished(result: RunResult, config: RunConfig) -> void:
-	return_from_dungeon(config, result)
+func _on_run_finished(result: RunResult, config: RunConfig, dungeon: Dungeon) -> void:
+	var recap: String = bank_dungeon_result(config, result)
+	await get_tree().create_timer(Dungeon.OUTCOME_HOLD, false).timeout
+	if is_instance_valid(dungeon) and _current == dungeon:
+		show_hub(recap)
 
 
-func return_from_dungeon(config: RunConfig, result: RunResult) -> void:
+func bank_dungeon_result(config: RunConfig, result: RunResult) -> String:
 	var recap: String = settle_run(config, result)
 	var error: Error = SaveManager.save_game()
 	if error != OK:
 		push_warning("Could not save run results: %s" % error_string(error))
-	show_hub(recap)
+	return recap
 
 
 func settle_run(config: RunConfig, result: RunResult) -> String:

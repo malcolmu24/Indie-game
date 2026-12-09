@@ -99,9 +99,8 @@ func test_tonic_restores_up_to_35_hp_once_and_updates_the_hud() -> void:
 	assert_bool(voice.playing).is_true()
 	assert_str(voice.stream.resource_path.get_file()).is_equal("tonic_use.wav")
 	voice.stop()
-	assert_str(_dungeon.get_node("UI/HUD/BottomMiddle/Items/TonicSlot/TonicCount").text).contains(
-		"Tonic x0"
-	)
+	var tonic_count: Label = _dungeon.get_node("%HUD").get_node("%TonicCount")
+	assert_str(tonic_count.text).is_equal("x0")
 	_player.use_tonic()
 	assert_int(_player.health.current).is_equal(85)
 	assert_bool(voice.playing).is_false()

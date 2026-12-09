@@ -33,6 +33,7 @@ var _uses_attack_window: bool = false
 var _attack_remaining: float
 var _strike_pending: bool
 var _tonics: int = 1
+var _hit_stop_remaining: float = 0.0
 
 @onready var _visual: Node3D = $Visual
 @onready var _orbit: Node3D = $CameraOrbit
@@ -79,6 +80,10 @@ func use_tonic() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit_stop_remaining > 0.0:
+		_hit_stop_remaining = maxf(_hit_stop_remaining - delta, 0.0)
+		if _hit_stop_remaining == 0.0:
+			_character.process_mode = Node.PROCESS_MODE_INHERIT
 	_attack_remaining = maxf(_attack_remaining - delta, 0.0)
 	_tick_dodge(delta)
 	if state_machine != null and state_machine.state == &"dead":
@@ -118,11 +123,7 @@ func _physics_process(delta: float) -> void:
 		_locomotion_blend = move_toward(_locomotion_blend, 0.0 if dodging else blend, 4.0 * delta)
 		_character.call(&"set_locomotion", _locomotion_blend)
 	if _attack_pending and not dodging and _attack_remaining <= 0.0:
-		_attack_remaining = ATTACK_RECOVERY
-		attack_requested.emit()
-		_play_character_action(&"play_attack")
-		if not _uses_attack_window:
-			_strike()
+		_try_attack()
 	_attack_pending = false
 
 
@@ -165,9 +166,27 @@ func _on_attack_hit_window(active: bool) -> void:
 	_strike_pending = active
 
 
+func _try_attack() -> void:
+	if _character is ModularCharacter:
+		if not (_character as ModularCharacter).play_attack():
+			return
+	else:
+		_play_character_action(&"play_attack")
+	_attack_remaining = ATTACK_RECOVERY
+	attack_requested.emit()
+	if not _uses_attack_window:
+		_strike()
+
+
 func _strike() -> void:
 	if sword != null and (health == null or health.current > 0):
 		sword.strike(-_visual.global_basis.z, self)
+
+
+func pause_hit_animation() -> void:
+	if _uses_attack_window:
+		_hit_stop_remaining = 0.045
+		_character.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 
 
 func _on_health_changed(current: int, _maximum: int) -> void:
