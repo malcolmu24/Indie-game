@@ -69,6 +69,7 @@ func finish(survived: bool) -> void:
 	result.kills = _kills
 	if _tracker.completed(survived):
 		result.completed_contract = _tracker.definition
+	SceneRouter.bank_dungeon_result(_config, result)
 	EventBus.dungeon_exited.emit(survived)
 	%NextRoom.disabled = true
 	%Extract.disabled = true
@@ -82,7 +83,7 @@ func finish(survived: bool) -> void:
 	_feedback.play(cue, _player.global_position + Vector3.UP * (0.1 if survived else 1.0))
 	await get_tree().create_timer(OUTCOME_HOLD, false).timeout
 	if is_inside_tree():
-		SceneRouter.return_from_dungeon(_config, result)
+		SceneRouter.show_hub()
 
 
 func _on_swing(at: Vector3, direction: Vector3) -> void:

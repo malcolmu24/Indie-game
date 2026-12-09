@@ -36,7 +36,7 @@ func enter_dungeon(definition: DungeonDef, run_seed: int) -> void:
 	_swap(dungeon)
 
 
-func return_from_dungeon(config: RunConfig, result: RunResult) -> void:
+func bank_dungeon_result(config: RunConfig, result: RunResult) -> void:
 	if result.survived:
 		GameState.add_xp(config.dungeon.extraction_xp + config.dungeon.xp_per_kill * result.kills)
 		GameState.credit(config.dungeon.extraction_gold)
@@ -50,7 +50,6 @@ func return_from_dungeon(config: RunConfig, result: RunResult) -> void:
 	var error: Error = SaveManager.save_game()
 	if error != OK:
 		push_warning("Could not save run results: %s" % error_string(error))
-	show_hub()
 
 
 func _swap(next: Node) -> void:

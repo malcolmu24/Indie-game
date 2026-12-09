@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon.tscn")
 const DEFINITION: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres")
+const CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
 
 
 func test_health_and_tonic_slot_show_live_run_state() -> void:
@@ -60,28 +61,72 @@ func test_spawn_cue_leads_the_same_seeded_mobs() -> void:
 		assert_object((mobs.get_child(index) as Mob).definition).is_same(expected[index])
 
 
-func test_outcomes_have_distinct_labels_and_ignore_repeated_exit() -> void:
-	var alive: Dungeon = _make_dungeon()
-	var dead: Dungeon = _make_dungeon()
+func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -> void:
+	var save_exists: bool = FileAccess.file_exists(SaveManager.PATH)
+	var original_save: PackedByteArray
+	if save_exists:
+		original_save = FileAccess.get_file_as_bytes(SaveManager.PATH)
+	var original_xp: int = GameState.xp
+	var original_gold: int = GameState.gold
+	var original_reputation: Dictionary[String, int] = GameState.reputation.duplicate()
+	var original_contract: ContractDef = GameState.active_contract
+	GameState.reputation.clear()
+	GameState.active_contract = CLEAR
+
+	var alive: Dungeon = _make_dungeon(CLEAR)
+	var tags: Array[StringName] = []
+	for kill: int in range(CLEAR.kill_quota):
+		EventBus.mob_killed.emit(tags)
 	alive.finish(true)
 	alive.finish(false)
+	alive.finish(true)
+	var extraction: Label = alive.get_node("%HUD").get_node("%Outcome")
+	assert_str(extraction.text).starts_with("EXTRACTED")
+	assert_bool(extraction.visible and alive.is_inside_tree()).is_true()
+	assert_bool((alive.get_node("%Extract") as Button).disabled).is_true()
+	var earned_xp: int = DEFINITION.extraction_xp + DEFINITION.xp_per_kill * CLEAR.kill_quota
+	var expected_xp: int = original_xp + earned_xp + CLEAR.xp_reward
+	var expected_gold: int = original_gold + DEFINITION.extraction_gold + CLEAR.gold_reward
+	assert_int(GameState.xp).is_equal(expected_xp)
+	assert_int(GameState.gold).is_equal(expected_gold)
+	assert_object(GameState.active_contract).is_null()
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.PATH))
+	assert_bool(SaveManager.is_current_schema(saved)).is_true()
+	if saved is Dictionary:
+		assert_int(int(saved.get("xp", -1))).is_equal(expected_xp)
+		assert_int(int(saved.get("gold", -1))).is_equal(expected_gold)
+		assert_int(int(saved.reputation.get(String(CLEAR.faction_id), -1))).is_equal(
+			CLEAR.reputation_reward
+		)
+
+	var dead: Dungeon = _make_dungeon()
 	var player: Player = dead.get_node("Player")
 	var damage: DamageInfo = DamageInfo.new()
 	damage.amount = 100
 	player.health.damage(damage)
-	var extraction: Label = alive.get_node("%HUD").get_node("%Outcome")
 	var defeat: Label = dead.get_node("%HUD").get_node("%Outcome")
-	assert_str(extraction.text).starts_with("EXTRACTED")
 	assert_str(defeat.text).starts_with("RUN LOST")
-	assert_bool(extraction.visible and defeat.visible).is_true()
-	assert_bool((alive.get_node("%Extract") as Button).disabled).is_true()
+	assert_bool(defeat.visible).is_true()
 	assert_bool(dead.use_tonic()).is_false()
+	assert_int(GameState.xp).is_equal(expected_xp)
+	assert_int(GameState.gold).is_equal(expected_gold)
+
+	GameState.xp = original_xp
+	GameState.gold = original_gold
+	GameState.reputation.assign(original_reputation)
+	GameState.active_contract = original_contract
+	if save_exists:
+		var file: FileAccess = FileAccess.open(SaveManager.PATH, FileAccess.WRITE)
+		file.store_buffer(original_save)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.PATH))
 
 
-func _make_dungeon() -> Dungeon:
+func _make_dungeon(contract: ContractDef = null) -> Dungeon:
 	var config: RunConfig = RunConfig.new()
 	config.dungeon = DEFINITION
 	config.seed = 42
+	config.contract = contract
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	dungeon.configure(config)
 	add_child(dungeon)
