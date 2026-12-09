@@ -10,7 +10,7 @@ Run deterministic gameplay checks on each integrated build where fixtures are av
 
 | Area | Checks and expected result | Owner |
 | --- | --- | --- |
-| Dungeon and target spawns | Repeat a fixed seed and compare results; vary seeds and compare valid spawn patterns against the selected target. Mobs respect spawn bounds and do not obstruct the only route to extraction. | Lena Okafor / Jonah Brooks |
+| Dungeon spawns | Mobs spawn randomly regardless of what the player is looking for. Holding the dungeon and other inputs fixed, compare spawn counts by mob type over the same set of seeds with no active contract and with an active contract. Vary the contract target through fixtures and verify the distribution is unchanged. Repeat a seed to verify reproducibility, and check that mobs respect spawn bounds and do not obstruct the only route to extraction. | Lena Okafor / Jonah Brooks |
 | Combat, death and extraction | Cover damage, kills, health depletion and extraction; verify kills alone do not pay rank or contract rewards when a player dies. Check the dead player cannot extract and a new run can start. | Priya Nair |
 | Slayer Rank and contracts | Test immediately below and at the unlock threshold. Accept a contract; verify wrong mobs, incomplete objectives and death do not complete it. Extract alive after meeting the objective and check gold and the correct faction's reputation are awarded once. Repeat a valid contract and verify it can award again. | Priya Nair |
 | Reputation and spinner odds | Use low/high reputation fixtures for the same faction. Inspect the rendered target arc and outcome mapping: a larger arc must create a proportionally larger winning interval, not just change the art. Check angles on either side of boundaries and at wraparound using the agreed tie rule. If another faction ships, verify its contracts do not change this boss's spinner. | Jonah Brooks / Grace Kim |
@@ -26,7 +26,7 @@ Run deterministic gameplay checks on each integrated build where fixtures are av
 Record build ID, Windows version, hardware, seed (if used), tester, and pass/fail:
 
 1. Launch on a fresh profile; verify the bottom-middle HUD, input and audio.
-2. Start a targeted run, kill mobs, extract alive, and verify rank progress. Reach the unlock threshold through play or start the contract check from the agreed fixture.
+2. Enter the dungeon, kill mobs, extract alive, and verify rank progress. Reach the unlock threshold through play or start the contract check from the agreed fixture.
 3. Accept and complete a contract; verify gold and faction reputation. Land on the required color and confirm the trade deal.
 4. Buy clothing, then quit and relaunch to verify progress persists.
 5. Start another run, die before extraction, and verify no success rewards are granted. Report failures before promoting the build.
