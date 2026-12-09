@@ -32,6 +32,11 @@ func _ready() -> void:
 			_visual = CreatureVisual.new()
 			_visual.build(definition.movement)
 			add_child(_visual)
+			var hurtbox := get_node_or_null("Hurtbox") as Hurtbox
+			if hurtbox != null:
+				var fallback := hurtbox.get_node("CollisionShape3D") as CollisionShape3D
+				fallback.disabled = true
+				_visual.build_hurt_shapes(hurtbox)
 			if capsule != null:
 				capsule.hide()
 		elif capsule != null:
@@ -44,9 +49,15 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
-	if _visual != null:
-		_visual.pose(_phase, _elapsed, velocity.length() / definition.chase_speed)
+	var speed: float = velocity.length()
 	velocity = Vector3.ZERO
+	_update_combat(delta)
+	if _visual != null:
+		_visual.pose(_phase, _elapsed, speed / definition.chase_speed)
+		_visual.update_hurt_shapes()
+
+
+func _update_combat(delta: float) -> void:
 	if target == null or health.current <= 0 or target.health.current <= 0:
 		return
 	var offset: Vector3 = (target.global_position - global_position).slide(Vector3.UP)

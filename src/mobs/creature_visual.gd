@@ -5,6 +5,8 @@ var _body: Node3D
 var _limbs: Array[Node3D] = []
 var _kind: MobDef.Movement
 var _materials: Dictionary[Color, StandardMaterial3D] = {}
+var _parts: Array[MeshInstance3D] = []
+var _hurt_shapes: Array[CollisionShape3D] = []
 
 
 func build(kind: MobDef.Movement) -> void:
@@ -19,6 +21,24 @@ func build(kind: MobDef.Movement) -> void:
 			_rat()
 		_:
 			_biped()
+
+
+func build_hurt_shapes(hurtbox: Hurtbox) -> void:
+	for part: MeshInstance3D in _parts:
+		var bounds: AABB = part.get_aabb()
+		var shape := BoxShape3D.new()
+		shape.size = bounds.size * part.global_basis.get_scale()
+		var collider := CollisionShape3D.new()
+		collider.shape = shape
+		hurtbox.add_child(collider)
+		_hurt_shapes.append(collider)
+	update_hurt_shapes()
+
+
+func update_hurt_shapes() -> void:
+	for i: int in _hurt_shapes.size():
+		var part: MeshInstance3D = _parts[i]
+		_hurt_shapes[i].global_transform = part.global_transform.orthonormalized()
 
 
 func pose(phase: Mob.Phase, time: float, speed_ratio: float) -> void:
@@ -184,4 +204,5 @@ func _part(parent: Node3D, mesh: Mesh, point: Vector3, color: Color) -> MeshInst
 	part.position = point
 	part.material_override = _materials[color]
 	parent.add_child(part)
+	_parts.append(part)
 	return part

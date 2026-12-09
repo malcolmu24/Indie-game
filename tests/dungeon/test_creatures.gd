@@ -44,6 +44,33 @@ func test_every_species_can_hit_and_only_goblin_retreats_after_contact() -> void
 		await get_tree().physics_frame
 
 
+func test_sword_hits_spider_head_rat_snout_and_troll_arm_beyond_body_capsule() -> void:
+	var arena: Dungeon = auto_free(DUNGEON.instantiate()) as Dungeon
+	add_child(arena)
+	var player: Player = arena.get_node("Player")
+	for definition: MobDef in TABLE.mobs:
+		if (
+			definition.movement
+			not in [MobDef.Movement.POUNCE, MobDef.Movement.SCURRY, MobDef.Movement.STOMP]
+		):
+			continue
+		var mob: Mob = _create(arena, definition, player.position + Vector3.FORWARD * 1.76)
+		var model: CreatureVisual = mob.get_node("CreatureVisual")
+		model.rotation.y = PI / 2.0 if definition.movement == MobDef.Movement.STOMP else PI
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		player.sword.strike(Vector3.FORWARD, player)
+		(
+			assert_int(mob.health.current)
+			. override_failure_message(
+				"Sword should hit %s outside its movement capsule" % definition.mob_id
+			)
+			. is_equal(definition.max_health - player.sword.damage.amount)
+		)
+		mob.queue_free()
+		await get_tree().physics_frame
+
+
 func _create(arena: Dungeon, definition: MobDef, position: Vector3) -> Mob:
 	var mob: Mob = definition.scene.instantiate() as Mob
 	mob.definition = definition
