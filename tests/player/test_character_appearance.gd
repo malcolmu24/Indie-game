@@ -28,6 +28,40 @@ func test_catalog_cycles_sanitizes_and_tracks_hidden_parts() -> void:
 	assert_bool(hidden_with_cap.has(&"hair")).is_true()
 
 
+func test_creator_only_offers_the_margin_coat_if_owned() -> void:
+	var original: CharacterAppearance = GameState.appearance.duplicate_appearance()
+	var owned_items: Array[String] = GameState.owned_items.duplicate()
+	var coat_id: String = CharacterCreator.MARGIN_COAT.item_id
+	GameState.owned_items.erase(coat_id)
+	var legacy: CharacterAppearance = original.duplicate_appearance()
+	legacy.outerwear_id = coat_id
+	GameState.set_appearance(legacy)
+
+	var locked: CharacterCreator = auto_free(CREATOR_SCENE.instantiate()) as CharacterCreator
+	add_child(locked)
+	assert_str(locked.get_draft().outerwear_id).is_not_equal(coat_id)
+	var count: int = CATALOG.outerwear_options.size()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 4242
+	for index: int in count * 10:
+		locked.step_option(&"outerwear_id", 1)
+		assert_str(locked.get_draft().outerwear_id).is_not_equal(coat_id)
+		locked.randomize_draft(rng)
+		assert_str(locked.get_draft().outerwear_id).is_not_equal(coat_id)
+
+	GameState.owned_items.append(coat_id)
+	GameState.set_appearance(CATALOG.default_appearance())
+	var unlocked: CharacterCreator = auto_free(CREATOR_SCENE.instantiate()) as CharacterCreator
+	add_child(unlocked)
+	var offered: Array[String] = []
+	for index: int in count:
+		offered.append(unlocked.get_draft().outerwear_id)
+		unlocked.step_option(&"outerwear_id", 1)
+	assert_array(offered).contains([coat_id])
+	GameState.owned_items.assign(owned_items)
+	GameState.set_appearance(original)
+
+
 func test_creator_steps_randomizes_and_confirms() -> void:
 	var original: CharacterAppearance = GameState.appearance.duplicate_appearance()
 	var creator: CharacterCreator = auto_free(CREATOR_SCENE.instantiate()) as CharacterCreator
