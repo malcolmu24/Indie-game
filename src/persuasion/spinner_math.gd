@@ -17,5 +17,13 @@ static func landed_degrees(draw: int) -> float:
 	return 360.0 * (float(draw) + 0.5) / BIN_COUNT
 
 
+static func spin_end_degrees(draw: int, turns: int) -> float:
+	return 360.0 * turns + landed_degrees(draw)
+
+
+static func bin_at_pointer(degrees: float) -> int:
+	return floori(fposmod(degrees, 360.0) * BIN_COUNT / 360.0)
+
+
 static func succeeds(draw: int, bins: int) -> bool:
 	return draw >= 0 and draw < bins

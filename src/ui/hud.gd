@@ -5,13 +5,20 @@ extends Control
 
 @onready var _bar: ProgressBar = %HealthBar
 @onready var _health_text: Label = %HealthText
-@onready var _items: Label = %Items
+@onready var _tonic_count: Label = %TonicCount
 
 
 func _ready() -> void:
 	if health != null:
-		health.changed.connect(show_health)
-		show_health(health.current, health.maximum)
+		bind_health(health)
+
+
+func bind_health(component: HealthComponent) -> void:
+	if health != null and health.changed.is_connected(show_health):
+		health.changed.disconnect(show_health)
+	health = component
+	health.changed.connect(show_health)
+	show_health(health.current, health.maximum)
 
 
 func show_health(current: int, maximum: int) -> void:
@@ -21,4 +28,4 @@ func show_health(current: int, maximum: int) -> void:
 
 
 func show_items(tonics: int) -> void:
-	_items.text = "Tonic x%d" % tonics
+	_tonic_count.text = "Tonic x%d" % tonics

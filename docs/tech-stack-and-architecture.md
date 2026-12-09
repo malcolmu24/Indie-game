@@ -6,7 +6,7 @@
 
 **Runner-up: Unity 6 (Personal, free under its revenue cap).** It has the bigger asset store, more tutorials and mature tooling (Steamworks.NET, GameCI). Not picked because: scene/prefab YAML is hard for bots to edit and merge safely, CI needs a Unity license activated in the runner, the editor is heavy for headless agent work, and the company's pricing history (2023 runtime-fee episode, later cancelled) is a long-term risk. **Unreal 5** was ruled out: overkill for pixel art, Blueprints are binary (not diffable), heavy builds, and a 5% royalty above $1M gross.
 
-Malcolm approved Godot. The Steam fee remains unapproved; target an internal Windows x64 build by ~2027-01-09. See the [scaffold quickstart](scaffold-quickstart.md).
+Malcolm approved Godot and confirmed the $100 Steam fee was paid. The real App ID is pending; App ID 480 stays local for testing. Target an internal Windows x64 build by ~2027-01-09 unless the Steam release gates clear. See the [scaffold quickstart](scaffold-quickstart.md).
 
 ## 2. Costs to approve (every item needs Malcolm's sign-off via Nora)
 
@@ -14,7 +14,7 @@ Malcolm approved Godot. The Steam fee remains unapproved; target an internal Win
 |---|---|---|---|
 | Godot engine + export templates | $0 | Yes | MIT. |
 | GodotSteam (GDExtension) | $0 | Yes | MIT. |
-| **Steamworks app credit fee** | **$100** (per app) | **Yes, for any Steam release** | Recoupable once the game makes $1,000 gross. The demo is a separate App ID under the base game at no extra fee. **Pending approval:** Valve requires a waiting period (30 days for new partners) after paying before a first release, plus store-page and build reviews, so a public demo by 2027-01-09 depends on timely approval and payment. If not, the 1/9 milestone is an internal playable build and the public demo follows. Tax/bank onboarding is also required. |
+| **Steamworks app credit fee** | **$100** (per app) | **Paid** | Recoupable at $1,000 gross. The demo uses a separate App ID under the base game at no extra fee. The first public release still depends on receiving the real App ID, the 30-day wait for new partners, store and build reviews, and account onboarding. |
 | Blender | $0 | Yes | Low-poly models, rigs, animation. |
 | Aseprite | $19.99 (one-time) | Optional | Pixel textures/palettes. Free fallbacks: LibreSprite, or building Aseprite from source. |
 | GitHub (private repo, Actions) | $0 on Free plan | Yes | 2,000 Actions min/month on private repos; Windows export runs on Linux runners, so this should be enough. |
@@ -22,7 +22,7 @@ Malcolm approved Godot. The Steam fee remains unapproved; target an internal Win
 | Audio tools | $0 | Yes | Godot built-in audio buses; Audacity/LMMS/sfxr-style tools. FMOD/Wwise not needed for the demo. |
 | Paid asset packs | $0 planned | Optional | Only if a pack saves days (e.g. low-poly mob/car models); quote per pack for approval. Suggested cap: $200 of the $1,000. |
 
-**Committed now: $0.** Steam release needs a $100 app credit after approval. The scaffold’s Silkscreen pixel font is $0 (SIL OFL).
+**Paid: $100** for the Steam app credit. The scaffold’s Silkscreen pixel font is $0 (SIL OFL).
 
 ## 3. Stack
 
@@ -149,7 +149,7 @@ The [merged demo plan](demo-plan.md) supersedes earlier scope estimates: one hub
 
 ## 8. Steam integration path
 
-1. **After Malcolm’s approval:** pay the $100 app credit fee and complete Steamworks partner onboarding (identity, tax, bank). The fee starts the new-partner waiting period; it has not been approved.
+1. **Fee paid:** confirm the partner-onboarding status (identity, tax, bank) and track the new-partner waiting period from payment.
 2. **Dev:** GodotSteam GDExtension + `steam_appid.txt` with test App ID 480 (Spacewar) locally only, never in the distributed build; `SteamService` no-ops without Steam. The scaffold does not vendor GodotSteam.
 3. **Week 1–2:** get real App ID; create the demo App ID (Steamworks "Demo" under the base app); start the store page (capsules, screenshots, trailer, description — Kai/Dante). The store page must be reviewed and live as "Coming Soon" for at least two weeks before release.
 4. **Week 2–3:** first build uploaded via CI to the demo depot; achievements (3–5) and rich presence; submit build for review (allow several business days).

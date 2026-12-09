@@ -4,6 +4,14 @@ extends CharacterBody3D
 @export var walk_speed: float = 4.0
 @export var state_machine: StateMachine
 @export var sword: Hitbox
+@export var health: HealthComponent
+
+var _attack_pending: bool = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"attack"):
+		_attack_pending = true
 
 
 func _physics_process(_delta: float) -> void:
@@ -17,5 +25,6 @@ func _physics_process(_delta: float) -> void:
 	if state_machine != null:
 		var moving: bool = movement != Vector2.ZERO
 		state_machine.transition(&"move" if moving else &"idle")
-	if sword != null and Input.is_action_just_pressed(&"attack"):
+	if _attack_pending and sword != null:
 		sword.strike()
+	_attack_pending = false

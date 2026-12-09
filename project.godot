@@ -30,8 +30,7 @@ window/stretch/mode="disabled"
 
 [gui]
 
-theme/default_font="res://assets/fonts/Silkscreen-Regular.ttf"
-theme/default_font_size=8
+theme/custom="res://assets/fonts/pixel_theme.tres"
 snap_controls_to_pixels=true
 
 [input]
@@ -54,7 +53,7 @@ move_back={
 }
 attack={
 "deadzone": 0.25,
-"events": [Object(InputEventMouseButton,"button_index":1), Object(InputEventJoypadButton,"button_index":2)]
+"events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventMouseButton,"button_index":1), Object(InputEventJoypadButton,"button_index":2)]
 }
 dodge={
 "deadzone": 0.25,
