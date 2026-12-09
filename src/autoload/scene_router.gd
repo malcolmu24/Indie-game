@@ -28,10 +28,12 @@ func show_hub(recap: String = "") -> void:
 	_swap(hub)
 
 
-func enter_dungeon(definition: DungeonDef, run_seed: int) -> void:
+func enter_dungeon(definition: DungeonDef, run_seed: int = -1) -> void:
+	var resolved_seed: int = run_seed if run_seed >= 0 else GameState.resolve_run_seed()
+	GameState.last_run_seed = resolved_seed
 	var config: RunConfig = RunConfig.new()
 	config.dungeon = definition
-	config.seed = run_seed
+	config.seed = resolved_seed
 	config.contract = GameState.active_contract
 	var dungeon: Dungeon = load(DUNGEON_PATH).instantiate() as Dungeon
 	dungeon.configure(config)
@@ -44,15 +46,14 @@ func _on_run_finished(result: RunResult, config: RunConfig) -> void:
 
 
 func return_from_dungeon(config: RunConfig, result: RunResult) -> void:
-	var recap: String = bank_run_result(config, result)
-	GameState.active_contract = null
+	var recap: String = settle_run(config, result)
 	var error: Error = SaveManager.save_game()
 	if error != OK:
 		push_warning("Could not save run results: %s" % error_string(error))
 	show_hub(recap)
 
 
-func bank_run_result(config: RunConfig, result: RunResult) -> String:
+func settle_run(config: RunConfig, result: RunResult) -> String:
 	var recap: String = "Recovered at the Market. No run rewards banked."
 	if result.survived:
 		var sxp: int = config.dungeon.extraction_xp + config.dungeon.xp_per_kill * result.kills
@@ -62,16 +63,22 @@ func bank_run_result(config: RunConfig, result: RunResult) -> String:
 			"Extracted: %d kills banked, +%d SXP, +%d gold."
 			% [result.kills, sxp, config.dungeon.extraction_gold]
 		)
-		if result.completed_contract != null:
-			var contract: ContractDef = result.completed_contract
-			GameState.add_xp(contract.xp_reward)
-			GameState.credit(contract.gold_reward)
-			GameState.change_reputation(contract.faction_id, contract.reputation_reward)
-			EventBus.contract_completed.emit(contract.contract_id)
-			recap += (
-				"\nClear: +%d SXP, +%d gold, +%d reputation."
-				% [contract.xp_reward, contract.gold_reward, contract.reputation_reward]
-			)
+	if result.survived and result.completed_contract != null:
+		var contract: ContractDef = result.completed_contract
+		GameState.add_xp(contract.xp_reward)
+		GameState.credit(contract.gold_reward)
+		GameState.change_reputation(contract.faction_id, contract.reputation_reward)
+		GameState.grant_fresh_proof(contract.faction_id)
+		EventBus.contract_completed.emit(contract.contract_id)
+		recap += (
+			"\nClear: +%d SXP, +%d gold, +%d reputation."
+			% [contract.xp_reward, contract.gold_reward, contract.reputation_reward]
+		)
+	elif config.contract != null:
+		GameState.change_reputation(config.contract.faction_id, -config.contract.reputation_penalty)
+		EventBus.contract_failed.emit(config.contract.contract_id)
+		recap += "\nClear failed."
+	GameState.active_contract = null
 	return recap
 
 

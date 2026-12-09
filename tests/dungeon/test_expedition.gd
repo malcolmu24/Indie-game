@@ -27,6 +27,8 @@ func after_test() -> void:
 
 func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void:
 	var config: RunConfig = _start()
+	assert_int(_dungeon.run_seed()).is_equal(config.seed)
+	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Seed: 19")
 	await _move_to(Vector3(0, 0, -13))
 	_interact()
 	assert_array(_results).is_empty()
@@ -50,7 +52,8 @@ func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void
 		return
 	assert_bool(_results[0].survived).is_true()
 	assert_int(_results[0].kills).is_equal(2)
-	SceneRouter.bank_run_result(config, _results[0])
+	var recap: String = SceneRouter.settle_run(config, _results[0])
+	assert_str(recap).contains("2 kills banked, +30 SXP, +25 gold")
 	assert_int(GameState.xp).is_equal(60)
 	assert_int(GameState.rank()).is_equal(2)
 	assert_int(GameState.gold).is_equal(32)
@@ -76,22 +79,31 @@ func test_death_after_quota_discards_pending_progress_and_offers_recovery() -> v
 	assert_bool(_results[0].survived).is_false()
 	assert_int(_results[0].kills).is_equal(0)
 	assert_object(_results[0].completed_contract).is_null()
-	SceneRouter.bank_run_result(config, _results[0])
+	var recap: String = SceneRouter.settle_run(config, _results[0])
+	assert_str(recap).contains("No run rewards banked.")
+	assert_str(recap).contains("Clear failed.")
 	assert_int(GameState.xp).is_equal(30)
 	assert_int(GameState.gold).is_equal(7)
 
 
 func test_tonic_restores_up_to_35_hp_once_and_updates_the_hud() -> void:
 	_start()
+	var voice: AudioStreamPlayer = AudioManager.get_node("SFX0")
+	voice.stop()
 	_player.use_tonic()
+	assert_bool(voice.playing).is_false()
 	_damage(_player.health, 50)
 	_player.use_tonic()
 	assert_int(_player.health.current).is_equal(85)
+	assert_bool(voice.playing).is_true()
+	assert_str(voice.stream.resource_path.get_file()).is_equal("tonic_use.wav")
+	voice.stop()
 	assert_str(_dungeon.get_node("UI/HUD/BottomMiddle/Items/TonicSlot/TonicCount").text).contains(
 		"Tonic x0"
 	)
 	_player.use_tonic()
 	assert_int(_player.health.current).is_equal(85)
+	assert_bool(voice.playing).is_false()
 
 
 func test_mobs_can_reach_the_back_of_both_side_rooms() -> void:
