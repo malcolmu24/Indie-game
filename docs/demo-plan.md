@@ -11,6 +11,7 @@ Deliver one complete loop from the [demo GDD](https://github.com/malcolmu24/Indi
 Each room spawns two mobs on first entry. Each spawn is an independent 50/50 draw between the two mob types, regardless of contract or player intent. Clear jobs count kills of either type, not specific species.
 
 - **Must ship:** One Market hub, one replayable three-room dungeon with two mob types, one weapon and one tonic, four rank bands, one playable boss (Leona), one rank-gated Clear job, the spinner and static trade notice with one rival reaction, and one local save slot. Ship the starting House Jacket and one paid cosmetic (Margin Coat), with health and items bottom-middle. Death and a missed negotiation must be readable and recoverable.
+- **Playable slayer:** A human-like third-person character with a simple character creator. Keep demo customization small: one base mesh and a small set of cosmetic palettes. The House Jacket and the shop's Margin Coat use the same clothing slots; appearance choices persist in the local save.
 - **Minimum path: 30–42 minutes.** One four-kill free hunt and two four-kill Clears reach Trusted; resolve a spin (hit or miss) and buy the Margin Coat to see the end card and return to free play. The 60–90 minute first-session target includes retries or optional progression.
 - **Stretch:** Start Jun only if the full Leona loop passes and Grace confirms capacity. Cut Jun first if not integrated and tested by the Dec 24 freeze, then decorative hub dressing and portrait animation before touching must-ship scope.
 - **Out of scope:** The other bosses beyond Jun, additional job types, simulated territory or product-rights transfers, extra shop inventory, cars or driving, mafia buyouts, and contracts from other slayers. Malcolm confirmed clothing only in the demo; cars come after the demo.
@@ -35,6 +36,15 @@ Dates are inclusive. Grace confirms availability in week 1 and keeps holiday gat
 
 **Jan 6–9 release buffer:** Grace tracks sign-off and communicates the result; Marcus prepares the approved build and delivery instructions. Aim to hand over by Fri Jan 8 for the Jan 9 public launch or internal fallback. Use the buffer only for release blockers and retesting. See the [test plan](test-plan.md) for QA evidence.
 
+### Character sprint work — Priya Nair leads
+
+| Sprint | Character tasks and owners |
+| --- | --- |
+| 1 · Dec 9–15 | Priya prototypes the third-person controller and camera; Kai blocks out the human-like base mesh and palettes; Sofia defines the rig and clothing/attachment slots; Jonah defines appearance data and how it is saved. |
+| 2 · Dec 16–22 | **Graybox character by Dec 22.** Priya integrates the controller, camera and shop equip flow; Kai provides the graybox mesh and palettes; Sofia wires the rig, shared clothing/attachment slots and placeholder animations; Jonah hooks up the character creator and appearance save/load. |
+| 3 · Dec 23–29 | **Character art in by the Dec 24 freeze.** Kai delivers the final base mesh and demo palettes; Sofia finalizes the rig, animations and shop clothing fit; Priya integrates the art and Grace smoke-tests the creator and outfits. |
+| 4 · Dec 30–Jan 5 | Grace verifies camera, controls, clothing fit and appearance persistence on the release candidate; Priya coordinates release-blocking fixes with Kai, Sofia and Jonah. |
+
 ## Steam launch gates
 
 | When | Gate and owner |
@@ -51,6 +61,7 @@ Dates are inclusive. Grace confirms availability in week 1 and keeps holiday gat
 | --- | --- |
 | Week 1 depends on the repo scaffold | Marcus's scaffold PR is in progress: CI, folder layout and autoloads. Marcus owns landing it and verifying the first Windows x64 artifact; Grace tracks any impact on the Dec 15 milestone. |
 | Holiday availability and compressed integration time | Grace confirms backups before the first milestone; integrate the loop by Dec 22, cut Jun first at the Dec 24 freeze if not ready, and protect the release buffer. |
+| Character work puts pressure on the four-week schedule | Priya cuts extra palette variants and nonessential animation polish first within character scope. Keep the simple creator, persistent appearance, shared clothing slots and readable core controls; preserve the existing demo-wide stretch cut order. |
 | Randomized spawns or spinner outcomes hide bugs | Jonah provides repeatable seeds and test fixtures; Grace checks deterministic boundaries as well as unseeded play. |
 | Steam review may slow over the holidays | The pending App ID, store-page timing, and reduced review time over the holidays leave little margin. Marcus tracks the gates above; Grace switches to the tested internal Windows x64 build if slippage makes the public Jan 9 target unachievable. |
 
