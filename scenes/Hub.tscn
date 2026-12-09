@@ -25,6 +25,22 @@ offset_bottom = 84.0
 unique_name_in_owner = true
 text = "Enter Dungeon"
 
+[node name="SeedInput" type="LineEdit" parent="UI"]
+offset_left = 24.0
+offset_top = 92.0
+offset_right = 176.0
+offset_bottom = 116.0
+unique_name_in_owner = true
+placeholder_text = "Random seed"
+
+[node name="Progression" type="Label" parent="UI"]
+offset_left = 24.0
+offset_top = 124.0
+offset_right = 340.0
+offset_bottom = 168.0
+unique_name_in_owner = true
+text = "Rank 1 (Unknown)"
+
 [node name="PersuasionSpinner" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true
 offset_left = 380.0

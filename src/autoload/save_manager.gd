@@ -13,6 +13,7 @@ func save_game() -> Error:
 		"xp": GameState.xp,
 		"gold": GameState.gold,
 		"reputation": GameState.reputation,
+		"fresh_proof": GameState.fresh_proof,
 		"owned_items": GameState.owned_items,
 		"territory_owners": GameState.territory_owners,
 	}
@@ -34,6 +35,9 @@ func load_game() -> Error:
 	GameState.xp = int(snapshot.xp)
 	GameState.gold = int(snapshot.gold)
 	GameState.reputation.assign(snapshot.reputation)
+	GameState.fresh_proof.clear()
+	if snapshot.has("fresh_proof"):
+		GameState.fresh_proof.assign(snapshot.fresh_proof)
 	GameState.owned_items.assign(snapshot.owned_items)
 	GameState.territory_owners.assign(snapshot.territory_owners)
 	return OK
@@ -55,7 +59,18 @@ func is_current_schema(data: Variant) -> bool:
 	var owners: Variant = snapshot.get("territory_owners")
 	if not reputation is Dictionary or not owned_items is Array or not owners is Dictionary:
 		return false
+	if snapshot.has("fresh_proof") and not _is_valid_proof_map(snapshot.get("fresh_proof")):
+		return false
 	return _has_valid_collections(reputation, owned_items, owners)
+
+
+func _is_valid_proof_map(proof: Variant) -> bool:
+	if not proof is Dictionary:
+		return false
+	for key: Variant in proof:
+		if not key is String or not _is_nonnegative_integer(proof[key]):
+			return false
+	return true
 
 
 func _has_valid_collections(reputation: Dictionary, owned_items: Array, owners: Dictionary) -> bool:
