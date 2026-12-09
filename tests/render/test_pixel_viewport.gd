@@ -107,3 +107,14 @@ func test_presenter_moves_by_the_residual_only_when_compensating() -> void:
 	view.residual_compensation = false
 	view.place_presenter()
 	assert_vector(view.presenter_texel_offset()).is_equal(Vector2.ZERO)
+
+
+func test_debug_views_skip_presenter_palette_snapping() -> void:
+	var view: PixelViewport = _spawn()
+	var present: ShaderMaterial = view.presenter.material as ShaderMaterial
+	view.place_presenter()
+	assert_bool(present.get_shader_parameter("quantize")).is_true()
+	view.post_material().set_shader_parameter("debug_view", 2)
+	view.place_presenter()
+	assert_bool(present.get_shader_parameter("quantize")).is_false()
+	view.post_material().set_shader_parameter("debug_view", 0)

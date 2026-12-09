@@ -55,7 +55,15 @@ func place_presenter() -> void:
 	var offset: Vector2 = Vector2.ZERO
 	if residual_compensation:
 		offset = presenter_offset(camera.texel_residual, grid_multiplier())
-	(presenter.material as ShaderMaterial).set_shader_parameter("texel_offset", offset)
+	var material: ShaderMaterial = presenter.material as ShaderMaterial
+	material.set_shader_parameter("texel_offset", offset)
+	material.set_shader_parameter("quantize", not showing_debug_view())
+
+
+## Post-process debug views carry raw data (depth, surface codes), so they skip palette snapping.
+func showing_debug_view() -> bool:
+	var view: Variant = post_material().get_shader_parameter("debug_view")
+	return view != null and int(view) != 0
 
 
 func presenter_texel_offset() -> Vector2:
@@ -69,11 +77,11 @@ static func presenter_offset(residual: Vector2, multiplier: int) -> Vector2:
 	return pixels / float(multiplier)
 
 
-## The visible 640x360 frame snapped to the master palette as presented, before upscale and
-## without the sub-texel presenter shift.
+## The visible 640x360 frame snapped to the master palette as presented (unsnapped for debug
+## views), before upscale and without the sub-texel presenter shift.
 func capture() -> Image:
 	var image: Image = world.get_texture().get_image()
 	var visible: Image = image.get_region(
 		Rect2i(Vector2i.ONE * OVERSCAN, PixelGridCanvas.LOGICAL_SIZE)
 	)
-	return MasterPalette.quantize(visible)
+	return visible if showing_debug_view() else MasterPalette.quantize(visible)
