@@ -11,7 +11,14 @@ const RAMPS := [
 	["2c201f", "48312d", "634239", "815749", "a06f58", "c58c6b", "e0af87", "f4d4ac"],
 ]
 const SHADER := preload("res://src/player/character/slayer_palette.gdshader")
-const SKIN_OFFSETS := [0, -1, -2, 1]
+const SKIN_OFFSETS := {"skin_clay_deep": -2, "skin_clay_light": 1, "skin_clay_tan": -1}
+const OUTFIT_RAMPS := {
+	"palette_ember": 1,
+	"palette_jade": 3,
+	"palette_petrol": 4,
+	"palette_cobalt": 5,
+	"palette_plum": 6
+}
 
 static var _atlas: ImageTexture
 
@@ -31,8 +38,9 @@ static func material() -> ShaderMaterial:
 
 
 static func apply(material_to_update: ShaderMaterial, appearance: CharacterAppearance) -> void:
-	var tone := clampi(appearance.skin_tone, 0, SKIN_OFFSETS.size() - 1)
-	material_to_update.set_shader_parameter(&"skin_offset", SKIN_OFFSETS[tone])
-	for slot: StringName in [&"head", &"outerwear", &"legs", &"footwear"]:
-		var variant := clampi(int(appearance.palettes.get(slot, 0)), 0, RAMPS.size() - 1)
-		material_to_update.set_shader_parameter(StringName("%s_ramp" % slot), variant)
+	var offset: int = SKIN_OFFSETS.get(appearance.skin_tone, 0)
+	var skin_ramp := 2 if appearance.skin_tone == "skin_clay_tan" else 7
+	var outfit_ramp: int = OUTFIT_RAMPS.get(appearance.palette_id, 0)
+	material_to_update.set_shader_parameter(&"skin_offset", offset)
+	material_to_update.set_shader_parameter(&"skin_ramp", skin_ramp)
+	material_to_update.set_shader_parameter(&"outfit_ramp", outfit_ramp)
