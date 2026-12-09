@@ -4,6 +4,22 @@ const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon.tscn")
 const SKITTER: MobDef = preload("res://data/mobs/skitter.tres")
 
 
+func test_dungeon_player_mounts_the_dressed_slayer_at_the_feet() -> void:
+	var dungeon: Dungeon = _make_dungeon()
+	var mount: Node3D = dungeon.get_node("Player/Visual") as Node3D
+	var placeholder: Node3D = mount.get_node("Placeholder") as Node3D
+	var slayer: Node3D = mount.get_node_or_null("SlayerVisual") as Node3D
+	assert_bool(placeholder.visible).is_false()
+	assert_object(slayer).is_not_null()
+	assert_bool(slayer.is_visible_in_tree()).is_true()
+	assert_bool(slayer.transform.is_equal_approx(Transform3D.IDENTITY)).is_true()
+	for slot: String in ["Head", "Outerwear", "Legs", "Footwear"]:
+		var base: Node3D = slayer.get_node(slot + "/Base") as Node3D
+		var equipped: Node3D = slayer.get_node(slot + "/Equipped") as Node3D
+		assert_bool(base.is_visible_in_tree()).is_false()
+		assert_bool(equipped.is_visible_in_tree()).is_true()
+
+
 func test_movement_is_camera_relative_but_player_facing_does_not_turn_the_camera() -> void:
 	var dungeon: Dungeon = _make_dungeon()
 	var player: Player = dungeon.get_node("Player") as Player
