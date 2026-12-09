@@ -20,6 +20,18 @@ const BONES := {
 	&"foot_r": [&"shin_r", Vector3(0.104, 0.13, 0)],
 }
 const REGIONS := [&"face", &"scalp", &"torso", &"arms", &"hands", &"legs", &"feet"]
+const COAT_HEMS := {
+	&"outer_courier_coat": 0.096, &"outer_margin_coat": 0.19, &"outer_cropped_jacket": 0.04
+}
+const TROUSER_WIDTHS := {
+	&"legs_field_trousers": 0.176, &"legs_tailored_slacks": 0.16, &"legs_utility_pants": 0.192
+}
+const SHOE_DIMENSIONS := {
+	&"foot_squared_boots": Vector3(0.175, 0.152, 0.256),
+	&"foot_heavy_treads": Vector3(0.198, 0.178, 0.274),
+	&"foot_arcade_loafers": Vector3(0.152, 0.079, 0.236),
+}
+const EYE_HEIGHTS := {"face_sharp": 0.016, "face_weathered": 0.019, "face_calm": 0.029}
 
 static var _unit_box: Array
 
@@ -37,15 +49,12 @@ static func build_skeleton(skeleton: Skeleton3D) -> void:
 	skeleton.reset_bone_poses()
 
 
-static func base_mesh(
-	skeleton: Skeleton3D, region: StringName, appearance: CharacterAppearance
-) -> Mesh:
+static func base_mesh(skeleton: Skeleton3D, region: StringName, face_preset: String) -> Mesh:
 	var pieces: Array = []
-	var wide_head := appearance.head_id == &"angular"
-	var eye_height := 0.016 if appearance.face_preset == 1 else 0.023
+	var width := 0.243 if face_preset == "face_weathered" else 0.217
 	match region:
 		&"face":
-			var width := 0.243 if wide_head else 0.217
+			var eye_height: float = EYE_HEIGHTS.get(face_preset, 0.023)
 			pieces = [
 				[&"head", Vector3(0, 1.55, 0), Vector3(width, 0.22, 0.185), Channel.SKIN, 5],
 				[
@@ -73,7 +82,6 @@ static func base_mesh(
 				],
 			]
 		&"scalp":
-			var width := 0.243 if wide_head else 0.217
 			pieces = [
 				[&"head", Vector3(0, 1.694, 0), Vector3(width, 0.112, 0.185), Channel.SKIN, 5]
 			]
@@ -140,8 +148,9 @@ static func equipment(skeleton: Skeleton3D, slot: StringName, id: StringName) ->
 	match slot:
 		&"head":
 			match id:
-				&"short_hair", &"swept_hair":
-					var sweep := 0.021 if id == &"swept_hair" else 0.0
+				&"head_short_crop", &"head_swept_back", &"head_braids":
+					var sweep := 0.021 if id == &"head_swept_back" else 0.0
+					var length := 0.24 if id == &"head_braids" else 0.134
 					pieces = [
 						[
 							&"head",
@@ -152,13 +161,13 @@ static func equipment(skeleton: Skeleton3D, slot: StringName, id: StringName) ->
 						],
 						[
 							&"head",
-							Vector3(sweep, 1.603, 0.075),
-							Vector3(0.247, 0.134, 0.094),
+							Vector3(sweep, 1.67 - length * 0.5, 0.075),
+							Vector3(0.247, length, 0.094),
 							Channel.HEAD,
 							1
 						],
 					]
-				&"cap":
+				&"head_courier_cap":
 					pieces = [
 						[
 							&"head",
@@ -177,19 +186,20 @@ static func equipment(skeleton: Skeleton3D, slot: StringName, id: StringName) ->
 					]
 			result.covered_regions = [&"scalp"]
 		&"outerwear":
-			if id == &"house_jacket" or id == &"margin_coat":
-				pieces = _coat(id == &"margin_coat")
+			if COAT_HEMS.has(id):
+				pieces = _coat(COAT_HEMS[id])
 			result.covered_regions = [&"torso", &"arms"]
 		&"legs":
-			if id == &"trousers":
-				pieces = _legs(Channel.LEGS, 3, 0.176)
+			if TROUSER_WIDTHS.has(id):
+				pieces = _legs(Channel.LEGS, 3, TROUSER_WIDTHS[id])
 			result.covered_regions = [&"legs"]
 		&"footwear":
-			if id == &"boots":
+			if SHOE_DIMENSIONS.has(id):
+				var dimensions: Vector3 = SHOE_DIMENSIONS[id]
 				pieces = _limbs(
 					&"foot",
-					Vector3(0.107, 0.101, -0.039),
-					Vector3(0.175, 0.152, 0.256),
+					Vector3(0.107, 0.025 + dimensions.y * 0.5, -0.039),
+					dimensions,
 					Channel.FOOTWEAR,
 					2
 				)
@@ -197,7 +207,7 @@ static func equipment(skeleton: Skeleton3D, slot: StringName, id: StringName) ->
 					_limbs(
 						&"foot",
 						Vector3(0.107, 0.019, -0.045),
-						Vector3(0.181, 0.038, 0.266),
+						Vector3(dimensions.x + 0.006, 0.038, dimensions.z + 0.01),
 						Channel.FOOTWEAR,
 						1
 					)
@@ -209,8 +219,7 @@ static func equipment(skeleton: Skeleton3D, slot: StringName, id: StringName) ->
 	return result
 
 
-static func _coat(long_hem: bool) -> Array:
-	var hem := 0.19 if long_hem else 0.096
+static func _coat(hem: float) -> Array:
 	var pieces: Array = [
 		[&"chest", Vector3(0, 1.237, 0), Vector3(0.417, 0.364, 0.25), Channel.OUTERWEAR, 4],
 		[&"hips", Vector3(0, 0.949, 0), Vector3(0.385, 0.264, 0.231), Channel.OUTERWEAR, 3],

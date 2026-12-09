@@ -9,6 +9,7 @@ const Palette := preload("res://src/player/character/slayer_palette.gd")
 const Motions := preload("res://src/player/character/slayer_motions.gd")
 const SLOTS := [&"head", &"outerwear", &"legs", &"footwear"]
 const ACTIONS := [&"attack", &"hit", &"dodge"]
+const BODY_WIDTHS := {"body_slim": 0.93, "body_broad": 1.09}
 
 @export var equipment: Array[CharacterSlot] = []
 
@@ -42,14 +43,17 @@ func apply_appearance(a: CharacterAppearance) -> void:
 	_appearance = a
 	if _material == null:
 		return
-	_skeleton.scale.x = 1.09 if a.body_type == &"b" else 1.0
+	_skeleton.scale.x = BODY_WIDTHS.get(a.body_type, 1.0)
 	Palette.apply(_material, a)
+	var item_ids := {
+		&"head": a.head_id,
+		&"outerwear": a.outerwear_id,
+		&"legs": a.legs_id,
+		&"footwear": a.footwear_id
+	}
 	var covered: Array[StringName] = []
 	for slot: StringName in SLOTS:
-		var item_id := StringName(a.slots.get(slot, &""))
-		var item := _find_equipment(slot, item_id)
-		if slot == &"head" and item == null:
-			item = _find_equipment(slot, a.hair_id)
+		var item := _find_equipment(slot, StringName(item_ids[slot]))
 		var instance := _outfit.get_node(NodePath(slot)) as MeshInstance3D
 		instance.mesh = item.mesh if item != null else null
 		instance.skin = item.skin if item != null and item.skin != null else _bind_skin
@@ -58,7 +62,7 @@ func apply_appearance(a: CharacterAppearance) -> void:
 			covered.append_array(item.covered_regions)
 	for part: StringName in Graybox.REGIONS:
 		var instance := _base.get_node(NodePath(part)) as MeshInstance3D
-		instance.mesh = Graybox.base_mesh(_skeleton, part, a)
+		instance.mesh = Graybox.base_mesh(_skeleton, part, a.face_preset)
 		instance.visible = not covered.has(part)
 
 

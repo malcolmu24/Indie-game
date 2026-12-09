@@ -4,20 +4,20 @@ Instance `modular_character.tscn` for the player visual or for a creator preview
 origin is between the feet, and the character faces local −Z. The default graybox is 1.75 m
 tall and uses a single 128×128 atlas. It does not own movement, the chase camera, or saves.
 
-Call `apply_appearance(appearance)` after changing the resource. Built-in item IDs:
+Call `apply_appearance(appearance)` after changing the
+`res://src/player/character_appearance.gd` resource. Built-in item IDs:
 
-| Slot | IDs |
+| Appearance field | IDs |
 | --- | --- |
-| Head | `cap`; empty defers to `hair_id` (`short_hair`, `swept_hair`, or empty for bare scalp) |
-| Outerwear | `house_jacket`, `margin_coat` |
-| Legs | `trousers` |
-| Footwear | `boots` |
+| `head_id` | `head_short_crop`, `head_swept_back`, `head_braids`, `head_courier_cap` |
+| `outerwear_id` | `outer_courier_coat`, `outer_margin_coat`, `outer_cropped_jacket` |
+| `legs_id` | `legs_field_trousers`, `legs_tailored_slacks`, `legs_utility_pants` |
+| `footwear_id` | `foot_squared_boots`, `foot_heavy_treads`, `foot_arcade_loafers` |
 
-An empty or unknown non-head item restores the base region. Body type `b` broadens the same
-rig; `head_id = &"angular"` and `face_preset = 1` select the alternate face options.
-Skin tone indexes select clay-ramp offsets (default, one step darker, two steps darker, one
-step lighter). Slot palette indexes 0–7 select Neutral, Ember, Amber, Jade, Petrol, Cobalt,
-Plum, and Clay respectively.
+An empty or unknown item restores the covered base regions. The `body_type` and
+`face_preset` IDs adjust the same rig and its base face. The shader applies the catalog's
+`skin_tone` and `palette_id` separately: skin determines the skin ramp, and the selected
+palette colors the equipped items without changing fixed accents.
 
 Add custom `CharacterSlot` resources to the rig's exported `equipment` catalog. A mesh must use
 the slayer's rest pose and bind order (see `BONES` in `slayer_graybox.gd`), or supply a compatible

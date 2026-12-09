@@ -41,24 +41,37 @@ func test_appearance_swaps_meshes_hides_base_and_keeps_palette_per_instance() ->
 	assert_bool(hands.visible).is_true()
 	assert_bool(scalp.visible).is_false()
 	var old_coat_bounds := coat.mesh.get_aabb()
-	var appearance := CharacterAppearance.new()
-	appearance.slots[&"outerwear"] = &"margin_coat"
-	appearance.palettes[&"outerwear"] = 5
-	appearance.hair_id = &""
-	appearance.skin_tone = 2
+	var appearance := (
+		CharacterAppearance
+		. from_dict(
+			{
+				"body_type": "body_broad",
+				"outerwear_id": "outer_margin_coat",
+				"palette_id": "palette_cobalt",
+				"head_id": "",
+				"skin_tone": "skin_clay_deep",
+			}
+		)
+	)
 	rig.apply_appearance(appearance)
+	var skeleton: Skeleton3D = rig.get_node("Skeleton3D")
+	assert_float(skeleton.scale.x).is_equal_approx(1.09, 0.001)
 	assert_float(coat.mesh.get_aabb().position.y).is_less(old_coat_bounds.position.y)
 	assert_bool(scalp.visible).is_true()
 	var palette := coat.material_override as ShaderMaterial
 	var other_palette := other.get_node("Skeleton3D/Base/torso").material_override as ShaderMaterial
-	assert_int(palette.get_shader_parameter(&"outerwear_ramp")).is_equal(5)
-	assert_int(other_palette.get_shader_parameter(&"outerwear_ramp")).is_equal(0)
+	assert_int(palette.get_shader_parameter(&"outfit_ramp")).is_equal(5)
+	assert_int(other_palette.get_shader_parameter(&"outfit_ramp")).is_equal(0)
 	assert_int(palette.get_shader_parameter(&"skin_offset")).is_equal(-2)
-	appearance.slots[&"outerwear"] = &""
+	appearance.outerwear_id = ""
+	appearance.legs_id = ""
+	appearance.footwear_id = ""
 	rig.apply_appearance(appearance)
 	assert_bool(coat.visible).is_false()
 	assert_bool(torso.visible).is_true()
 	assert_bool(arms.visible).is_true()
+	assert_bool(rig.get_node("Skeleton3D/Base/legs").visible).is_true()
+	assert_bool(rig.get_node("Skeleton3D/Base/feet").visible).is_true()
 
 
 func test_locomotion_and_one_shot_signals() -> void:
