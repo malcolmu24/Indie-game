@@ -20,7 +20,7 @@ Malcolm approved Godot and confirmed the $100 Steam fee was paid. The real App I
 | GitHub (private repo, Actions) | $0 on Free plan | Yes | 2,000 Actions min/month on private repos; Windows export runs on Linux runners, so this should be enough. |
 | Git LFS overage | $0.07/GiB storage per month; $0.0875/GiB download bandwidth | Only if needed | Verify included quota and get approval before enabling paid overage. |
 | Audio tools | $0 | Yes | Godot built-in audio buses; Audacity/LMMS/sfxr-style tools. FMOD/Wwise not needed for the demo. |
-| Paid asset packs | $0 planned | Optional | Only if a pack saves days (e.g. low-poly mob/car models); quote per pack for approval. Suggested cap: $200 of the $1,000. |
+| Paid asset packs | $0 planned | Optional | Only if a pack saves days (e.g. low-poly mob models); quote per pack for approval. Suggested cap: $200 of the $1,000. |
 
 **Paid: $100** for the Steam app credit. The scaffold’s Silkscreen pixel font is $0 (SIL OFL).
 
@@ -88,7 +88,7 @@ Rule: code in `src/`, tunable numbers in `data/` (`.tres` Resources with typed `
 | Autoload | Responsibility |
 |---|---|
 | `EventBus` | Global signals only (`mob_killed`, `dungeon_exited(survived)`, `contract_completed`, `reputation_changed`, `gold_changed`, `rank_changed`). No state. |
-| `GameState` | Run-independent player state: gold, Slayer Rank/XP, reputation per faction, owned clothes/cars, active contracts, territory ownership. Pure data + typed methods. |
+| `GameState` | Run-independent player state: gold, Slayer Rank/XP, reputation per faction, owned clothes, active contracts, territory ownership. Vehicle ownership is post-demo. Pure data + typed methods. |
 | `SaveManager` | Serializes `GameState` to `user://save.json` (versioned schema); Steam Cloud picks up the file later. |
 | `SceneRouter` | Hub ↔ Dungeon ↔ Menu transitions, loading screen, passes `RunConfig` into dungeons. |
 | `AudioManager` | Music/SFX buses, pooled one-shots. |
@@ -118,7 +118,7 @@ SceneRouter <────────────── RunResult ────�
 - **Dungeon:** fixed authored rooms (Lena owns the layout; the generator exposes their order). `Spawner` spawns mobs purely at random from the dungeon's `SpawnTable` (uniform draws with replacement, seeded by run seed and room ID and only rolled on first entry), independent of the player's active contract or targets; contracts only count what spawns. Exit ends the run; death discards pending rewards and preserves banked progression.
 - **Progression:** `SlayerRank` thresholds in `data/progression/ranks.tres`.
 - **Contracts:** `ContractDef` (faction, min_rank, objectives: kill N of tag X / survive T seconds, rewards). `ContractTracker` listens to `EventBus` during a run.
-- **Factions:** 5 `FactionDef`s (boss, country, personality quirk/negotiation modifier, territories). `TerritoryDef` holds product rights. Demo: static trade notice only; full simulation is post-demo.
+- **Factions:** `FactionDef` describes a boss, country, negotiation modifier, and territories. `TerritoryDef` holds product rights. Only Glassworks offers a boss interaction, job, spinner, and shop in the demo; the other districts are set dressing. Keep the data model extensible to all five factions after the demo. Territory ownership and product rights stay fixed in the demo.
 - **Persuasion spinner:** self-contained UI scene. Input: `PersuasionConfig` (target color, base odds, reputation contribution and boss penalty). Output: `persuasion_finished(success)`. Clamp the target to 1,500–8,000 basis points (15–80%); a uniform bin below the threshold wins. Use its midpoint for landing and a separate RNG from dungeon spawns.
 - **Economy:** `Wallet` in GameState; `ShopDef`/`ItemDef`; clothes swap material/mesh on player; cars and driving are post-demo.
 - **UI:** HUD bottom-middle (health bar + item slots) bound to signals, never polling; contract board, shop, spinner, pause/settings.
@@ -126,7 +126,9 @@ SceneRouter <────────────── RunResult ────�
 
 ### 5.4 Demo scope (to fit 4 weeks)
 
-The [merged demo plan](demo-plan.md) supersedes earlier scope estimates: one hub, one fixed three-room dungeon with two mob types, four Slayer Rank bands, Leona’s Clear job and spinner, a static trade notice, one purchasable cosmetic, a bottom-middle HUD, and one local save. Jun is freeze-gated stretch; the remaining bosses, cars/driving, territory simulation, buyouts, and rival slayers are outside the demo.
+**Locked demo scope:** One playable boss: Glassworks’ Boss A at the Kiln Office, as shown in the [hub layout](level-design/hub-city-layout.md#glassworks-deal-and-shop). The loop is dungeon hunt and living extraction → rank-gated Glassworks contract → reputation and spinner → one purchasable cosmetic coat. Keep the bottom-middle HUD and one local save.
+
+**Post-demo only:** The other four playable bosses (no second boss as stretch), cars and driving, territory simulation, buyouts, and rival slayers. The demo hub is pedestrian and its shop sells clothing only, consistent with the [GDD’s vehicle cut](demo-gdd.md#demo-scope-cuts-and-delivery).
 
 ## 6. Code standards
 
@@ -158,4 +160,4 @@ The [merged demo plan](demo-plan.md) supersedes earlier scope estimates: one hub
 
 ## 9. Ownership & sequencing
 
-See [the demo plan](demo-plan.md) for the milestone dates, owners and scope gates. The key risks are Steam approval and review lead time, holiday availability, and expanding beyond the Leona arc before the working loop is verified.
+See [the demo plan](demo-plan.md) for milestone dates and owners, and §5.4 for the locked scope. The key risks are Steam approval and review lead time, holiday availability, and expanding beyond the Glassworks loop.
