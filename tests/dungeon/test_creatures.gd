@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const TABLE: SpawnTable = preload("res://data/dungeons/demo_spawn_table.tres")
 const DUNGEON: PackedScene = preload("res://scenes/Dungeon.tscn")
+const SPIDER: MobDef = preload("res://data/mobs/spider.tres")
 
 
 func test_spawned_species_have_models_and_distinct_approaches() -> void:
@@ -69,6 +70,20 @@ func test_sword_hits_spider_head_rat_snout_and_troll_arm_beyond_body_capsule() -
 		)
 		mob.queue_free()
 		await get_tree().physics_frame
+
+
+func test_sword_hits_exposed_spider_leg_with_center_outside_cone() -> void:
+	var arena: Dungeon = auto_free(DUNGEON.instantiate()) as Dungeon
+	add_child(arena)
+	var player: Player = arena.get_node("Player")
+	var offset := Vector3(1.56, 0, -0.45)
+	var mob: Mob = _create(arena, SPIDER, player.position + offset)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_float(Vector3.FORWARD.dot(offset.normalized())).is_less(0.35)
+	assert_bool(player.sword.overlaps_area(mob.get_node("Hurtbox"))).is_true()
+	player.sword.strike(Vector3.FORWARD, player)
+	assert_int(mob.health.current).is_equal(SPIDER.max_health - player.sword.damage.amount)
 
 
 func _create(arena: Dungeon, definition: MobDef, position: Vector3) -> Mob:
