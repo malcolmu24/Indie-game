@@ -2,7 +2,7 @@
 
 **Dec 9, 2026–Jan 5, 2027 · Release buffer Jan 6–9 · Demo due Jan 9, 2027**
 
-**Producer and QA:** Grace Kim · **Target:** Steam (Windows x64), 3D pixel art
+**Producer and QA:** Grace Kim · **Target:** Public Steam demo Jan 9 (Windows x64), 3D pixel art · **Fallback:** Internal playable Windows x64 build
 
 ## Demo scope
 
@@ -13,7 +13,7 @@ Each room spawns two mobs on first entry. Each spawn is an independent 50/50 dra
 - **Must ship:** One Market hub, one replayable three-room dungeon with two mob types, one weapon and one tonic, four rank bands, one playable boss (Leona), one rank-gated Clear job, the spinner and static trade notice with one rival reaction, and one local save slot. Ship the starting House Jacket and one paid cosmetic (Margin Coat), with health and items bottom-middle. Death and a missed negotiation must be readable and recoverable.
 - **Minimum path: 30–42 minutes.** One four-kill free hunt and two four-kill Clears reach Trusted; resolve a spin (hit or miss) and buy the Margin Coat to see the end card and return to free play. The 60–90 minute first-session target includes retries or optional progression.
 - **Stretch:** Start Jun only if the full Leona loop passes and Grace confirms capacity. Cut Jun first if not integrated and tested by the Dec 24 freeze, then decorative hub dressing and portrait animation before touching must-ship scope.
-- **Out of scope:** The other bosses beyond Jun, additional job types, simulated territory or product-rights transfers, extra shop inventory, cars or driving, mafia buyouts, and contracts from other slayers. Cars are post-demo, pending Malcolm's call.
+- **Out of scope:** The other bosses beyond Jun, additional job types, simulated territory or product-rights transfers, extra shop inventory, cars or driving, mafia buyouts, and contracts from other slayers. Malcolm confirmed clothing only in the demo; cars come after the demo.
 
 ## Approved stack and delivery pipeline
 
@@ -33,7 +33,17 @@ Dates are inclusive. Grace confirms availability in week 1 and keeps holiday gat
 | **3 · Dec 23–29** | **Dec 24: feature/content freeze; Dec 29: integrated beta smoke-tested** — Ava Chen | Kai and Sofia integrate the minimum art and animation pass; Eli Novak (Audio) supplies combat, extraction and spinner cues; Dante polishes boss and contract copy; Marcus identifies the Windows x64 artifact for beta; Grace runs smoke and triages blockers. Ava applies the stretch cut order at freeze; after freeze, accept only fixes and essential integration. |
 | **4 · Dec 30–Jan 5** | **Jan 5: release candidate and go/no-go recommendation** — Grace Kim | Marcus packages the Windows x64 candidate and, if the public Steam path remains viable, verifies the `demo-v*` upload to the demo App ID's beta branch; Priya and Jonah fix release-blocking gameplay, persistence and build defects; Lena verifies the dungeon and extraction after fixes; Grace leads clean-install, regression and performance tests and records the verdict; Ava checks the creative acceptance criteria. |
 
-**Jan 6–9 release buffer:** Grace tracks sign-off and communicates the result; Marcus prepares the approved build and delivery instructions. Aim to hand over by Fri Jan 8, before the Sat Jan 9 deadline. Use the buffer only for release blockers and retesting. See the [test plan](test-plan.md) for gates and evidence.
+**Jan 6–9 release buffer:** Grace tracks sign-off and communicates the result; Marcus prepares the approved build and delivery instructions. Aim to hand over by Fri Jan 8 for the Jan 9 public launch or internal fallback. Use the buffer only for release blockers and retesting. See the [test plan](test-plan.md) for QA evidence.
+
+## Steam launch gates
+
+| When | Gate and owner |
+| --- | --- |
+| App ID pending; check at the Dec 15 milestone | Marcus reports the demo App ID as soon as it arrives, then drafts the store page with Dante (copy) and Kai (capsule art). Grace checks whether the remaining dates still support Jan 9. |
+| By ~Dec 26 (approx.) | Marcus gets the **Coming Soon** page live early enough for a full two weeks before the Jan 9 launch. |
+| ~Dec 30–Jan 2 (approx.) | Marcus submits the demo build for Steam review, aiming for the early end of the window to allow several business days. |
+| Jan 5 | Grace makes the public vs. internal go/no-go recommendation using QA results and Marcus's confirmed Steam status. Switch to the internal Windows x64 build if a missed or unconfirmed gate puts Jan 9 out of reach. |
+| ~Jan 8 (approx.); Jan 9 | The 30-day new-partner wait is expected to end around Jan 8. Marcus confirms it has ended, the store visibility and review gates are met, and QA and public release are signed off before manually promoting for Jan 9. If a gate slips after Jan 5, deliver the tested internal build instead. |
 
 ## Dependencies, risks and spending
 
@@ -42,11 +52,11 @@ Dates are inclusive. Grace confirms availability in week 1 and keeps holiday gat
 | Week 1 depends on the repo scaffold | Marcus's scaffold PR is in progress: CI, folder layout and autoloads. Marcus owns landing it and verifying the first Windows x64 artifact; Grace tracks any impact on the Dec 15 milestone. |
 | Holiday availability and compressed integration time | Grace confirms backups before the first milestone; integrate the loop by Dec 22, cut Jun first at the Dec 24 freeze if not ready, and protect the release buffer. |
 | Randomized spawns or spinner outcomes hide bugs | Jonah provides repeatable seeds and test fixtures; Grace checks deterministic boundaries as well as unseeded play. |
-| Public Steam timing is unconfirmed | Default to an **internal playable Windows build** until dates are confirmed. Nora confirms the fee payment date; the 30-day new-partner wait starts only once paid. The demo App ID is pending; Marcus reports when it lands and checks whether Jan 9 fits the wait, at least two weeks of **Coming Soon** store visibility, and several business days for build review. Grace checks feasibility at the Dec 15 milestone and makes the go/no-go recommendation at the Jan 5 release-candidate gate. Marcus manually promotes only after QA signs off, Steam requirements are met, and Malcolm approves public release. |
+| Steam review may slow over the holidays | The pending App ID, store-page timing, and reduced review time over the holidays leave little margin. Marcus tracks the gates above; Grace switches to the tested internal Windows x64 build if slippage makes the public Jan 9 target unachievable. |
 
-**Planned spend: $100 approved, payment pending. Budget envelope: $1,000, flexible by need.** No other spend is approved. Start with existing/free tools and assets. Route additional requests through **Nora (Ops) for Malcolm's approval before committing**. Include cost, reason and remaining budget; Nora tracks approvals and spend.
+**Planned spend: $100, paid. Budget envelope: $1,000, flexible by need.** No other spend is approved. Start with existing/free tools and assets. Route additional requests through **Nora (Ops) for Malcolm's approval before committing**. Include cost, reason and remaining budget; Nora tracks approvals and spend.
 
-- **$100 Steamworks fee** — approved by Malcolm; Nora is routing payment and will confirm the payment date.
+- **$100 Steamworks fee** — Malcolm paid it Dec 9 around 2 p.m. ET, starting the 30-day new-partner wait.
 - **Licensed art/audio, if needed** — Kai or Eli.
 - **Extra Windows test hardware/services, if needed** — Grace.
 

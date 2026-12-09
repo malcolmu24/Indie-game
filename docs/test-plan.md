@@ -1,8 +1,8 @@
 # Demo test plan
 
-**Owner:** Grace Kim · **Target:** Steam / Windows x64 · **Release candidate:** Jan 5, 2027
+**Owner:** Grace Kim · **Target:** Public Steam demo Jan 9, 2027 (Windows x64) · **Fallback:** Internal Windows x64 build · **Release candidate:** Jan 5
 
-**Scope:** The three-room dungeon and Leona's arc in the [demo plan](demo-plan.md) and [Ava's demo GDD](https://github.com/malcolmu24/Indie-game/pull/11). Test Jun only if he makes the Dec 24 freeze.
+**Scope:** The three-room dungeon and Leona's arc in the [demo plan](demo-plan.md) and [Ava's demo GDD](https://github.com/malcolmu24/Indie-game/pull/11). Test Jun only if he makes the Dec 24 freeze. The demo shop is clothing only; cars are confirmed post-demo.
 
 ## Approach and system checks
 
@@ -55,4 +55,5 @@ Log build ID, severity, owner, repro steps/seed, expected vs. actual, and eviden
 
 - **Enter release-candidate testing:** Scope locked; all must-ship systems present; exact Windows x64 artifact and install instructions available; reference machine confirmed; smoke passes and fixtures cover unlock, reputation and spinner outcomes. For a public candidate, confirm access to the Steam demo beta branch.
 - **Exit / go (Jan 5):** Smoke and all must-ship checks pass on the exact release candidate, including clean install and minimum-path timing; performance meets the agreed targets; zero open Sev 1 or Sev 2 defects. Document remaining Sev 3/4 defects and any scope cuts. Grace records the tested build and evidence and issues the go/no-go recommendation; Marcus confirms delivery readiness and Ava confirms creative acceptance.
-- **Public Steam gate:** At the Dec 15 milestone, Grace checks Jan 9 feasibility with Marcus using Nora's confirmed payment date (which starts the 30-day new-partner wait) and the store and build-review schedule. At the Jan 5 gate, keep the tested Windows x64 artifact as the internal handoff if Steam dates or access are still unconfirmed or cannot meet Jan 9. Before Marcus manually promotes, require a verified tagged beta build, a completed 30-day wait and build review, at least two weeks of **Coming Soon** visibility, and Malcolm's public-release approval.
+- **Steam readiness:** The $100 fee was paid Dec 9 around 2 p.m. ET; the 30-day wait is expected to end ~Jan 8 (approx.). At the Dec 15 checkpoint, Grace checks feasibility with Marcus. Marcus reports the App ID when it arrives and then drafts the store page with Dante (copy) and Kai (capsule art). For Jan 9, verify the **Coming Soon** page goes live by ~Dec 26 (approx.) with a full two weeks of visibility, and confirm Marcus submits the build for review ~Dec 30–Jan 2 (approx.), allowing several business days and accounting for holiday delays.
+- **Public vs. internal (Jan 5):** Grace makes the go/no-go recommendation using QA evidence and Steam status from Marcus. If Steam gates slip and Jan 9 is no longer viable, hand off the tested internal Windows x64 artifact. Before manually promoting on the Jan 9 target, Marcus must confirm the wait has ended, build review has passed, the page has been visible for two weeks, the tagged beta build passed QA, and Malcolm approved public release. If any gate slips after Jan 5, use the internal fallback.
