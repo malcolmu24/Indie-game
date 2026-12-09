@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon.tscn")
 const DEFINITION: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres")
 const CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
+const BRUTE: MobDef = preload("res://data/mobs/brute.tres")
 const RUN_SEED: int = 4242
 const MIN_DOORWAY_CLEARANCE: float = 3.0
 const NAVMESH_SNAP: float = 0.5
@@ -54,6 +55,26 @@ func test_baked_navmesh_reaches_every_anchor_and_the_extraction_door() -> void:
 		assert_bool(path.is_empty()).is_false()
 		if not path.is_empty():
 			assert_float(path[path.size() - 1].distance_to(end)).is_less(0.1)
+
+
+func test_mobs_path_around_room_cover_to_the_player() -> void:
+	var dungeon: Dungeon = _make(null)
+	var room: EncounterRoom = dungeon.get_node("%Rooms/Room1") as EncounterRoom
+	var cover: Node3D = room.get_node("Cover1") as Node3D
+	var player: Player = dungeon.get_node("Player") as Player
+	player.global_position = cover.global_position + Vector3(0, -cover.global_position.y, 2.5)
+	var mob: Mob = BRUTE.scene.instantiate() as Mob
+	mob.definition = BRUTE
+	mob.position = cover.global_position + Vector3(0, -cover.global_position.y, -2.0)
+	mob.chase_bounds = room.chase_bounds
+	dungeon.get_node("Mobs").add_child(mob)
+	for frame: int in range(4):
+		await get_tree().physics_frame
+	mob.target = player
+	for frame: int in range(150):
+		await get_tree().physics_frame
+	var gap: float = (player.global_position - mob.global_position).slide(Vector3.UP).length()
+	assert_float(gap).is_less(BRUTE.attack_reach + 0.5)
 
 
 func test_room_one_spawns_the_same_unbiased_roll_with_or_without_a_contract() -> void:
