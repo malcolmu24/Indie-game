@@ -1,6 +1,7 @@
 extends Node
 
 const MENU_PATH: String = "res://scenes/MainMenu.tscn"
+const CHARACTER_CREATOR_PATH: String = "res://scenes/ui/CharacterCreator.tscn"
 const HUB_PATH: String = "res://scenes/Hub.tscn"
 const DUNGEON_PATH: String = "res://scenes/Dungeon.tscn"
 
@@ -15,6 +16,10 @@ func start(mount: Node) -> void:
 
 func show_menu() -> void:
 	_swap(load(MENU_PATH).instantiate())
+
+
+func show_character_creator() -> void:
+	_swap(load(CHARACTER_CREATOR_PATH).instantiate())
 
 
 func show_hub() -> void:

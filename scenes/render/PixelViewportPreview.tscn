@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/render/PixelViewport.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/render/RenderTestScene.tscn" id="2"]
+[ext_resource type="Script" path="res://src/ui/pixel_grid_canvas.gd" id="4"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="5"]
+
+[node name="PixelViewportPreview" type="Node"]
+
+[node name="PixelViewport" parent="." instance=ExtResource("1")]
+world_scene = ExtResource("2")
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("4")
+
+[node name="Label" type="Label" parent="UI"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 200.0
+offset_bottom = 20.0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 8
+text = "PixelViewport preview"

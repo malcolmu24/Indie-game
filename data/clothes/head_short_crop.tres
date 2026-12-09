@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AppearanceOptionDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/appearance_option_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+option_id = "head_short_crop"
+display_name = "Short Crop"
+category = &"head"
+mesh_key = "head_short_crop"

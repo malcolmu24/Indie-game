@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "palette_cobalt"
+display_name = "Relay Cobalt"
+category = &"outfit_palette"
+outline_color = Color(0.086275, 0.113725, 0.211765, 1)
+shadow_color = Color(0.133333, 0.176471, 0.313725, 1)
+mid_color = Color(0.254902, 0.356863, 0.572549, 1)
+light_color = Color(0.462745, 0.600000, 0.831373, 1)
+accent_color = Color(0.890196, 0.909804, 0.909804, 1)

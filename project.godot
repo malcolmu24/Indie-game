@@ -51,6 +51,22 @@ move_back={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventJoypadMotion,"axis":1,"axis_value":1.0)]
 }
+look_left={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":2,"axis_value":-1.0)]
+}
+look_right={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":2,"axis_value":1.0)]
+}
+look_up={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":3,"axis_value":-1.0)]
+}
+look_down={
+"deadzone": 0.25,
+"events": [Object(InputEventJoypadMotion,"axis":3,"axis_value":1.0)]
+}
 attack={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventMouseButton,"button_index":1), Object(InputEventJoypadButton,"button_index":2)]
@@ -86,3 +102,15 @@ renderer/rendering_method="forward_plus"
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=false
+anti_aliasing/screen_space_roughness_limiter/enabled=false
+
+[shader_globals]
+
+palette_lut={
+"type": "sampler2D",
+"value": "res://assets/shaders/palette_lut.png"
+}
+master_palette={
+"type": "sampler2D",
+"value": "res://assets/shaders/master_palette.png"
+}

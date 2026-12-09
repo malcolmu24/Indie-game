@@ -5,18 +5,49 @@
 [ext_resource type="Script" path="res://src/core/hitbox.gd" id="3"]
 [ext_resource type="Script" path="res://src/core/damage_info.gd" id="4"]
 [ext_resource type="Script" path="res://src/core/state_machine.gd" id="5"]
+[ext_resource type="Script" path="res://src/player/camera_orbit.gd" id="6"]
+[ext_resource type="PackedScene" path="res://src/player/character/modular_character.tscn" id="7"]
 
 [sub_resource type="StandardMaterial3D" id="Material"]
 albedo_color = Color(0.27, 0.71, 0.87, 1)
 
-[sub_resource type="CapsuleMesh" id="Mesh"]
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.72, 0.47, 0.33, 1)
+
+[sub_resource type="CapsuleMesh" id="Torso"]
 material = SubResource("Material")
-radius = 0.35
-height = 1.4
+radius = 0.22
+height = 0.72
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CapsuleMesh" id="Head"]
+material = SubResource("Skin")
+radius = 0.15
+height = 0.33
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CapsuleMesh" id="Arm"]
+material = SubResource("Material")
+radius = 0.075
+height = 0.52
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CapsuleMesh" id="Leg"]
+material = SubResource("Material")
+radius = 0.1
+height = 0.79
+radial_segments = 8
+rings = 2
 
 [sub_resource type="CapsuleShape3D" id="Body"]
 radius = 0.35
-height = 1.4
+height = 1.75
+
+[sub_resource type="SphereShape3D" id="CameraProbe"]
+radius = 0.18
 
 [sub_resource type="SphereShape3D" id="Reach"]
 radius = 1.3
@@ -26,19 +57,62 @@ script = ExtResource("4")
 amount = 30
 
 [node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("state_machine", "sword", "health")]
-motion_mode = 1
 script = ExtResource("1")
+character_scene = ExtResource("7")
 state_machine = NodePath("StateMachine")
 sword = NodePath("Sword")
 health = NodePath("Health")
 
-[node name="Capsule" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.7, 0)
-mesh = SubResource("Mesh")
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Torso" type="MeshInstance3D" parent="Visual/Placeholder"]
+position = Vector3(0, 1.07, 0)
+mesh = SubResource("Torso")
+
+[node name="Head" type="MeshInstance3D" parent="Visual/Placeholder"]
+position = Vector3(0, 1.585, -0.025)
+mesh = SubResource("Head")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Visual/Placeholder"]
+position = Vector3(-0.24, 1.1, 0)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("Arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Visual/Placeholder"]
+position = Vector3(0.24, 1.1, 0)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("Arm")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Visual/Placeholder"]
+position = Vector3(-0.115, 0.395, 0)
+mesh = SubResource("Leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="Visual/Placeholder"]
+position = Vector3(0.115, 0.395, 0)
+mesh = SubResource("Leg")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.7, 0)
+position = Vector3(0, 0.875, 0)
 shape = SubResource("Body")
+
+[node name="CameraOrbit" type="Node3D" parent="."]
+position = Vector3(0, 1.25, 0)
+script = ExtResource("6")
+
+[node name="Pitch" type="Node3D" parent="CameraOrbit"]
+rotation = Vector3(-0.4363323, 0, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraOrbit/Pitch"]
+shape = SubResource("CameraProbe")
+spring_length = 4.5
+margin = 0.05
+
+[node name="Camera3D" type="Camera3D" parent="CameraOrbit/Pitch/SpringArm3D"]
+position = Vector3(0, 0, 4.5)
+current = true
+fov = 55.0
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")
