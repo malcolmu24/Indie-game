@@ -28,4 +28,4 @@ func show_health(current: int, maximum: int) -> void:
 
 
 func show_items(tonics: int) -> void:
-	_tonic_count.text = "Tonic x%d" % tonics
+	_tonic_count.text = "Tonic x%d (Q / Y)" % tonics
