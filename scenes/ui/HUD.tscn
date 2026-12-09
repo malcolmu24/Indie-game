@@ -15,9 +15,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -143.0
+offset_left = -138.0
 offset_top = -46.0
-offset_right = 143.0
+offset_right = 138.0
 offset_bottom = -14.0
 mouse_filter = 2
 
@@ -43,41 +43,19 @@ vertical_alignment = 1
 
 [node name="Items" type="HBoxContainer" parent="BottomMiddle"]
 offset_left = 144.0
-offset_right = 286.0
+offset_right = 276.0
 offset_bottom = 32.0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="TonicSlot" type="PanelContainer" parent="BottomMiddle/Items"]
-custom_minimum_size = Vector2(54, 32)
+custom_minimum_size = Vector2(132, 32)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="TonicCount" type="Label" parent="BottomMiddle/Items/TonicSlot"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Tonic x1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="EmptySlotTwo" type="PanelContainer" parent="BottomMiddle/Items"]
-custom_minimum_size = Vector2(40, 32)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Empty" type="Label" parent="BottomMiddle/Items/EmptySlotTwo"]
-layout_mode = 2
-text = "-"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="EmptySlotThree" type="PanelContainer" parent="BottomMiddle/Items"]
-custom_minimum_size = Vector2(40, 32)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Empty" type="Label" parent="BottomMiddle/Items/EmptySlotThree"]
-layout_mode = 2
-text = "-"
+text = "Tonic x1 (Q / Y)"
 horizontal_alignment = 1
 vertical_alignment = 1

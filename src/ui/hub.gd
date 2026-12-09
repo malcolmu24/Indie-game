@@ -1,7 +1,10 @@
+class_name MarketHub
 extends Node3D
 
 const DEMO_DUNGEON: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres")
 const DEMO_BOSS: StringName = &"margin_office"
+
+var run_recap: String
 
 @onready var _spinner: PersuasionSpinner = %PersuasionSpinner
 @onready var _seed_input: LineEdit = %SeedInput
@@ -9,6 +12,7 @@ const DEMO_BOSS: StringName = &"margin_office"
 
 
 func _ready() -> void:
+	%Recap.text = run_recap
 	var rep: int = GameState.reputation_for(DEMO_BOSS)
 	var proof: int = GameState.fresh_proof_for(DEMO_BOSS)
 	_spinner.set_reputation(rep)

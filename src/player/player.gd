@@ -4,12 +4,16 @@ extends CharacterBody3D
 signal attack_requested
 signal dodge_invulnerability_changed(active: bool)
 signal dodge_cooldown_changed(active: bool)
+signal tonics_changed(count: int)
+
+const TONIC_HEAL: int = 35
+const ATTACK_RECOVERY: float = 0.55
 
 @export var walk_speed: float = 4.0
 @export var dodge_speed: float = 8.5
 @export var dodge_duration: float = 0.26
-@export var dodge_invulnerability: float = 0.18
-@export var dodge_cooldown: float = 0.6
+@export var dodge_invulnerability: float = 0.26
+@export var dodge_cooldown: float = 1.0
 @export var character_scene: PackedScene
 @export var state_machine: StateMachine
 @export var sword: Hitbox
@@ -26,6 +30,9 @@ var _previous_health: int
 var _locomotion_blend: float
 var _character: Node3D
 var _uses_attack_window: bool = false
+var _attack_remaining: float
+var _strike_pending: bool
+var _tonics: int = 1
 
 @onready var _visual: Node3D = $Visual
 @onready var _orbit: Node3D = $CameraOrbit
@@ -38,6 +45,9 @@ func _ready() -> void:
 		_visual.add_child(_character)
 		if _character is ModularCharacter:
 			(_character as ModularCharacter).apply_appearance(GameState.appearance)
+			var sword_mount: BoneAttachment3D = $Visual/Placeholder/SwordMeshMount
+			sword_mount.reparent(_character.get_node("Skeleton3D"), false)
+			sword_mount.position = Vector3.ZERO
 		_uses_attack_window = _character.has_signal(&"attack_hit_window")
 		if _uses_attack_window:
 			_character.connect(&"attack_hit_window", _on_attack_hit_window)
@@ -55,12 +65,27 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"attack"):
 		_attack_pending = true
+	elif event.is_action_pressed(&"use_item"):
+		use_tonic()
+
+
+func use_tonic() -> void:
+	if _tonics <= 0 or health == null or health.current <= 0 or health.current >= health.maximum:
+		return
+	_tonics -= 1
+	health.heal(TONIC_HEAL)
+	AudioManager.play_tonic_use()
+	tonics_changed.emit(_tonics)
 
 
 func _physics_process(delta: float) -> void:
+	_attack_remaining = maxf(_attack_remaining - delta, 0.0)
 	_tick_dodge(delta)
 	if state_machine != null and state_machine.state == &"dead":
 		return
+	if _strike_pending:
+		_strike_pending = false
+		_strike()
 	var movement: Vector2 = Input.get_vector(
 		&"move_left", &"move_right", &"move_forward", &"move_back"
 	)
@@ -92,11 +117,12 @@ func _physics_process(delta: float) -> void:
 		var blend: float = 0.5 * clampf(planar_speed / maxf(walk_speed, 0.001), 0.0, 1.0)
 		_locomotion_blend = move_toward(_locomotion_blend, 0.0 if dodging else blend, 4.0 * delta)
 		_character.call(&"set_locomotion", _locomotion_blend)
-	if _attack_pending and not dodging:
+	if _attack_pending and not dodging and _attack_remaining <= 0.0:
+		_attack_remaining = ATTACK_RECOVERY
 		attack_requested.emit()
 		_play_character_action(&"play_attack")
 		if not _uses_attack_window:
-			_on_attack_hit_window(true)
+			_strike()
 	_attack_pending = false
 
 
@@ -136,8 +162,12 @@ func _play_character_action(method: StringName) -> void:
 
 
 func _on_attack_hit_window(active: bool) -> void:
-	if active and sword != null:
-		sword.strike()
+	_strike_pending = active
+
+
+func _strike() -> void:
+	if sword != null and (health == null or health.current > 0):
+		sword.strike(-_visual.global_basis.z, self)
 
 
 func _on_health_changed(current: int, _maximum: int) -> void:
