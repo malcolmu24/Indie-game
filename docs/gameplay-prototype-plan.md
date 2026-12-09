@@ -176,18 +176,20 @@ Design, paper tests, control maps, greybox sketches and asset briefs can continu
 
 | Window | Deliverable and exit check |
 | --- | --- |
-| Dec 9–13 | Planning only until Marcus’s pick: agree route and metrics, sketch layouts/HUD, paper-check progression/odds, align placeholder asset briefs and QA cases. Aim to have the engine/version and packaged build path decided by Dec 13. |
-| Dec 14–20 | After the pick: combat arena and one playable extraction with rank banking; establish both devices and package an early Windows smoke build. |
-| Dec 21–27 | Contract unlock/objective/payout, recap, and faction reputation feeding the actual spinner; prove the dungeon-to-negotiation route and test success/failure. |
-| Dec 28–Jan 3 | Car buy/enter/drive/reset and integrated route; first-time playtests, minimal art/audio integration and input/HUD fixes. |
-| Jan 4–9 | Freeze scope, fix only blockers and high-value readability issues, rerun the packaged route and deliver the demo candidate by ~Jan 9. |
+| Dec 9–15 | Planning only until Marcus confirms the engine and Windows build path (target Dec 11). Then prototype combat and extraction in a playable dungeon stub and smoke-test Marcus’s Windows dev build by **Dec 15**. |
+| Dec 16–22 | Integrate rank, contract unlock/objective/payout, recap, faction reputation, spinner and car purchase/driving into the playable graybox loop by **Dec 22** (Priya). Test success and failure paths; flag the car early if it is at risk of missing freeze. |
+| Dec 23–29 | **Dec 24: feature/content freeze.** After freeze, accept only fixes and essential integration. Smoke-test the integrated Windows beta by **Dec 29**. |
+| Dec 30–Jan 5 | Fix release-blocking gameplay issues and retest the packaged loop for the **Jan 5 release candidate** and go/no-go. |
+| Jan 6–9 | Release buffer for blockers and retesting only. Target handoff **Jan 8**, ahead of the Jan 9 due date. |
+
+No critical work on Dec 25 or Jan 1, or over release weekend.
 
 **Priority:** Combat feel and safe extraction → rank/contract/reputation continuity → spinner → short driving payoff. Even if driving is last to integrate, validate the simplest handling path after the engine pick so it cannot surprise the final week.
 
-- **Engine decision slips past Dec 13:** Continue paper/asset/QA prep. Rebaseline with Marcus and Grace immediately; don't start code early. Use one authored room with varied valid spawn slots, a flat spinner UI and a single driving loop before risking the date.
+- **Engine decision slips past Dec 11:** Continue paper/asset/QA prep. Rebaseline with Marcus and Grace immediately; don't start code early. Use one authored room with varied valid spawn slots, a flat spinner UI and a single driving loop before risking the date.
 - **Combat readability is poor:** Cut extra poses, props and effects before changing the enemy type or adding lock-on. Favor a predictable camera, strong telegraph and consistent hit timing.
 - **Layout randomization breaks fairness:** Reduce slot count and validate the remaining slots; do not cut randomized mob placement or the live-extraction reward rule.
 - **Driving costs more than expected:** Cut vehicle physics fidelity, scenery and audiovisual polish first; keep purchase and a short drive. If a requested prototype cannot ship even at minimum scope, raise it to Malcolm with Marcus and Grace rather than silently dropping it.
-- **Art or audio slips:** Use team-made blockout assets and simple cues. Reserve Jan 4–9 for fixes rather than new content; Grace confirms staffing and playtest windows around the holidays.
+- **Art or audio slips:** Use team-made blockout assets and simple cues. After the Dec 24 freeze, limit work to fixes and essential integration; Grace confirms staffing and playtest windows around the holidays.
 
 **Budget:** No spending planned. The approved budget context is $1,000, flexible by need; route any paid asset, tool or service through Nora (Ops) for Malcolm’s approval before purchase.
