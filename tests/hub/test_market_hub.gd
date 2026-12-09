@@ -34,7 +34,7 @@ func test_only_canal_gate_and_glassworks_fronts_are_interactive() -> void:
 		assert_float(point.distance_to(MAP_POINTS[front])).is_less(MAP_TOLERANCE)
 	var office: Vector2 = _map(hub.get_node("%KilnOffice"))
 	assert_float(office.distance_to(_map(hub.get_node("%CoatShop")))).is_less(SHORT_WALK)
-	assert_int(hub.get_node("Districts").get_child_count()).is_equal(DISTRICTS)
+	assert_int(hub.get_node("%Districts").get_child_count()).is_equal(DISTRICTS)
 
 
 func test_canal_gate_needs_the_player_in_range_and_requests_one_run() -> void:
@@ -52,6 +52,19 @@ func test_canal_gate_needs_the_player_in_range_and_requests_one_run() -> void:
 	assert_bool(prompt.visible).is_true()
 	_press(gate)
 	_press(gate)
+	assert_int(seeds.size()).is_equal(1)
+
+
+func test_window_input_reaches_the_gate_inside_the_world_viewport() -> void:
+	var hub: MarketHub = _make("")
+	hub.auto_route = false
+	var seeds: Array[int] = []
+	hub.dungeon_requested.connect(seeds.append)
+	await _walk_to(hub, hub.get_node("%CanalGate"))
+	var event: InputEventAction = InputEventAction.new()
+	event.action = &"interact"
+	event.pressed = true
+	get_viewport().push_input(event)
 	assert_int(seeds.size()).is_equal(1)
 
 

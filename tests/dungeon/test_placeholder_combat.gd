@@ -33,8 +33,8 @@ func test_placeholder_sword_hits_nearby_mob_only() -> void:
 func test_dungeon_player_stays_on_floor_when_moving_into_the_edge() -> void:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	add_child(dungeon)
-	var player: Player = dungeon.get_node("Player") as Player
-	var entrance: Node3D = dungeon.get_node("Level/Entrance") as Node3D
+	var player: Player = dungeon.get_node("%Player") as Player
+	var entrance: Node3D = dungeon.get_node("%Level/Entrance") as Node3D
 	player.global_position = entrance.global_position + Vector3(3.0, 0.0, 3.0)
 	Input.action_press(&"move_right")
 	Input.action_press(&"move_back")
@@ -64,8 +64,10 @@ func test_sword_whiffs_behind_the_player() -> void:
 func test_both_enemies_telegraph_then_strike_for_their_own_damage() -> void:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	add_child(dungeon)
-	var player: Player = dungeon.get_node("Player")
-	var skitter: Mob = _add_mob(dungeon, SKITTER, player.position + Vector3.FORWARD)
+	var player: Player = dungeon.get_node("%Player")
+	var skitter: Mob = _add_mob(
+		dungeon.get_node("%Mobs"), SKITTER, player.position + Vector3.FORWARD
+	)
 	skitter.target = player
 	for frame: int in range(15):
 		await get_tree().physics_frame
@@ -75,7 +77,7 @@ func test_both_enemies_telegraph_then_strike_for_their_own_damage() -> void:
 	assert_int(player.health.current).is_equal(85)
 	skitter.queue_free()
 
-	var brute: Mob = _add_mob(dungeon, BRUTE, player.position + Vector3.FORWARD)
+	var brute: Mob = _add_mob(dungeon.get_node("%Mobs"), BRUTE, player.position + Vector3.FORWARD)
 	brute.target = player
 	for frame: int in range(30):
 		await get_tree().physics_frame
@@ -88,9 +90,9 @@ func test_both_enemies_telegraph_then_strike_for_their_own_damage() -> void:
 func test_brute_slam_can_connect_just_outside_its_chase_boundary() -> void:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	add_child(dungeon)
-	var player: Player = dungeon.get_node("Player")
+	var player: Player = dungeon.get_node("%Player")
 	player.position.z = 2.5
-	var brute: Mob = _add_mob(dungeon, BRUTE, Vector3(0, 0, 1.5))
+	var brute: Mob = _add_mob(dungeon.get_node("%Mobs"), BRUTE, Vector3(0, 0, 1.5))
 	brute.chase_bounds = Rect2(-2, 0, 4, 3.0)
 	brute.target = player
 	for frame: int in range(15):

@@ -25,6 +25,25 @@ func test_world_renders_a_640x360_frame_with_one_texel_overscan() -> void:
 	assert_int(view.content.get_child_count()).is_equal(1)
 
 
+func test_playable_scenes_render_the_chase_camera_below_the_window_ui() -> void:
+	for path: String in ["res://scenes/Hub.tscn", "res://scenes/Dungeon.tscn"]:
+		var level: Node = auto_free((load(path) as PackedScene).instantiate())
+		add_child(level)
+		var view: PixelViewport = level.get_node("%PixelViewport")
+		var player: Player = level.get_node("%Player")
+		var chase: Camera3D = player.get_node("CameraOrbit/Pitch/SpringArm3D/Camera3D")
+		var ui: CanvasLayer = level.get_node("UI")
+		assert_object(player.get_viewport()).is_same(view.world)
+		assert_object(view.world.get_camera_3d()).is_same(chase)
+		assert_object(view.post_process.get_parent()).is_same(chase)
+		assert_object(ui.get_viewport()).is_same(get_viewport())
+		assert_bool(ui.transform == (view.frame.get_parent() as CanvasLayer).transform).is_true()
+		if level is Dungeon:
+			var feedback: CombatFeedback = level.get_node("%CombatFeedback")
+			assert_object(feedback.camera).is_same(chase)
+		remove_child(level)
+
+
 func test_presenter_is_nearest_neighbor_on_the_hud_grid() -> void:
 	var view: PixelViewport = _spawn()
 	assert_object(view.presenter.texture).is_same(view.world.get_texture())

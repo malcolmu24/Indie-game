@@ -62,7 +62,6 @@ expand_mode = 1
 [node name="World" type="SubViewport" parent="."]
 unique_name_in_owner = true
 own_world_3d = true
-handle_input_locally = false
 canvas_item_default_texture_filter = 0
 msaa_3d = 0
 screen_space_aa = 0

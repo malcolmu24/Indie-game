@@ -30,21 +30,21 @@ func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void
 	var config: RunConfig = _start()
 	assert_int(_dungeon.run_seed()).is_equal(config.seed)
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Seed: 19")
-	await _move_to(_point("Extraction"))
+	await _move_to(_point("%Extraction"))
 	_interact()
 	assert_array(_results).is_empty()
 
-	await _move_to(_point("Level/Rooms/Room1"))
+	await _move_to(_point("%Level/Rooms/Room1"))
 	assert_int(_encounters.get_child_count()).is_equal(2)
 	_kill_encounter()
-	await _move_to(_point("Level/Junction"))
-	assert_object(_dungeon.get_node_or_null("JunctionGate")).is_null()
-	await _move_to(_point("Level/Rooms/Room1"))
+	await _move_to(_point("%Level/Junction"))
+	assert_object(_dungeon.get_node_or_null("%JunctionGate")).is_null()
+	await _move_to(_point("%Level/Rooms/Room1"))
 	assert_int(_encounters.get_child_count()).is_equal(0)
 	_interact()
 	assert_array(_results).is_empty()
 	assert_int(GameState.gold).is_equal(7)
-	await _move_to(_point("Extraction"))
+	await _move_to(_point("%Extraction"))
 	_interact()
 	_interact()
 
@@ -62,12 +62,12 @@ func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void
 
 func test_death_after_quota_discards_pending_progress_and_offers_recovery() -> void:
 	var config: RunConfig = _start(CLEAR)
-	await _move_to(_point("Level/Rooms/Room1"))
+	await _move_to(_point("%Level/Rooms/Room1"))
 	_kill_encounter()
-	await _move_to(_point("Level/Rooms/Room2"))
+	await _move_to(_point("%Level/Rooms/Room2"))
 	assert_int(_encounters.get_child_count()).is_equal(2)
 	_kill_encounter()
-	await _move_to(_point("Extraction"))
+	await _move_to(_point("%Extraction"))
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Clear quota: 4 / 4")
 	_damage(_player.health, 100)
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Run rewards lost")
@@ -108,9 +108,9 @@ func test_tonic_restores_up_to_35_hp_once_and_updates_the_hud() -> void:
 
 func test_mobs_can_reach_the_back_of_both_side_rooms() -> void:
 	_start()
-	await _move_to(_point("Level/Rooms/Room1"))
+	await _move_to(_point("%Level/Rooms/Room1"))
 	_kill_encounter()
-	for room_path: NodePath in [^"Level/Rooms/Room2", ^"Level/Rooms/Room3"]:
+	for room_path: NodePath in [^"%Level/Rooms/Room2", ^"%Level/Rooms/Room3"]:
 		var room: Node3D = _dungeon.get_node(room_path) as Node3D
 		await _move_to(room.global_position)
 		assert_int(_encounters.get_child_count()).is_equal(2)
@@ -135,8 +135,8 @@ func _start(contract: ContractDef = null) -> RunConfig:
 	_dungeon.configure(config)
 	_dungeon.run_finished.connect(_results.append)
 	add_child(_dungeon)
-	_player = _dungeon.get_node("Player")
-	_encounters = _dungeon.get_node("Mobs")
+	_player = _dungeon.get_node("%Player")
+	_encounters = _dungeon.get_node("%Mobs")
 	return config
 
 

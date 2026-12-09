@@ -21,6 +21,7 @@ const JADE: Color = Color("#8dcca0")
 const INK: Color = Color("#10131a")
 
 var reduced_effects: bool = false
+var camera: Camera3D
 var _cues: Array[Cue] = []
 var _hit_pool: Array[Cue] = []
 var _next_hit: int = 0
@@ -67,34 +68,32 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	var to_grid: Transform2D = get_global_transform_with_canvas().affine_inverse()
 	for cue: Cue in _cues:
-		_draw_cue(cue, camera, to_grid)
+		_draw_cue(cue)
 	for hit: Cue in _hit_pool:
 		if hit.time_left > 0.0:
-			_draw_cue(hit, camera, to_grid)
+			_draw_cue(hit)
 
 
-func _draw_cue(cue: Cue, camera: Camera3D, to_grid: Transform2D) -> void:
+func _draw_cue(cue: Cue) -> void:
 	if camera.is_position_behind(cue.at):
 		return
-	var point: Vector2 = (to_grid * camera.unproject_position(cue.at)).round()
+	var point: Vector2 = _project(cue.at).round()
 	if not Rect2(Vector2(30, 26), Vector2(580, 307)).has_point(point):
 		return
 	var progress: float = 1.0 - cue.time_left / DURATIONS[cue.kind]
 	var step: int = 0 if reduced_effects else floori(progress * 4.0)
 	match cue.kind:
 		Kind.SWING:
-			var facing: Vector2 = _project_direction(cue, camera, to_grid, point)
+			var facing: Vector2 = _project_direction(cue, point)
 			for index: int in range(7):
 				var arc: Vector2 = facing.rotated((index - 3) * 0.27 - step * 0.1)
 				_pixel(point + arc * (15 + step), 2, LIGHT if index > 2 else AMBER)
 		Kind.HIT:
 			if not reduced_effects and progress < 0.5:
-				var heading: Vector2 = _project_direction(cue, camera, to_grid, point)
+				var heading: Vector2 = _project_direction(cue, point)
 				for index: int in range(5):
 					var ray: Vector2 = heading.rotated((index - 2) * 0.36)
 					_pixel(point + ray * (4 + index + step * 4), 2, LIGHT)
@@ -113,11 +112,13 @@ func _draw_cue(cue: Cue, camera: Camera3D, to_grid: Transform2D) -> void:
 			_brackets(point, 13 + step * 3, JADE)
 
 
-func _project_direction(
-	cue: Cue, camera: Camera3D, to_grid: Transform2D, point: Vector2
-) -> Vector2:
-	var direction: Vector2 = to_grid * camera.unproject_position(cue.at + cue.direction) - point
+func _project_direction(cue: Cue, point: Vector2) -> Vector2:
+	var direction: Vector2 = _project(cue.at + cue.direction) - point
 	return direction.normalized() if direction.length_squared() > 1.0 else Vector2.RIGHT
+
+
+func _project(at: Vector3) -> Vector2:
+	return camera.unproject_position(at) - Vector2.ONE * PixelViewport.OVERSCAN
 
 
 func _pixel(point: Vector2, width: int, color: Color) -> void:

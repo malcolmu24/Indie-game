@@ -9,6 +9,7 @@ extends Node
 const OVERSCAN: int = 1
 
 @export var world_scene: PackedScene
+@export var world_environment: Environment
 ## Shift the presenter by the camera's sub-texel residual (in whole output pixels) so slow pans
 ## glide at scales above 1x instead of stepping one texel at a time.
 @export var residual_compensation: bool = true
@@ -31,12 +32,27 @@ func _ready() -> void:
 	presenter.size = Vector2(world.size)
 	if world_scene != null:
 		add_world(world_scene.instantiate() as Node3D)
+	if world_environment != null:
+		$World/WorldEnvironment.environment = world_environment
+	var active_camera: Camera3D = world.get_camera_3d()
+	if active_camera != null and active_camera != camera:
+		post_process.reparent(active_camera, false)
+		camera.set_process(false)
 	presenter.position = -Vector2.ONE * OVERSCAN
 	place_presenter()
 
 
 func _process(_delta: float) -> void:
 	place_presenter()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var outer: Viewport = get_viewport()
+	if event is InputEventMouse:
+		event = event.xformed_by(presenter.get_global_transform_with_canvas().affine_inverse())
+	world.push_input(event, true)
+	if world.is_input_handled():
+		outer.set_input_as_handled()
 
 
 func add_world(node: Node3D) -> void:
@@ -53,7 +69,7 @@ func grid_multiplier() -> int:
 
 func place_presenter() -> void:
 	var offset: Vector2 = Vector2.ZERO
-	if residual_compensation:
+	if residual_compensation and world.get_camera_3d() == camera:
 		offset = presenter_offset(camera.texel_residual, grid_multiplier())
 	var material: ShaderMaterial = presenter.material as ShaderMaterial
 	material.set_shader_parameter("texel_offset", offset)

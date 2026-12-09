@@ -8,7 +8,7 @@ const STATIC_SLAYER: PackedScene = preload("res://assets/models/slayer/slayer_vi
 
 func test_dungeon_player_mounts_the_dressed_slayer_at_the_feet() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var mount: Node3D = dungeon.get_node("Player/Visual") as Node3D
+	var mount: Node3D = dungeon.get_node("%Player/Visual") as Node3D
 	var placeholder: Node3D = mount.get_node("Placeholder") as Node3D
 	var slayer: ModularCharacter = mount.get_node_or_null("ModularCharacter") as ModularCharacter
 	assert_bool(placeholder.visible).is_false()
@@ -46,7 +46,7 @@ func test_creator_preview_and_dungeon_use_the_confirmed_appearance_after_reload(
 	assert_int(SaveManager.load_from_path(save_path)).is_equal(OK)
 	assert_bool(GameState.appearance.equals(expected)).is_true()
 	var dungeon: Dungeon = _make_dungeon()
-	var rig: ModularCharacter = dungeon.get_node("Player/Visual/ModularCharacter")
+	var rig: ModularCharacter = dungeon.get_node("%Player/Visual/ModularCharacter")
 	assert_int(_coat_material(rig).get_shader_parameter(&"outfit_ramp")).is_equal(preview_ramp)
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
@@ -55,7 +55,7 @@ func test_creator_preview_and_dungeon_use_the_confirmed_appearance_after_reload(
 
 func test_movement_is_camera_relative_but_player_facing_does_not_turn_the_camera() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player") as Player
+	var player: Player = dungeon.get_node("%Player") as Player
 	var orbit: Node3D = player.get_node("CameraOrbit") as Node3D
 	var visual: Node3D = player.get_node("Visual") as Node3D
 	var start: Vector3 = player.position
@@ -71,11 +71,11 @@ func test_movement_is_camera_relative_but_player_facing_does_not_turn_the_camera
 
 func test_chase_camera_collides_and_fades_wall_then_restores() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player") as Player
+	var player: Player = dungeon.get_node("%Player") as Player
 	var orbit: Node3D = player.get_node("CameraOrbit") as Node3D
 	var arm: SpringArm3D = orbit.get_node("Pitch/SpringArm3D") as SpringArm3D
 	var camera: Camera3D = arm.get_node("Camera3D") as Camera3D
-	var wall: MeshInstance3D = dungeon.get_node("Level/Entrance/WallWest/Mesh") as MeshInstance3D
+	var wall: MeshInstance3D = dungeon.get_node("%Level/Entrance/WallWest/Mesh") as MeshInstance3D
 	assert_bool(camera.is_current()).is_true()
 	assert_int(camera.projection).is_equal(Camera3D.PROJECTION_PERSPECTIVE)
 	assert_float(camera.fov).is_equal_approx(55.0, 0.001)
@@ -96,7 +96,7 @@ func test_chase_camera_collides_and_fades_wall_then_restores() -> void:
 
 func test_dodge_protects_health_and_cannot_repeat_until_cooldown_expires() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player") as Player
+	var player: Player = dungeon.get_node("%Player") as Player
 	var protection: Array[bool] = []
 	var cooldown: Array[bool] = []
 	player.dodge_invulnerability_changed.connect(protection.append)
@@ -132,13 +132,13 @@ func test_dodge_protects_health_and_cannot_repeat_until_cooldown_expires() -> vo
 
 func test_attack_input_emits_hook_and_strikes_once_at_the_animation_window() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player") as Player
+	var player: Player = dungeon.get_node("%Player") as Player
 	var attacks: Array[bool] = []
 	player.attack_requested.connect(func() -> void: attacks.append(true))
 	var mob: Mob = SKITTER.scene.instantiate() as Mob
 	mob.definition = SKITTER
 	mob.position = player.position + Vector3.FORWARD
-	dungeon.add_child(mob)
+	dungeon.get_node("%Mobs").add_child(mob)
 	await _physics_frames(3)
 
 	_press(&"attack")
@@ -151,7 +151,7 @@ func test_attack_input_emits_hook_and_strikes_once_at_the_animation_window() -> 
 
 func test_hit_stop_does_not_charge_recovery_for_a_rejected_attack() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player")
+	var player: Player = dungeon.get_node("%Player")
 	var rig: ModularCharacter = player.get_node("Visual/ModularCharacter")
 	var tree: AnimationTree = rig.get_node("AnimationTree")
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -160,7 +160,7 @@ func test_hit_stop_does_not_charge_recovery_for_a_rejected_attack() -> void:
 	var mob: Mob = SKITTER.scene.instantiate() as Mob
 	mob.definition = SKITTER
 	mob.position = player.position + Vector3.FORWARD
-	dungeon.add_child(mob)
+	dungeon.get_node("%Mobs").add_child(mob)
 	await _physics_frames(3)
 
 	_press(&"attack")
@@ -187,13 +187,13 @@ func test_hit_stop_does_not_charge_recovery_for_a_rejected_attack() -> void:
 
 func test_attack_input_emits_hook_and_preserves_scaffold_strike() -> void:
 	var dungeon: Dungeon = _make_dungeon(STATIC_SLAYER)
-	var player: Player = dungeon.get_node("Player") as Player
+	var player: Player = dungeon.get_node("%Player") as Player
 	var attacks: Array[bool] = []
 	player.attack_requested.connect(func() -> void: attacks.append(true))
 	var mob: Mob = SKITTER.scene.instantiate() as Mob
 	mob.definition = SKITTER
 	mob.position = player.position + Vector3.FORWARD
-	dungeon.add_child(mob)
+	dungeon.get_node("%Mobs").add_child(mob)
 	await _physics_frames(3)
 
 	_press(&"attack")
@@ -204,7 +204,7 @@ func test_attack_input_emits_hook_and_preserves_scaffold_strike() -> void:
 
 func test_walk_counter_swings_arms_and_legs_then_blends_back_to_idle() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var rig: ModularCharacter = dungeon.get_node("Player/Visual/ModularCharacter")
+	var rig: ModularCharacter = dungeon.get_node("%Player/Visual/ModularCharacter")
 	var tree: AnimationTree = rig.get_node("AnimationTree")
 	var skeleton: Skeleton3D = rig.get_node("Skeleton3D")
 	Input.action_press(&"move_forward")
@@ -243,7 +243,7 @@ func _coat_material(rig: ModularCharacter) -> ShaderMaterial:
 func _make_dungeon(character_scene: PackedScene = null) -> Dungeon:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
 	if character_scene != null:
-		var player := dungeon.get_node("Player") as Player
+		var player := dungeon.get_node("%Player") as Player
 		player.character_scene = character_scene
 	add_child(dungeon)
 	return dungeon
