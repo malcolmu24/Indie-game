@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/render/pixel_viewport.gd" id="1"]
 [ext_resource type="Script" path="res://src/ui/pixel_grid_canvas.gd" id="2"]
 [ext_resource type="Script" path="res://src/render/pixel_camera.gd" id="3"]
 [ext_resource type="Material" path="res://assets/materials/pixel_post.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/pixel_present.tres" id="5"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -37,11 +38,24 @@ color = Color(0.0627451, 0.0745098, 0.101961, 1)
 layer = -1
 script = ExtResource("2")
 
-[node name="Presenter" type="TextureRect" parent="WorldLayer"]
+[node name="Frame" type="Control" parent="WorldLayer"]
 unique_name_in_owner = true
-texture_filter = 1
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
 offset_right = 640.0
 offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Presenter" type="TextureRect" parent="WorldLayer/Frame"]
+unique_name_in_owner = true
+texture_filter = 1
+material = ExtResource("5")
+layout_mode = 0
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 641.0
+offset_bottom = 361.0
 mouse_filter = 2
 expand_mode = 1
 
@@ -55,7 +69,7 @@ screen_space_aa = 0
 use_taa = false
 use_debanding = false
 scaling_3d_scale = 1.0
-size = Vector2i(640, 360)
+size = Vector2i(642, 362)
 render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
@@ -65,10 +79,11 @@ environment = SubResource("Environment_world")
 unique_name_in_owner = true
 transform = Transform3D(0.707107, -0.353553, 0.612372, 0, 0.866025, 0.5, -0.707107, -0.353553, 0.612372, 12.2474, 10, 12.2474)
 projection = 1
-size = 11.25
+size = 11.3125
 near = 0.1
 far = 100.0
 script = ExtResource("3")
+virtual_height = 362
 
 [node name="PostProcess" type="MeshInstance3D" parent="World/PixelCamera"]
 unique_name_in_owner = true

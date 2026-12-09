@@ -149,3 +149,20 @@ static func palette_image() -> Image:
 	for index: int in palette.size():
 		image.set_pixel(index % RAMP_SIZE, index / RAMP_SIZE, palette[index])
 	return image
+
+
+## CPU twin of pixel_present.gdshader: snaps every pixel of an sRGB image to the palette.
+static func quantize(image: Image) -> Image:
+	var lut: Image = (load(LUT_PATH) as Texture2D).get_image()
+	var palette: PackedColorArray = colors()
+	var result: Image = image.duplicate() as Image
+	result.convert(Image.FORMAT_RGB8)
+	var top: float = float(LUT_SIZE - 1)
+	for y: int in result.get_height():
+		for x: int in result.get_width():
+			var color: Color = result.get_pixel(x, y)
+			var cell: Vector2i = lut_pixel(
+				roundi(color.r * top), roundi(color.g * top), roundi(color.b * top)
+			)
+			result.set_pixel(x, y, palette[decode_index(lut.get_pixelv(cell))])
+	return result

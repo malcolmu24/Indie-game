@@ -11,9 +11,12 @@ func _spawn() -> PixelViewport:
 	return view
 
 
-func test_world_renders_into_an_isolated_640x360_target() -> void:
+func test_world_renders_a_640x360_frame_with_one_texel_overscan() -> void:
 	var view: PixelViewport = _spawn()
-	assert_vector(Vector2(view.world.size)).is_equal(Vector2(640, 360))
+	assert_vector(Vector2(view.world.size)).is_equal(Vector2(642, 362))
+	assert_vector(view.frame.size).is_equal(Vector2(640, 360))
+	assert_bool(view.frame.clip_contents).is_true()
+	assert_int(view.camera.virtual_height).is_equal(362)
 	assert_bool(view.world.own_world_3d).is_true()
 	assert_int(view.world.msaa_3d).is_equal(Viewport.MSAA_DISABLED)
 	assert_int(view.world.screen_space_aa).is_equal(Viewport.SCREEN_SPACE_AA_DISABLED)
@@ -26,8 +29,10 @@ func test_presenter_is_nearest_neighbor_on_the_hud_grid() -> void:
 	var view: PixelViewport = _spawn()
 	assert_object(view.presenter.texture).is_same(view.world.get_texture())
 	assert_int(view.presenter.texture_filter).is_equal(CanvasItem.TEXTURE_FILTER_NEAREST)
-	assert_vector(view.presenter.size).is_equal(Vector2(640, 360))
-	var layer: CanvasLayer = view.presenter.get_parent() as CanvasLayer
+	assert_vector(view.presenter.size).is_equal(Vector2(642, 362))
+	var present: ShaderMaterial = view.presenter.material as ShaderMaterial
+	assert_str(present.shader.resource_path).is_equal("res://assets/shaders/pixel_present.gdshader")
+	var layer: CanvasLayer = view.frame.get_parent() as CanvasLayer
 	assert_object(layer).is_instanceof(PixelGridCanvas)
 	var window: Vector2i = Vector2i(get_viewport().get_visible_rect().size)
 	assert_vector(layer.transform.get_scale()).is_equal(
@@ -50,9 +55,55 @@ func test_post_process_reads_depth_normals_and_palette() -> void:
 	var names: Array[String] = []
 	for uniform: Dictionary in material.shader.get_shader_uniform_list():
 		names.append(String(uniform["name"]))
-	assert_array(names).contains(["palette_lut", "master_palette", "fog_max", "dither_spread"])
-	assert_object(material.get_shader_parameter("palette_lut")).is_not_null()
-	assert_int(material.get_shader_parameter("lut_size")).is_equal(MasterPalette.LUT_SIZE)
+	assert_array(names).contains(["fog_max", "dither_spread", "depth_threshold"])
+	# Drawn first in the transparent pass so alpha-blended VFX composite over it.
+	assert_int(material.render_priority).is_equal(Material.RENDER_PRIORITY_MIN)
+	for global_name: String in ["palette_lut", "master_palette"]:
+		var setting: Dictionary = ProjectSettings.get_setting("shader_globals/" + global_name)
+		assert_str(String(setting["type"])).is_equal("sampler2D")
+	(
+		assert_bool(
+			ProjectSettings.get_setting(
+				"rendering/anti_aliasing/screen_space_roughness_limiter/enabled"
+			)
+		)
+		. is_false()
+	)
 	var code: String = material.shader.code
 	assert_str(code).contains("hint_depth_texture")
 	assert_str(code).contains("hint_normal_roughness_texture")
+
+
+func test_presenter_offset_keeps_a_fixed_point_within_half_an_output_pixel() -> void:
+	for multiplier: int in [2, 3, 4]:
+		for hundredths: int in 201:
+			var desired: float = hundredths / 100.0
+			var snapped: float = roundf(desired)
+			var offset: Vector2 = PixelViewport.presenter_offset(
+				Vector2(desired - snapped, 0.0), multiplier
+			)
+			var shown: float = (320.0 - snapped + offset.x) * multiplier
+			assert_float(absf(shown - (320.0 - desired) * multiplier)).is_less_equal(0.5001)
+			var pixels: float = offset.x * multiplier
+			assert_float(pixels).is_equal_approx(roundf(pixels), 0.0001)
+
+
+func test_presenter_offset_is_zero_at_1x_and_follows_screen_up() -> void:
+	assert_vector(PixelViewport.presenter_offset(Vector2(0.49, -0.49), 1)).is_equal(Vector2.ZERO)
+	assert_vector(PixelViewport.presenter_offset(Vector2(0.25, 0.25), 2)).is_equal(
+		Vector2(-0.5, 0.5)
+	)
+
+
+func test_presenter_moves_by_the_residual_only_when_compensating() -> void:
+	var view: PixelViewport = _spawn()
+	view.camera.texel_residual = Vector2(0.4, -0.3)
+	view.place_presenter()
+	var expected: Vector2 = PixelViewport.presenter_offset(
+		view.camera.texel_residual, view.grid_multiplier()
+	)
+	assert_vector(view.presenter.position).is_equal(-Vector2.ONE)
+	assert_vector(view.presenter_texel_offset()).is_equal(expected)
+	view.residual_compensation = false
+	view.place_presenter()
+	assert_vector(view.presenter_texel_offset()).is_equal(Vector2.ZERO)

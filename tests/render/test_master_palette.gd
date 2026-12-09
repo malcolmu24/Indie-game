@@ -57,3 +57,17 @@ func _imported(path: String) -> Image:
 	if image.is_compressed():
 		image.decompress()
 	return image
+
+
+func test_quantize_keeps_swatches_and_snaps_off_palette_colors() -> void:
+	var palette: PackedColorArray = MasterPalette.colors()
+	var image: Image = Image.create_empty(palette.size() + 1, 1, false, Image.FORMAT_RGB8)
+	for index: int in palette.size():
+		image.set_pixel(index, 0, palette[index])
+	image.set_pixel(palette.size(), 0, Color.html("e704e7"))
+	var result: Image = MasterPalette.quantize(image)
+	for index: int in palette.size():
+		assert_str(result.get_pixel(index, 0).to_html(false)).is_equal(
+			palette[index].to_html(false)
+		)
+	assert_bool(palette.has(result.get_pixel(palette.size(), 0))).is_true()
