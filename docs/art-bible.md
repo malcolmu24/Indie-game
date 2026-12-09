@@ -1,6 +1,6 @@
 # 3D pixel-art bible
 
-**Draft for art and tech art · Steam (PC) · Playable demo target: ~2027-01-09**
+**Art and tech art · Godot 4 (Forward+) · Steam (PC) · Playable demo target: ~2027-01-09**
 
 ## Art pillars
 
@@ -10,11 +10,12 @@
 
 ## Rendering and camera
 
-- Render world and HUD on the same **640 × 360 virtual pixel grid**. Present at the largest fitting integer scale with nearest-neighbor filtering: 3× at 1080p, 4× at 1440p, 6× at 4K. Center and letterbox/pillarbox other aspect ratios; validate 640 × 360 as the minimum drawable area.
-- Light and composite the world, including VFX and outlines, at virtual resolution. Quantize the final frame to the **64-color master palette** with a palette LUT post-process. Only gradient/fog material masks may enable screen-grid **4 × 4 ordered Bayer dithering** before lookup; never dither characters, HUD, flat textures or outlines. Keep masks available through compositing so foreground characters don't inherit fog dithering. HUD art uses exact palette entries so the final lookup leaves it unchanged.
-- Use **1 virtual pixel colored outlines** from depth + normal edges: characters (including bosses), mobs and cars get silhouette and selected major form edges; terrain gets silhouette edges only. Write the darkest swatch of the edge-owning surface's ramp, never pure black. Keep edges on the owning surface side so adjacent surfaces don't gain a two-pixel stroke. Don't outline triangle edges or baked decals.
-- Use flat-shaded low-poly forms, one broad key and one fill, with a few deliberate emissive accents. Keep specular broad and stepped; no bloom, temporal AA, motion blur or filtering on the final upscale. Author UVs at **32 texels/m** on exposed faces where practical; reserve deliberate exceptions for faces, hands and readable markings. Point-sample pixel textures; if distant surfaces shimmer, try palette-safe authored mips rather than blurring the whole image.
-- Start with a third-person perspective dungeon camera at **55° vertical FOV**, **4.5 m** back and pitched **25°** down. Keep the ground ahead and the slayer's feet visible; fade occluding walls rather than hiding the player. Reframe to an eye-level three-quarter shot for negotiation; pull back for driving. Quantize projected HUD/world markers to the virtual grid, not the player's movement. Tune framing with Tech Art once the graybox is playable.
+- Render the world and world VFX into a fixed **640 × 360 Godot 4 `SubViewport`**. Disable Godot window stretch (`display/window/stretch/mode = disabled`); present the viewport texture through a nearest-filtered `TextureRect` at the largest fitting integer scale: 3× at 1080p, 4× at 1440p, 6× at 4K. Center and letterbox/pillarbox other aspect ratios; enforce 640 × 360 as the minimum drawable area.
+- Light and composite the world, including VFX and outlines, at virtual resolution. Quantize the composited world to the **64-color master palette** with a palette LUT post-process before upscale. Only gradient/fog material masks may enable screen-grid **4 × 4 ordered Bayer dithering** before lookup; keep characters, flat textures, outlines and critical telegraphs undithered. Keep masks available through compositing so foreground characters don't inherit fog dithering.
+- Use **1 virtual pixel colored outlines** in the world post-process, sampling depth (`hint_depth_texture`) and normals (`hint_normal_roughness_texture`) in Forward+. Characters (including bosses), mobs and post-demo cars get silhouette and selected major form edges; terrain gets silhouette edges only. Write the darkest swatch of the edge-owning surface's ramp, never pure black. Keep edges on the owning surface side so adjacent surfaces don't gain a two-pixel stroke. Don't outline triangle edges or baked decals.
+- Draw HUD, spinner and menus on a native-resolution `CanvasLayer` after world upscale, outside the `SubViewport`. Author them on the same 640 × 360 grid, then snap placement relative to the displayed world origin and use the same integer scale and nearest filtering for sprites and bitmap glyphs. UI art uses exact palette entries without the world LUT or dither.
+- Use flat-shaded low-poly forms, one broad key and one fill, with a few deliberate emissive accents. Keep specular broad and stepped; no bloom, temporal AA, motion blur or filtering on the final upscale. Author UVs at **32 texels/m** on exposed faces where practical; reserve deliberate exceptions for faces, hands and readable markings. Use nearest sampling with mipmaps off for pixel-painted textures.
+- Use a fixed-angle, isometric-style orthographic dungeon camera. Keep the projection scale fixed per shot and snap only the render camera's screen-plane translation to the virtual grid (orthographic view height ÷ 360 per texel), not simulation or movement. Keep the ground ahead and the slayer's feet visible; fade occluding walls rather than hiding the player. Use a separate fixed three-quarter framing for negotiation. See Sofia's [art-tech spec](art-tech-spec.md) for Godot settings and acceptance checks.
 
 ## Master palette
 
@@ -34,7 +35,7 @@ Eight ramps of eight distinct sRGB swatches, dark to light. Refer to swatches as
 | Use | Swatches and non-color cue |
 | --- | --- |
 | Dungeon field | N2–N4 masonry, T2 shadows and A3 timber; A7 exit signage with chevrons |
-| Mob families | T4 skitterer with two eye slits, A4 bulwark with block crest, V5 wisp with diamond core |
+| Mob families | T4 skitter with two eye slits, A4 brute with block crest, V5 post-demo wisp with diamond core |
 | Threat and feedback | R6 hostile telegraph with broken chevrons and a timing pulse; N8 impact tick; G7 safe/extraction with a solid rising ring and exit glyph |
 | HUD | N2 panel, N5 inactive border, N8 text, A7 selected border plus corner brackets, R6 health fill accompanied by current/max text |
 | Loot/clothes tiers | Common N6 / one notch; tailored B6 / two notches; signature V6 / three notches. Gold/currency uses A7 plus a coin glyph, not a tier border. |
@@ -53,39 +54,41 @@ Use metres in Blender and a **0.25 m** placement snap. Character origins are at 
 
 ## The slayer
 
-A practical courier-hunter first: short asymmetrical coat with one high shoulder, squared boots, pale diagonal strap and a simple belt pouch. Use N2–N5 for the body, S4–S7 for the default skin ramp and an A6 clasp as the focal pixel cluster. Keep the face customizable later without making a specific complexion a gameplay cue. The primary identifying shapes are the swept coat hem and the diagonal strap, not gear or color. Keep the hands and front of the torso clear in aiming, hit and item-use poses so combat reads from the chase camera.
+A practical courier-hunter first: short asymmetrical coat with one high shoulder, squared boots, pale diagonal strap and a simple belt pouch. Use N2–N5 for the body, S4–S7 for the default skin ramp and an A6 clasp as the focal pixel cluster. Keep the face customizable later without making a specific complexion a gameplay cue. The primary identifying shapes are the swept coat hem and the diagonal strap, not gear or color. Keep the hands and front of the torso clear in aiming, hit and item-use poses so combat reads from the dungeon camera.
 
 ## Bosses and territories
 
-The roster, places and products below are art proposals. A territory confers the right to sell its listed product; labels and storefront signage belong to the territory, while a separate crest plaque or flag shows the current owner. Swap that crest when control changes, rather than repainting the environment or changing the product.
+**Demo: Leona Valli is the sole playable boss.** Use the [Glassworks hub location](level-design/hub-city-layout.md#glassworks-deal-and-shop) for her demo encounter: the glass kiln stack leads to the Kiln Office and adjacent coat shop. Dress the office with amber square signs, cutting tables and a ledger on the desk. Glassworks is the demo location label; [Leona's dossier](narrative/narrative-premise-and-bosses.md#1-leona-valli--the-ledger) calls her faction the Margin Office and her starting district Switchyard Row. Glassworks is not Jun's Glass Mile.
+
+The roster, districts and product licenses follow the [boss dossiers](narrative/narrative-premise-and-bosses.md#five-rival-bosses); silhouettes, materials and landmarks below are art direction. Territory labels and product signage stay fixed while a separate crest identifies the current owner. In the demo, represent a signed deal with the static trade notice, not live ownership changes or additional playable districts.
 
 | Boss · country · negotiation friction | Signature silhouette and color | Territory accents, landmark and product rights |
 | --- | --- | --- |
-| Giulia Serra · Italy · **Literalist**: pauses on ambiguous wording and asks for exact terms | Knife-straight shoulder line, split long coat, square ledger tucked under one arm; Ember R5 lapel, bar crest | **Red Arcade**: R3/R6, S3 plaster, A5 brass. Repeating archways frame a tall sample rack. Sells **tailored outerwear**. |
-| Min Seo-jin · South Korea · **Skeptic**: wants proof of completed work before entertaining a promise | Compact inverted triangle, cropped rectangular jacket, clipboard and low center of gravity; Petrol T6 zipper, stepped crest | **Switchyard**: T3/T6, N4 metal, B5 glass. Stacked repair bays flank a gantry hoist. Sells **vehicle parts**. |
-| Tomás Vale · Brazil · **Counterofferer**: returns a different trade every time a term is conceded | Tall narrow coat, wide cuffs, forward lean, folding sample fan; Jade G6 cuffs, leaf crest | **Glass Market**: G3/G6, T5 glazing, A5 timber. An angular greenhouse canopy tops boxed planters. Sells **medicinal herbs**. |
-| Zofia Nowak · Poland · **Procedural**: won't accept terms presented out of sequence | Broad squared vest, short sleeves, upright stance, stacked rectangular document cases; Cobalt B6 vest, double-line crest | **Relay Quarter**: B3/B6, N3 concrete, T4 steel. A tiled signal tower sits above coiled cables and test benches. Sells **portable radios**. |
-| Ama Mensah · Ghana · **Long-view planner**: rejects attractive short-term prices without a dependable schedule | Rounded capelet over a tapered suit, grounded wide stance, pocket watch held at waist; Plum V6 capelet, dial crest | **Lantern Row**: V3/V6, A5–A7 lights, N3 paving. Tall light pylons lead to a glass-front showroom. Sells **portable lanterns**. |
+| Leona Valli · Italy · **Precision**: insists on exact terms | Knife-straight shoulder line, split long coat, square ledger tucked under one arm; Amber A6 lapel and square crest | **Switchyard Row**: A3/A6, S3 plaster, N4 steel. Repeating workroom windows frame a tall coat sample rack. Sells **tailored outerwear**. |
+| Jun Takeda · Japan · **Pace**: wants the bottom line, not a long preamble | Compact inverted triangle, cropped workshop jacket and forward lean; cyan T7 zipper and bolt crest | **Glass Mile**: T3/T7, N4 metal, B5 glass. Stacked workshops frame a wall of sample sign tubes. Sells **neon signage and shop lamps**. |
+| Nadia El Mansouri · Morocco · **Focus**: tempts the player with extras | Tall narrow coat, wide cuffs, tabletop microphone; violet V6 cuffs and triangle crest | **Coda Court**: V3/V6, N3 concrete, T4 steel. A relay mast rises above aerials and repair benches. Sells **portable radios**. |
+| Rui Nascimento · Brazil · **Adaptability**: changes a term and wants it acknowledged | Broad squared vest, short sleeves, low stance and shop rag; coral R7 trim and bent-arrow crest | **Spoke Terrace**: R3/R7, N4 metal, A5 work lights. Stacked garage bays flank an inspection pit. Sells **performance tires**. |
+| Tess Mercer · Canada · **Nerve**: leaves room for the player to offer a concession | Rounded short coat over a tapered apron, relaxed stance and a chipped mug; mint G8 trim and hourglass crest | **Quay Locks**: G3/G8, A5 timber, N3 paving. A tall loading canopy shades coffee sacks and café tables. Sells **roasted coffee**. |
 
-Give each boss a bespoke idle pose and one hand/prop gesture. Use a shared seated/standing rig where possible. The personality beats guide performance and staging; they don't add negotiation rules.
+Give Leona a bespoke idle pose and one ledger gesture. Jun, Nadia, Rui and Tess, their full territory kits and their animation sets are post-demo. Use a shared seated/standing rig where possible. The personality beats guide performance and staging; they don't add negotiation rules.
 
 ## Dungeon mobs
 
 | Family | Read before color | Combat/VFX priority |
 | --- | --- | --- |
-| Skitterer | Low, four-legged wedge with antennae and slit eyes | Rear legs compress before a lunge; short dust streak along the floor |
-| Bulwark | Wide body with a flat armored crest and two heavy limbs | Plants both feet, raises one limb; strong floor chevrons keep the windup readable |
-| Wisp | Floating diamond in a broken ring, no ground contact | Ring pulls tight before release; show a clear contact shadow and brief ground marker |
+| Skitter | Low, four-legged wedge with antennae and slit eyes | Rear legs compress before a lunge; short dust streak along the floor |
+| Brute | Wide body with a flat armored crest and two heavy limbs | Plants both feet, raises one limb; strong floor chevrons keep the windup readable |
+| Wisp (post-demo) | Floating diamond in a broken ring, no ground contact | Ring pulls tight before release; show a clear contact shadow and brief ground marker |
 
-- Use three visual tiers: **standard** base silhouette; **veteran** one attached plate or ring plus two light ticks; **elite** a bigger outer shape and three ticks. Preserve the family motion and telegraph at each tier. Demo: base versions of all three, one veteran recolor with an attachment only if on schedule.
+- Use three visual tiers: **standard** base silhouette; **veteran** one attached plate or ring plus two light ticks; **elite** a bigger outer shape and three ticks. Preserve the family motion and telegraph at each tier. Demo: standard skitter and brute only.
 - Dungeon mobs spawn randomly, regardless of what the player is looking for; never bias spawns toward contract targets. Use the same broken ground ring and 3–5 rising pixel clusters for all spawns, then fill in the silhouette. Don't mark a spawn as contract-specific. Keep the effect distinct from extraction's solid ring and avoid covering an active attack tell.
 - Animate anticipation, action and recovery as separate poses. Coverage for the demo: slayer idle, locomotion, attack, hit, item use and defeat; mobs idle/move, windup/attack, hit and defeat; boss idle and gesture, with a shared reaction where practical. Time combat and spinner effects from gameplay events, not fixed animation assumptions.
 
 ## Clothes and cars
 
-**Clothes.** Use head, outerwear, legs and footwear slots. Hats/hair and boots swap meshes; trousers replace the leg surface; coats replace the upper-body shell and use its rig. Hide covered base geometry instead of stacking it. Common uses a base silhouette and palette swap, tailored adds a trim or hem piece, signature adds one recognizable motif or accessory. Keep the slayer's strap or shoulder read under all combinations. Demo target: default outfit, one purchasable jacket, plus one inexpensive palette variant if time allows; don't build a full wardrobe screen for the variant.
+**Clothes.** For the full wardrobe, use head, outerwear, legs and footwear slots. Hats/hair and boots swap meshes; trousers replace the leg surface; coats replace the upper-body shell and use its rig. Hide covered base geometry instead of stacking it. Common uses a base silhouette and palette swap, tailored adds a trim or hem piece, signature adds one recognizable motif or accessory. Keep the slayer's strap or shoulder read under all combinations. The demo ships just the starter **House Jacket** and the purchasable **Margin Coat**, a cosmetic material change with no hitbox change.
 
-**Cars.** Use wedge-like low-poly bodies, painted headlamp pixels, flat glass and chunky wheel wells. The compact's short nose, cruiser's long low hood and utility's squared cargo back distinguish them without color. Reuse steering and wheel pivots, wheels, seat anchor and input-facing orientation across classes. Budget **1,200 triangles** and one **128 × 128** atlas per car (including wheels; use a shared wheel atlas region). The compact is the demo driver; cruiser and utility remain art targets, not launch commitments.
+**Cars (post-demo).** Use wedge-like low-poly bodies, painted headlamp pixels, flat glass and chunky wheel wells. The compact's short nose, cruiser's long low hood and utility's squared cargo back distinguish them without color. Reuse steering and wheel pivots, wheels, seat anchor and input-facing orientation across classes. Budget **1,200 triangles** and one **128 × 128** atlas per car (including wheels; use a shared wheel atlas region). No car assets, driving animations, showroom or car purchase UI are in demo scope.
 
 ## Bottom-middle HUD and persuasion spinner
 
@@ -114,26 +117,27 @@ Use [Silkscreen](https://fonts.google.com/specimen/Silkscreen) for short labels 
 | Territory prop / landmark piece | 100–400 | Shared 128 × 128 prop atlas per territory |
 | HUD and spinner sprites | Quads or simple wedge meshes | Shared 256 × 256 sprite atlas plus font atlas |
 
-Author in Blender at metre scale. Apply rotation and scale before engine export; keep source files with the rig and named actions. Export a **glTF 2.0 binary (`.glb`)** and lossless palette-mapped PNG textures; confirm the engine's forward axis on a single test import before batch production. Reserve 1–2 texels of atlas padding and inspect seams at game distance. Use IDs such as `chr_slayer_base`, `boss_serra`, `mob_skitterer_base`, `env_dungeon_wall_a`, `veh_compact_a`, `ui_health_fill` and actions such as `mob_skitterer_attack`. Keep palettes and licenses beside their sources once imported. Accept an asset when it reads at the real game camera, stays on palette, and its pivot and bounds work in the test scene.
+Author in Blender at metre scale. Apply rotation and scale before export; keep source files with the rig and named actions. Export a **glTF 2.0 binary (`.glb`)** with lossless palette-mapped PNG textures, then import into Godot 4. On the reference asset, verify scale, axes, pivots, skinning and clip names before batch production. Turn off texture mipmap generation, including for textures extracted or imported from the `.glb`. Use Nearest (`texture_filter`) on `StandardMaterial3D` or `filter_nearest` on custom shader samplers, and set `rendering/textures/canvas_textures/default_texture_filter` to Nearest for HUD art. Reserve 1–2 texels of atlas padding and inspect seams at game distance. Use IDs such as `chr_player`, `boss_leona`, `mob_skitter`, `env_dungeon_wall_a`, `veh_compact_a` and `ui_health_fill`, and actions such as `mob_skitter_attack`. Keep palettes and licenses beside their sources once imported. Accept an asset when it reads at the real game camera, stays on palette, and its pivot and bounds work in the Godot test scene.
 
 ## One-month demo art checklist
 
 | Week | Target and acceptance check |
 | --- | --- |
-| 1 | Graybox dungeon, chase camera, LUT/outlines at 640 × 360 and the HUD blockout. Check door, tile and character dimensions; verify clean 1080p upscale before committing to full asset production. |
-| 2 | Finish slayer base, modular dungeon kit, three standard mob families and spawn/combat/extraction cues. Play one run from entry to safe exit and check tell readability. |
-| 3 | Finish one boss contract/negotiation room, spinner, one shop jacket and one drivable compact. Show all five bosses via distinct portrait/crest cards and territory/product signage; reserve four full boss models and four additional explorable territories for later unless capacity allows. |
-| 4 | Check the full demo loop: extraction and rank → unlocked contract → reputation/gold → spinner → clothes/car. Verify wheel target/value agreement, HUD legibility and selected/empty slots at integer scales, silhouettes and test imports. Cut alternate clothes and the veteran mob first if the ~January 9 target is at risk. |
+| 1 | Graybox the dungeon and Glassworks route, set up the orthographic camera, 640 × 360 world LUT/outlines and HUD blockout. Check door, tile and character dimensions; verify clean 1080p upscale before committing to full asset production. |
+| 2 | Finish slayer base with House Jacket, modular dungeon kit, standard skitter and brute, and spawn/combat/extraction cues. Play one run from entry to safe exit and check tell readability. |
+| 3 | Finish Leona's Kiln Office in Glassworks, the coat shop and Margin Coat, the spinner and the static trade notice. No other playable bosses or territory kits. |
+| 4 | Check the full demo loop: extraction and rank → Clear job → reputation/gold → spinner → buy/equip the Margin Coat. Verify both spinner outcomes, HUD legibility at integer scales, silhouettes and test imports. Cut decorative dressing before assets needed for the loop. |
 
-Mafia buyouts and other slayers seeking contracts are post-demo. Additional car classes and full territory sets are not required for the playable art slice.
+Cars and driving, the other four bosses and full territory sets, mafia buyouts and other slayers seeking contracts are post-demo.
 
 ## Paid assets for approval
 
-No purchases made. All spending requires **Malcolm's approval via Nora (Ops)** before purchase. Approximate US prices; Nora should verify current price, taxes and license terms before routing any request. Buying the editor is optional and not a dependency for the demo.
+No art purchases made. All art spending requires **Malcolm's approval via Nora (Ops)** before purchase. Approximate US prices; Nora should verify current price, taxes and license terms before routing any request. Use the free Pixelorama workflow for the demo; Aseprite is optional and not approved. The approved $100 Steam Direct fee is separate from the art budget: Malcolm registers the Steamworks account and pays it himself, with Nora tracking the action.
 
 | Item | Intended use | Approx. USD | Source / terms to check |
 | --- | --- | ---: | --- |
-| Aseprite (one seat, optional) | Edit pixel textures and HUD sprites | $19.99 | [Steam store](https://store.steampowered.com/app/431730/Aseprite/); verify seat needs and current regional price |
+| Aseprite (one seat, optional; pending approval) | Edit pixel textures and HUD sprites | $19.99 | [Steam store](https://store.steampowered.com/app/431730/Aseprite/); not approved, do not purchase |
+| Pixelorama | Free demo editor for pixel textures and HUD sprites | $0 | [MIT license](https://github.com/Orama-Interactive/Pixelorama/blob/master/LICENSE) |
 | Blender | Modeling, UVs, animation and texture authoring; no paid seat needed | $0 | [Blender license](https://www.blender.org/about/license/) |
 | Silkscreen | HUD labels and numbers | $0 | [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/silkscreen/OFL.txt); include license when distributing font files |
-| **Total proposed spend before tax** | No external model or texture packs proposed | **$19.99** | Below the flexible $1,000 budget; no unapproved spend |
+| **Required demo art spend** | No external model or texture packs proposed | **$0** | Optional pending art spend: $19.99 before tax |
