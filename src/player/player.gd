@@ -23,6 +23,7 @@ var _dodge_remaining: float
 var _invulnerability_remaining: float
 var _cooldown_remaining: float
 var _previous_health: int
+var _locomotion_blend: float
 var _character: Node3D
 var _uses_attack_window: bool = false
 
@@ -49,6 +50,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"dodge"):
 		_dodge_pending = true
 		get_viewport().set_input_as_handled()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"attack"):
@@ -88,7 +90,8 @@ func _physics_process(delta: float) -> void:
 	if _character != null and _character.has_method(&"set_locomotion"):
 		var planar_speed: float = (position - previous_position).slide(Vector3.UP).length() / delta
 		var blend: float = 0.5 * clampf(planar_speed / maxf(walk_speed, 0.001), 0.0, 1.0)
-		_character.call(&"set_locomotion", 0.0 if dodging else blend)
+		_locomotion_blend = move_toward(_locomotion_blend, 0.0 if dodging else blend, 4.0 * delta)
+		_character.call(&"set_locomotion", _locomotion_blend)
 	if _attack_pending and not dodging:
 		attack_requested.emit()
 		_play_character_action(&"play_attack")

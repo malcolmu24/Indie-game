@@ -11,6 +11,7 @@ const RAMPS := [
 	["2c201f", "48312d", "634239", "815749", "a06f58", "c58c6b", "e0af87", "f4d4ac"],
 ]
 const SHADER := preload("res://src/player/character/slayer_palette.gdshader")
+const ASSET_ATLAS := preload("res://assets/models/slayer/atlas_default.png")
 const SKIN_OFFSETS := {"skin_clay_deep": -2, "skin_clay_light": 1, "skin_clay_tan": -1}
 const OUTFIT_RAMPS := {
 	"palette_ember": 1,
@@ -34,6 +35,7 @@ static func material() -> ShaderMaterial:
 	var result := ShaderMaterial.new()
 	result.shader = SHADER
 	result.set_shader_parameter(&"palette_atlas", _atlas)
+	result.set_shader_parameter(&"asset_atlas", ASSET_ATLAS)
 	return result
 
 

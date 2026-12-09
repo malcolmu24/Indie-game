@@ -5,6 +5,7 @@ signal attack_hit_window(active: bool)
 signal action_finished(action: StringName)
 
 const Graybox := preload("res://src/player/character/slayer_graybox.gd")
+const SlayerMeshes := preload("res://src/player/character/slayer_meshes.gd")
 const Palette := preload("res://src/player/character/slayer_palette.gd")
 const Motions := preload("res://src/player/character/slayer_motions.gd")
 const SLOTS := [&"head", &"outerwear", &"legs", &"footwear"]
@@ -16,6 +17,7 @@ const BODY_WIDTHS := {"body_slim": 0.93, "body_broad": 1.09}
 var _appearance: CharacterAppearance
 var _bind_skin: Skin
 var _material: ShaderMaterial
+var _asset_material: ShaderMaterial
 var _window_open := false
 
 @onready var _skeleton: Skeleton3D = $Skeleton3D
@@ -28,6 +30,8 @@ func _ready() -> void:
 	Graybox.build_skeleton(_skeleton)
 	_bind_skin = _skeleton.create_skin_from_rest_transforms()
 	_material = Palette.material()
+	_asset_material = Palette.material()
+	_asset_material.set_shader_parameter(&"use_asset_atlas", true)
 	for part: StringName in Graybox.REGIONS:
 		_add_mesh_instance(_base, part)
 	for slot: StringName in SLOTS:
@@ -45,6 +49,7 @@ func apply_appearance(a: CharacterAppearance) -> void:
 		return
 	_skeleton.scale.x = BODY_WIDTHS.get(a.body_type, 1.0)
 	Palette.apply(_material, a)
+	Palette.apply(_asset_material, a)
 	var item_ids := {
 		&"head": a.head_id,
 		&"outerwear": a.outerwear_id,
@@ -55,19 +60,29 @@ func apply_appearance(a: CharacterAppearance) -> void:
 	for slot: StringName in SLOTS:
 		var item := _find_equipment(slot, StringName(item_ids[slot]))
 		var instance := _outfit.get_node(NodePath(slot)) as MeshInstance3D
-		instance.mesh = item.mesh if item != null else null
+		var mesh: Mesh = null
+		if item != null and item not in equipment:
+			mesh = SlayerMeshes.skinned(_skeleton, item.id)
+		instance.mesh = mesh if mesh != null else (item.mesh if item != null else null)
+		instance.material_override = _asset_material if mesh != null else _material
 		instance.skin = item.skin if item != null and item.skin != null else _bind_skin
 		instance.visible = instance.mesh != null
 		if instance.visible:
 			covered.append_array(item.covered_regions)
 	for part: StringName in Graybox.REGIONS:
 		var instance := _base.get_node(NodePath(part)) as MeshInstance3D
-		instance.mesh = Graybox.base_mesh(_skeleton, part, a.face_preset)
+		var mesh: Mesh = null
+		if part != &"face" or a.face_preset == "face_steady":
+			mesh = SlayerMeshes.skinned(_skeleton, part)
+		instance.mesh = mesh if mesh != null else Graybox.base_mesh(_skeleton, part, a.face_preset)
+		instance.material_override = _asset_material if mesh != null else _material
 		instance.visible = not covered.has(part)
 
 
 func set_locomotion(speed_ratio: float) -> void:
-	_tree.set("parameters/locomotion/blend_position", clampf(speed_ratio, 0.0, 1.0))
+	var blend: float = clampf(speed_ratio, 0.0, 1.0)
+	_tree.set("parameters/locomotion/blend_position", blend)
+	_tree.set("parameters/stride_rate/scale", clampf(blend * 2.0, 0.35, 1.5))
 
 
 func play_attack() -> void:

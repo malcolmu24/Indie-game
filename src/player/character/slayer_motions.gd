@@ -30,7 +30,9 @@ static func _blend_tree() -> AnimationNodeBlendTree:
 	locomotion.add_blend_point(_animation_node(&"walk"), 0.5, -1, &"walk")
 	locomotion.add_blend_point(_animation_node(&"run"), 1.0, -1, &"run")
 	tree.add_node(&"locomotion", locomotion, Vector2(0, 0))
-	var base := &"locomotion"
+	tree.add_node(&"stride_rate", AnimationNodeTimeScale.new(), Vector2(185, 0))
+	tree.connect_node(&"stride_rate", 0, &"locomotion")
+	var base := &"stride_rate"
 	for i: int in ACTIONS.size():
 		var action: StringName = ACTIONS[i]
 		var clip_node := StringName("%s_clip" % action)
@@ -39,12 +41,12 @@ static func _blend_tree() -> AnimationNodeBlendTree:
 		one_shot.fadeout_time = 0.08
 		one_shot.sync = true
 		tree.add_node(clip_node, _animation_node(action), Vector2(i * 240, 180))
-		tree.add_node(action, one_shot, Vector2((i + 1) * 240, 0))
+		tree.add_node(action, one_shot, Vector2((i + 2) * 240, 0))
 		tree.connect_node(action, 0, base)
 		tree.connect_node(action, 1, clip_node)
 		base = action
 	tree.connect_node(&"output", 0, base)
-	tree.set_node_position(&"output", Vector2(960, 0))
+	tree.set_node_position(&"output", Vector2(1200, 0))
 	return tree
 
 

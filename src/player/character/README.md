@@ -1,8 +1,10 @@
 # Modular slayer rig
 
 Instance `modular_character.tscn` for the player visual or for a creator preview. The ground
-origin is between the feet, and the character faces local −Z. The default graybox is 1.75 m
-tall and uses a single 128×128 atlas. It does not own movement, the chase camera, or saves.
+origin is between the feet, and the character faces local −Z. The default 1.75 m outfit binds
+the meshes and 128×128 atlas from `assets/models/slayer/` to this skeleton. Alternate slots
+and face presets without authored meshes use the rig's graybox pieces. The rig does not own
+movement, the chase camera, or saves.
 
 Call `apply_appearance(appearance)` after changing the
 `res://src/player/character_appearance.gd` resource. Built-in item IDs:
@@ -28,5 +30,6 @@ outerwear (3), legs (4), footwear (5), fixed strap neutral (6), or amber (7).
 
 The controller can set `set_locomotion(speed_ratio)` (idle 0, walk 0.5, run 1) and call
 `play_attack()`, `play_hit()`, or `play_dodge()`. The wrappers interrupt the previous action;
-`action_finished` fires for completed clips. Use `attack_hit_window(active)` to drive combat
-timing in the new controller. The scaffold player keeps its original immediate sword strike.
+`action_finished` fires for completed clips. The controller eases the blend from actual movement
+and the rig scales stride playback separately from the one-shots. The sword strikes when
+`attack_hit_window(active)` opens; non-animated visuals use the immediate strike fallback.
