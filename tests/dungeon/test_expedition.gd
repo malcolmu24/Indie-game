@@ -27,21 +27,21 @@ func after_test() -> void:
 
 func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void:
 	var config: RunConfig = _start()
-	await _move_to(Vector3(0, 0, -13))
+	await _move_to(_point("Extraction"))
 	_interact()
 	assert_array(_results).is_empty()
 
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	assert_int(_encounters.get_child_count()).is_equal(2)
 	_kill_encounter()
-	await _move_to(Vector3(0, 0, 0))
+	await _move_to(_point("Level/Junction"))
 	assert_object(_dungeon.get_node_or_null("JunctionGate")).is_null()
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	assert_int(_encounters.get_child_count()).is_equal(0)
 	_interact()
 	assert_array(_results).is_empty()
 	assert_int(GameState.gold).is_equal(7)
-	await _move_to(Vector3(0, 0, -13))
+	await _move_to(_point("Extraction"))
 	_interact()
 	_interact()
 
@@ -58,12 +58,12 @@ func test_room_gate_spawns_once_and_live_extraction_banks_rewards_once() -> void
 
 func test_death_after_quota_discards_pending_progress_and_offers_recovery() -> void:
 	var config: RunConfig = _start(CLEAR)
-	await _move_to(Vector3(0, 0, -4))
+	await _move_to(_point("Level/Rooms/Room1"))
 	_kill_encounter()
-	await _move_to(Vector3(-3, 0, -18))
+	await _move_to(_point("Level/Rooms/Room2"))
 	assert_int(_encounters.get_child_count()).is_equal(2)
 	_kill_encounter()
-	await _move_to(Vector3(0, 0, -13))
+	await _move_to(_point("Extraction"))
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Clear quota: 4 / 4")
 	_damage(_player.health, 100)
 	assert_str(_dungeon.get_node("UI/RunPanel/Status").text).contains("Run rewards lost")
@@ -112,6 +112,10 @@ func _move_to(point: Vector3) -> void:
 	_player.position = point
 	for frame: int in range(4):
 		await get_tree().physics_frame
+
+
+func _point(path: NodePath) -> Vector3:
+	return (_dungeon.get_node(path) as Node3D).global_position
 
 
 func _kill_encounter() -> void:

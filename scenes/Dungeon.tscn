@@ -4,190 +4,151 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="2"]
 [ext_resource type="Script" path="res://src/ui/pixel_grid_canvas.gd" id="3"]
 [ext_resource type="PackedScene" path="res://src/player/placeholder_player.tscn" id="4"]
-[ext_resource type="Script" path="res://src/dungeon/encounter_room.gd" id="5"]
-[ext_resource type="Script" path="res://src/core/interactable.gd" id="6"]
+[ext_resource type="Script" path="res://src/core/interactable.gd" id="5"]
+[ext_resource type="NavigationMesh" path="res://src/dungeon/rooms/demo_dungeon_navmesh.tres" id="6"]
+[ext_resource type="PackedScene" path="res://src/dungeon/rooms/entrance.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://src/dungeon/rooms/doorway.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://src/dungeon/rooms/encounter_room_through.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://src/dungeon/rooms/encounter_room_dead_end.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://src/dungeon/rooms/junction.tscn" id="11"]
 
-[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
-albedo_color = Color(0.19, 0.21, 0.25, 1)
-
-[sub_resource type="PlaneMesh" id="Floor"]
-material = SubResource("FloorMaterial")
-size = Vector2(16, 28)
-
-[sub_resource type="BoxShape3D" id="FloorBody"]
-size = Vector3(16, 0.2, 28)
-
-[sub_resource type="StandardMaterial3D" id="WallMaterial"]
-albedo_color = Color(0.28, 0.31, 0.36, 1)
-
-[sub_resource type="BoxMesh" id="Wall"]
-material = SubResource("WallMaterial")
-size = Vector3(0.3, 3.0, 28)
-
-[sub_resource type="BoxShape3D" id="WallBody"]
-size = Vector3(0.3, 3.0, 28)
-
-[sub_resource type="BoxMesh" id="PartitionMesh"]
-size = Vector3(6.5, 3, 0.3)
-
-[sub_resource type="BoxShape3D" id="PartitionBody"]
-size = Vector3(6.5, 3, 0.3)
-
-[sub_resource type="BoxMesh" id="GateMesh"]
-size = Vector3(3.0, 3, 0.3)
-
-[sub_resource type="BoxShape3D" id="GateBody"]
-size = Vector3(3.0, 3, 0.3)
-
-[sub_resource type="BoxMesh" id="DividerMesh"]
-size = Vector3(0.3, 3, 9)
-
-[sub_resource type="BoxShape3D" id="DividerBody"]
-size = Vector3(0.3, 3, 9)
-
-[sub_resource type="BoxShape3D" id="EntryTrigger"]
-size = Vector3(16, 3, 6)
-
-[sub_resource type="BoxShape3D" id="BranchTrigger"]
-size = Vector3(7.6, 3, 7)
-
-[sub_resource type="BoxShape3D" id="ExtractionTrigger"]
-size = Vector3(2.6, 3, 2.15)
-
-[sub_resource type="StandardMaterial3D" id="GateMaterial"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.61, 0.4, 0.19, 1)
 
-[sub_resource type="StandardMaterial3D" id="ExtractionMaterial"]
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(3, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(3, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(2.6, 3, 2.15)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
 albedo_color = Color(0.15, 0.65, 0.34, 1)
 
-[sub_resource type="BoxMesh" id="ExtractionPad"]
-material = SubResource("ExtractionMaterial")
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = SubResource("StandardMaterial3D_5")
 size = Vector3(2.6, 0.08, 2.15)
 
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Floor" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0, -10)
-mesh = SubResource("Floor")
-
-[node name="FloorBody" type="StaticBody3D" parent="Floor"]
-position = Vector3(0, -0.1, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/FloorBody"]
-shape = SubResource("FloorBody")
-
-[node name="Wall" type="StaticBody3D" parent="." groups=["camera_occluder"]]
-position = Vector3(-8.15, 1.5, -10)
-
-[node name="Mesh" type="MeshInstance3D" parent="Wall"]
-mesh = SubResource("Wall")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall"]
-shape = SubResource("WallBody")
-
 [node name="Light" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -25, 0)
 shadow_enabled = true
 
-[node name="Player" parent="." instance=ExtResource("4")]
+[node name="Level" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("6")
+
+[node name="Entrance" parent="Level" instance=ExtResource("7")]
+position = Vector3(0, 0, 3)
+
+[node name="DoorEntrance" parent="Level" instance=ExtResource("8")]
+position = Vector3(0, 0, -2)
+
+[node name="Rooms" type="Node3D" parent="Level"]
 unique_name_in_owner = true
-position = Vector3(0, 0, 2.5)
-movement_bounds = Rect2(-7.65, -23.65, 15.3, 27.3)
 
-[node name="Mobs" type="Node3D" parent="."]
+[node name="Room1" parent="Level/Rooms" instance=ExtResource("9")]
+position = Vector3(0, 0, -10)
+room_id = 1
+chase_bounds = Rect2(-6.4, -16.4, 12.8, 12.8)
+
+[node name="Room2" parent="Level/Rooms" instance=ExtResource("10")]
+position = Vector3(-13, 0, -24)
+rotation_degrees = Vector3(0, 90, 0)
+room_id = 2
+chase_bounds = Rect2(-18.4, -29.4, 10.8, 10.8)
+
+[node name="Room3" parent="Level/Rooms" instance=ExtResource("10")]
+position = Vector3(13, 0, -24)
+rotation_degrees = Vector3(0, -90, 0)
+room_id = 3
+chase_bounds = Rect2(7.6, -29.4, 10.8, 10.8)
+
+[node name="DoorJunction" parent="Level" instance=ExtResource("8")]
+position = Vector3(0, 0, -18)
+
+[node name="DoorRoom2" parent="Level" instance=ExtResource("8")]
+position = Vector3(-6, 0, -24)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="DoorRoom3" parent="Level" instance=ExtResource("8")]
+position = Vector3(6, 0, -24)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Junction" parent="Level" instance=ExtResource("11")]
+position = Vector3(0, 0, -24)
+
+[node name="EntranceGate" type="StaticBody3D" parent="."]
 unique_name_in_owner = true
+visible = false
+position = Vector3(0, 1.5, -2)
 
-[node name="JunctionWest" type="StaticBody3D" parent="."]
-position = Vector3(-4.75, 1.5, -10)
+[node name="Mesh" type="MeshInstance3D" parent="EntranceGate"]
+mesh = SubResource("BoxMesh_2")
 
-[node name="Mesh" type="MeshInstance3D" parent="JunctionWest"]
-mesh = SubResource("PartitionMesh")
-material_override = SubResource("WallMaterial")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="JunctionWest"]
-shape = SubResource("PartitionBody")
-
-[node name="JunctionEast" type="StaticBody3D" parent="."]
-position = Vector3(4.75, 1.5, -10)
-
-[node name="Mesh" type="MeshInstance3D" parent="JunctionEast"]
-mesh = SubResource("PartitionMesh")
-material_override = SubResource("WallMaterial")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="JunctionEast"]
-shape = SubResource("PartitionBody")
+[node name="EntranceGateShape" type="CollisionShape3D" parent="EntranceGate"]
+unique_name_in_owner = true
+disabled = true
+shape = SubResource("BoxShape3D_3")
 
 [node name="JunctionGate" type="StaticBody3D" parent="."]
 unique_name_in_owner = true
-position = Vector3(0, 1.5, -10)
+position = Vector3(0, 1.5, -18)
 
 [node name="Mesh" type="MeshInstance3D" parent="JunctionGate"]
-mesh = SubResource("GateMesh")
-material_override = SubResource("GateMaterial")
+mesh = SubResource("BoxMesh_2")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="JunctionGate"]
-shape = SubResource("GateBody")
+shape = SubResource("BoxShape3D_3")
 
-[node name="RoomDivider" type="StaticBody3D" parent="."]
-position = Vector3(0, 1.5, -19.5)
+[node name="Extraction" type="Area3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 0, -27.6)
+collision_layer = 0
+monitorable = false
+script = ExtResource("5")
 
-[node name="Mesh" type="MeshInstance3D" parent="RoomDivider"]
-mesh = SubResource("DividerMesh")
-material_override = SubResource("WallMaterial")
+[node name="Trigger" type="CollisionShape3D" parent="Extraction"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("BoxShape3D_4")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomDivider"]
-shape = SubResource("DividerBody")
-
-[node name="Room2EntranceCover" type="StaticBody3D" parent="."]
-position = Vector3(-7.25, 1.5, -15)
-
-[node name="Mesh" type="MeshInstance3D" parent="Room2EntranceCover"]
-mesh = SubResource("PartitionMesh")
-material_override = SubResource("WallMaterial")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Room2EntranceCover"]
-shape = SubResource("PartitionBody")
-
-[node name="Room3EntranceCover" type="StaticBody3D" parent="."]
-position = Vector3(7.25, 1.5, -15)
-
-[node name="Mesh" type="MeshInstance3D" parent="Room3EntranceCover"]
-mesh = SubResource("PartitionMesh")
-material_override = SubResource("WallMaterial")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Room3EntranceCover"]
-shape = SubResource("PartitionBody")
+[node name="Pad" type="MeshInstance3D" parent="Extraction"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("BoxMesh_6")
 
 [node name="Room1Sign" type="Label3D" parent="."]
-position = Vector3(0, 2, -2)
+position = Vector3(0, 2.4, -4.5)
 billboard = 1
-pixel_size = 0.015
+pixel_size = 0.01
 font_size = 40
 outline_size = 10
-modulate = Color(0.95, 0.95, 1, 1)
+modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 1"
 
 [node name="Room2Sign" type="Label3D" parent="."]
-position = Vector3(-4.5, 2, -15)
+position = Vector3(-3.6, 2.4, -24)
 billboard = 1
 pixel_size = 0.015
 font_size = 40
 outline_size = 10
-modulate = Color(0.95, 0.95, 1, 1)
+modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 2"
 
 [node name="Room3Sign" type="Label3D" parent="."]
-position = Vector3(4.5, 2, -15)
+position = Vector3(3.6, 2.4, -24)
 billboard = 1
 pixel_size = 0.015
 font_size = 40
 outline_size = 10
-modulate = Color(0.95, 0.95, 1, 1)
-text = "ROOM 3"
+modulate = Color(0.949, 0.949, 1, 1)
+text = "ROOM 3 (OPTIONAL)"
 
 [node name="ExtractSign" type="Label3D" parent="."]
-position = Vector3(0, 2.3, -13)
+position = Vector3(0, 2.9, -28.2)
 billboard = 1
 pixel_size = 0.015
 font_size = 40
@@ -195,72 +156,12 @@ outline_size = 10
 modulate = Color(0.4, 1, 0.55, 1)
 text = "EXTRACTION"
 
-[node name="Rooms" type="Node3D" parent="."]
+[node name="Player" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true
+position = Vector3(0, 0, 4.5)
 
-[node name="Room1" type="Area3D" parent="Rooms" node_paths=PackedStringArray("anchors")]
-position = Vector3(0, 0, -6)
-collision_layer = 0
-script = ExtResource("5")
-room_id = 1
-anchors = [NodePath("Slot1"), NodePath("Slot2")]
-chase_bounds = Rect2(-7.5, -9.5, 15, 7)
-
-[node name="Trigger" type="CollisionShape3D" parent="Rooms/Room1"]
-shape = SubResource("EntryTrigger")
-
-[node name="Slot1" type="Marker3D" parent="Rooms/Room1"]
-position = Vector3(-3, 0, -2)
-
-[node name="Slot2" type="Marker3D" parent="Rooms/Room1"]
-position = Vector3(3, 0, -2)
-
-[node name="Room2" type="Area3D" parent="Rooms" node_paths=PackedStringArray("anchors")]
-position = Vector3(-4, 0, -19)
-collision_layer = 0
-script = ExtResource("5")
-room_id = 2
-anchors = [NodePath("Slot1"), NodePath("Slot2")]
-chase_bounds = Rect2(-7.5, -22.5, 7, 7)
-
-[node name="Trigger" type="CollisionShape3D" parent="Rooms/Room2"]
-shape = SubResource("BranchTrigger")
-
-[node name="Slot1" type="Marker3D" parent="Rooms/Room2"]
-position = Vector3(-2.3, 0, -2)
-
-[node name="Slot2" type="Marker3D" parent="Rooms/Room2"]
-position = Vector3(1.7999999999999998, 0, -2)
-
-[node name="Room3" type="Area3D" parent="Rooms" node_paths=PackedStringArray("anchors")]
-position = Vector3(4, 0, -19)
-collision_layer = 0
-script = ExtResource("5")
-room_id = 3
-anchors = [NodePath("Slot1"), NodePath("Slot2")]
-chase_bounds = Rect2(0.5, -22.5, 7, 7)
-
-[node name="Trigger" type="CollisionShape3D" parent="Rooms/Room3"]
-shape = SubResource("BranchTrigger")
-
-[node name="Slot1" type="Marker3D" parent="Rooms/Room3"]
-position = Vector3(-1.7999999999999998, 0, -2)
-
-[node name="Slot2" type="Marker3D" parent="Rooms/Room3"]
-position = Vector3(2.3, 0, -2)
-
-[node name="Extraction" type="Area3D" parent="."]
+[node name="Mobs" type="Node3D" parent="."]
 unique_name_in_owner = true
-position = Vector3(0, 0, -13)
-collision_layer = 0
-script = ExtResource("6")
-
-[node name="Trigger" type="CollisionShape3D" parent="Extraction"]
-shape = SubResource("ExtractionTrigger")
-
-[node name="Pad" type="MeshInstance3D" parent="Extraction"]
-position = Vector3(0, 0.04, 0)
-mesh = SubResource("ExtractionPad")
 
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("3")
@@ -277,8 +178,8 @@ layout_mode = 2
 text = "Move: WASD / LS    Attack: F / Click / X    Dodge: Space / B"
 
 [node name="Status" type="Label" parent="UI/RunPanel"]
-layout_mode = 2
 unique_name_in_owner = true
+layout_mode = 2
 
 [node name="HUD" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true

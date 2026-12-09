@@ -3,9 +3,1292 @@
 [ext_resource type="Script" path="res://src/ui/hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PersuasionSpinner.tscn" id="2"]
 [ext_resource type="Script" path="res://src/ui/pixel_grid_canvas.gd" id="3"]
+[ext_resource type="PackedScene" path="res://src/player/placeholder_player.tscn" id="4"]
+[ext_resource type="Script" path="res://src/core/player_interactable.gd" id="5"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.0627, 0.098, 0.1216, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7137, 0.7843, 0.8, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.0902, 0.1451, 0.1765, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = SubResource("StandardMaterial3D_2")
+size = Vector3(320, 0.2, 221)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(320, 0.2, 221)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
+albedo_color = Color(0.0941, 0.2471, 0.3137, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = SubResource("StandardMaterial3D_5")
+size = Vector3(320, 0.2, 19)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7"]
+albedo_color = Color(0.4235, 0.5098, 0.5412, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(320, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(320, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+size = Vector3(0.3, 4, 221)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(320, 4, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12"]
+albedo_color = Color(0.6078, 0.6706, 0.6902, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 162)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 226)
+
+[sub_resource type="BoxMesh" id="BoxMesh_15"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 21.0294)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 17.0384)
+
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 20.7631)
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_19"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 29)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 44.7185)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 30.9258)
+
+[sub_resource type="BoxMesh" id="BoxMesh_22"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 21.1172)
+
+[sub_resource type="BoxMesh" id="BoxMesh_23"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 27.3452)
+
+[sub_resource type="BoxMesh" id="BoxMesh_24"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_25"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 19.2315)
+
+[sub_resource type="BoxMesh" id="BoxMesh_26"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(4, 0.03, 30.4008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_27"]
+albedo_color = Color(0.3176, 0.2314, 0.1922, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28"]
+material = SubResource("StandardMaterial3D_27")
+size = Vector3(151, 0.01, 73)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_29"]
+albedo_color = Color(0.9059, 0.6784, 0.4902, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_30"]
+material = SubResource("StandardMaterial3D_29")
+size = Vector3(151, 0.02, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31"]
+material = SubResource("StandardMaterial3D_29")
+size = Vector3(0.6, 0.02, 73)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_32"]
+albedo_color = Color(0.1569, 0.2745, 0.298, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_33"]
+material = SubResource("StandardMaterial3D_32")
+size = Vector3(151, 0.01, 73)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_34"]
+albedo_color = Color(0.5373, 0.8078, 0.8078, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_35"]
+material = SubResource("StandardMaterial3D_34")
+size = Vector3(151, 0.02, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_36"]
+material = SubResource("StandardMaterial3D_34")
+size = Vector3(0.6, 0.02, 73)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_37"]
+albedo_color = Color(0.2824, 0.2745, 0.1608, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_38"]
+material = SubResource("StandardMaterial3D_37")
+size = Vector3(100, 0.01, 111)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_39"]
+albedo_color = Color(0.8941, 0.8275, 0.5294, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_40"]
+material = SubResource("StandardMaterial3D_39")
+size = Vector3(100, 0.02, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_41"]
+material = SubResource("StandardMaterial3D_39")
+size = Vector3(0.6, 0.02, 111)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_42"]
+albedo_color = Color(0.2706, 0.2078, 0.3098, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_43"]
+material = SubResource("StandardMaterial3D_42")
+size = Vector3(140, 0.01, 33)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_44"]
+albedo_color = Color(0.8235, 0.651, 0.9137, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_45"]
+material = SubResource("StandardMaterial3D_44")
+size = Vector3(140, 0.02, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_46"]
+material = SubResource("StandardMaterial3D_44")
+size = Vector3(0.6, 0.02, 33)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_47"]
+albedo_color = Color(0.1804, 0.2745, 0.2314, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_48"]
+material = SubResource("StandardMaterial3D_47")
+size = Vector3(105, 0.01, 111)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_49"]
+albedo_color = Color(0.6314, 0.8431, 0.6667, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_50"]
+material = SubResource("StandardMaterial3D_49")
+size = Vector3(105, 0.02, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_51"]
+material = SubResource("StandardMaterial3D_49")
+size = Vector3(0.6, 0.02, 111)
+
+[sub_resource type="BoxMesh" id="BoxMesh_52"]
+material = SubResource("StandardMaterial3D_29")
+size = Vector3(14, 8, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_53"]
+size = Vector3(14, 8, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_54"]
+albedo_color = Color(0.95, 0.75, 0.42, 1)
+emission_enabled = true
+emission = Color(0.95, 0.65, 0.3, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_55"]
+material = SubResource("StandardMaterial3D_54")
+size = Vector3(2, 2.4, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_56"]
+material = SubResource("StandardMaterial3D_29")
+size = Vector3(10, 5, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_57"]
+size = Vector3(10, 5, 8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_58"]
+albedo_color = Color(0.3529, 0.3922, 0.4118, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_59"]
+material = SubResource("StandardMaterial3D_58")
+size = Vector3(14, 9, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_60"]
+size = Vector3(14, 9, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_61"]
+albedo_color = Color(0.22, 0.23, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_62"]
+material = SubResource("StandardMaterial3D_61")
+size = Vector3(6, 2.8, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_63"]
+material = SubResource("StandardMaterial3D_58")
+size = Vector3(4, 3.5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_64"]
+size = Vector3(4, 3.5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_65"]
+material = SubResource("StandardMaterial3D_61")
+size = Vector3(2.4, 2.8, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_66"]
+material = SubResource("StandardMaterial3D_58")
+size = Vector3(14, 8, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_67"]
+material = SubResource("StandardMaterial3D_58")
+size = Vector3(10, 7, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_68"]
+size = Vector3(10, 7, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_69"]
+material = SubResource("StandardMaterial3D_58")
+size = Vector3(14, 7, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_70"]
+size = Vector3(14, 7, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_71"]
+size = Vector3(4, 3, 3.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_72"]
+albedo_color = Color(0.6353, 0.3451, 0.2275, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_73"]
+material = SubResource("StandardMaterial3D_72")
+top_radius = 2.2
+bottom_radius = 3.0
+height = 22.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_74"]
+radius = 3.0
+height = 22.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_75"]
+material = SubResource("StandardMaterial3D_34")
+size = Vector3(1.2, 30, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_76"]
+size = Vector3(1.2, 30, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_77"]
+material = SubResource("StandardMaterial3D_34")
+size = Vector3(8, 0.4, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_78"]
+material = SubResource("StandardMaterial3D_39")
+size = Vector3(1.5, 16, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_79"]
+size = Vector3(1.5, 16, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_80"]
+material = SubResource("StandardMaterial3D_39")
+size = Vector3(19, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_81"]
+size = Vector3(19, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_82"]
+material = SubResource("StandardMaterial3D_44")
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_83"]
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_84"]
+material = SubResource("StandardMaterial3D_44")
+size = Vector3(9.2, 1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_85"]
+size = Vector3(9.2, 1, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_86"]
+albedo_color = Color(1, 0.85, 0.5, 1)
+emission_enabled = true
+emission = Color(1, 0.75, 0.35, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_87"]
+material = SubResource("StandardMaterial3D_86")
+size = Vector3(0.6, 0.8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_88"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(0.3, 5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_89"]
+size = Vector3(0.3, 5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_90"]
+material = SubResource("StandardMaterial3D_49")
+size = Vector3(3, 0.2, 9.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_91"]
+material = SubResource("StandardMaterial3D_29")
+size = Vector3(3, 0.2, 9.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_92"]
+material = SubResource("StandardMaterial3D_34")
+size = Vector3(3, 0.2, 9.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_93"]
+material = SubResource("StandardMaterial3D_39")
+size = Vector3(3, 0.2, 9.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_94"]
+albedo_color = Color(0.1647, 0.2275, 0.2588, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_95"]
+material = SubResource("StandardMaterial3D_94")
+size = Vector3(24, 0.04, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_96"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(6, 1.1, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_97"]
+size = Vector3(6, 1.1, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_98"]
+albedo_color = Color(0.251, 0.3333, 0.3647, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_99"]
+material = SubResource("StandardMaterial3D_98")
+size = Vector3(6, 3.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_100"]
+size = Vector3(6, 3.5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_101"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(0.3, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_102"]
+size = Vector3(0.3, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_103"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(1, 5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_104"]
+size = Vector3(1, 5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_105"]
+material = SubResource("StandardMaterial3D_7")
+size = Vector3(6.5, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_106"]
+size = Vector3(6.5, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_107"]
+albedo_color = Color(0.61, 0.4, 0.19, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_108"]
+material = SubResource("StandardMaterial3D_107")
+size = Vector3(4.5, 4.5, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_109"]
+material = SubResource("StandardMaterial3D_86")
+size = Vector3(0.6, 0.6, 0.6)
 
 [node name="Hub" type="Node3D"]
 script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -30, 0)
+shadow_enabled = true
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Market" type="StaticBody3D" parent="Ground"]
+position = Vector3(160, -0.1, -129.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground/Market"]
+mesh = SubResource("BoxMesh_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/Market"]
+shape = SubResource("BoxShape3D_4")
+
+[node name="Canal" type="MeshInstance3D" parent="Ground"]
+position = Vector3(160, -0.3, -9.5)
+mesh = SubResource("BoxMesh_6")
+
+[node name="CanalSign" type="Label3D" parent="Ground"]
+position = Vector3(40, 1.5, -10)
+billboard = 1
+pixel_size = 0.03
+font_size = 64
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "BREAKWATER CANAL"
+
+[node name="QuayRailing" type="StaticBody3D" parent="Ground" groups=["camera_occluder"]]
+position = Vector3(160, 0.5, -19.15)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground/QuayRailing"]
+mesh = SubResource("BoxMesh_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/QuayRailing"]
+shape = SubResource("BoxShape3D_9")
+
+[node name="BoundaryWest" type="StaticBody3D" parent="Ground"]
+position = Vector3(-0.15, 2, -129.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/BoundaryWest"]
+shape = SubResource("BoxShape3D_10")
+
+[node name="BoundaryEast" type="StaticBody3D" parent="Ground"]
+position = Vector3(320.15, 2, -129.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/BoundaryEast"]
+shape = SubResource("BoxShape3D_10")
+
+[node name="BoundaryNorth" type="StaticBody3D" parent="Ground"]
+position = Vector3(160, 2, -240.15)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground/BoundaryNorth"]
+shape = SubResource("BoxShape3D_11")
+
+[node name="Paths" type="Node3D" parent="."]
+
+[node name="Path1" type="MeshInstance3D" parent="Paths"]
+position = Vector3(160, 0.025, -109)
+mesh = SubResource("BoxMesh_13")
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Path2" type="MeshInstance3D" parent="Paths"]
+position = Vector3(153, 0.025, -120)
+mesh = SubResource("BoxMesh_14")
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Path3" type="MeshInstance3D" parent="Paths"]
+position = Vector3(88.5, 0.025, -197.5)
+mesh = SubResource("BoxMesh_15")
+rotation_degrees = Vector3(0, 49.7636, 0)
+
+[node name="Path4" type="MeshInstance3D" parent="Paths"]
+position = Vector3(101.5, 0.025, -192.5)
+mesh = SubResource("BoxMesh_16")
+rotation_degrees = Vector3(0, 94.3987, 0)
+
+[node name="Path5" type="MeshInstance3D" parent="Paths"]
+position = Vector3(116, 0.025, -190.5)
+mesh = SubResource("BoxMesh_17")
+rotation_degrees = Vector3(0, 72.646, 0)
+
+[node name="Path6" type="MeshInstance3D" parent="Paths"]
+position = Vector3(142, 0.025, -188)
+mesh = SubResource("BoxMesh_18")
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Path7" type="MeshInstance3D" parent="Paths"]
+position = Vector3(172.5, 0.025, -188)
+mesh = SubResource("BoxMesh_19")
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Path8" type="MeshInstance3D" parent="Paths"]
+position = Vector3(203.5, 0.025, -196.5)
+mesh = SubResource("BoxMesh_20")
+rotation_degrees = Vector3(0, 114.6769, 0)
+
+[node name="Path9" type="MeshInstance3D" parent="Paths"]
+position = Vector3(234.5, 0.025, -200)
+mesh = SubResource("BoxMesh_21")
+rotation_degrees = Vector3(0, 68.1986, 0)
+
+[node name="Path10" type="MeshInstance3D" parent="Paths"]
+position = Vector3(79, 0.025, -128.5)
+mesh = SubResource("BoxMesh_22")
+rotation_degrees = Vector3(0, 6.7098, 0)
+
+[node name="Path11" type="MeshInstance3D" parent="Paths"]
+position = Vector3(80, 0.025, -107.5)
+mesh = SubResource("BoxMesh_19")
+
+[node name="Path12" type="MeshInstance3D" parent="Paths"]
+position = Vector3(246, 0.025, -131.5)
+mesh = SubResource("BoxMesh_23")
+rotation_degrees = Vector3(0, 9.8658, 0)
+
+[node name="Path13" type="MeshInstance3D" parent="Paths"]
+position = Vector3(175.5, 0.025, -50)
+mesh = SubResource("BoxMesh_24")
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Path14" type="MeshInstance3D" parent="Paths"]
+position = Vector3(198, 0.025, -47)
+mesh = SubResource("BoxMesh_25")
+rotation_degrees = Vector3(0, 66.8014, 0)
+
+[node name="Path15" type="MeshInstance3D" parent="Paths"]
+position = Vector3(217, 0.025, -38.5)
+mesh = SubResource("BoxMesh_26")
+rotation_degrees = Vector3(0, 65.3764, 0)
+
+[node name="Districts" type="Node3D" parent="."]
+
+[node name="Glassworks" type="Node3D" parent="Districts"]
+
+[node name="Ground" type="MeshInstance3D" parent="Districts/Glassworks"]
+position = Vector3(75.5, 0.005, -203.5)
+mesh = SubResource("BoxMesh_28")
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Districts/Glassworks"]
+position = Vector3(75.5, 0.01, -240)
+mesh = SubResource("BoxMesh_30")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Districts/Glassworks"]
+position = Vector3(75.5, 0.01, -167)
+mesh = SubResource("BoxMesh_30")
+
+[node name="BorderWest" type="MeshInstance3D" parent="Districts/Glassworks"]
+position = Vector3(0, 0.01, -203.5)
+mesh = SubResource("BoxMesh_31")
+
+[node name="BorderEast" type="MeshInstance3D" parent="Districts/Glassworks"]
+position = Vector3(151, 0.01, -203.5)
+mesh = SubResource("BoxMesh_31")
+
+[node name="Sign" type="Label3D" parent="Districts/Glassworks"]
+position = Vector3(24, 7, -227)
+billboard = 1
+pixel_size = 0.03
+font_size = 64
+outline_size = 10
+modulate = Color(0.9059, 0.6784, 0.4902, 1)
+text = "SWITCHYARD ROW
+Glassworks / Leona Valli / The Margin Office"
+
+[node name="SignalHill" type="Node3D" parent="Districts"]
+
+[node name="Ground" type="MeshInstance3D" parent="Districts/SignalHill"]
+position = Vector3(244.5, 0.005, -203.5)
+mesh = SubResource("BoxMesh_33")
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Districts/SignalHill"]
+position = Vector3(244.5, 0.01, -240)
+mesh = SubResource("BoxMesh_35")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Districts/SignalHill"]
+position = Vector3(244.5, 0.01, -167)
+mesh = SubResource("BoxMesh_35")
+
+[node name="BorderWest" type="MeshInstance3D" parent="Districts/SignalHill"]
+position = Vector3(169, 0.01, -203.5)
+mesh = SubResource("BoxMesh_36")
+
+[node name="BorderEast" type="MeshInstance3D" parent="Districts/SignalHill"]
+position = Vector3(320, 0.01, -203.5)
+mesh = SubResource("BoxMesh_36")
+
+[node name="Sign" type="Label3D" parent="Districts/SignalHill"]
+position = Vector3(195, 7, -227)
+billboard = 1
+pixel_size = 0.03
+font_size = 64
+outline_size = 10
+modulate = Color(0.5373, 0.8078, 0.8078, 1)
+text = "CODA COURT
+Signal Hill / The A-Side / closed"
+
+[node name="Switchyard" type="Node3D" parent="Districts"]
+
+[node name="Ground" type="MeshInstance3D" parent="Districts/Switchyard"]
+position = Vector3(270, 0.005, -110.5)
+mesh = SubResource("BoxMesh_38")
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Districts/Switchyard"]
+position = Vector3(270, 0.01, -166)
+mesh = SubResource("BoxMesh_40")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Districts/Switchyard"]
+position = Vector3(270, 0.01, -55)
+mesh = SubResource("BoxMesh_40")
+
+[node name="BorderWest" type="MeshInstance3D" parent="Districts/Switchyard"]
+position = Vector3(220, 0.01, -110.5)
+mesh = SubResource("BoxMesh_41")
+
+[node name="BorderEast" type="MeshInstance3D" parent="Districts/Switchyard"]
+position = Vector3(320, 0.01, -110.5)
+mesh = SubResource("BoxMesh_41")
+
+[node name="Sign" type="Label3D" parent="Districts/Switchyard"]
+position = Vector3(234, 7, -158)
+billboard = 1
+pixel_size = 0.03
+font_size = 64
+outline_size = 10
+modulate = Color(0.8941, 0.8275, 0.5294, 1)
+text = "SPOKE TERRACE
+Switchyard / The Switchback Club / closed"
+
+[node name="LanternCourt" type="Node3D" parent="Districts"]
+
+[node name="Ground" type="MeshInstance3D" parent="Districts/LanternCourt"]
+position = Vector3(250, 0.005, -36.5)
+mesh = SubResource("BoxMesh_43")
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Districts/LanternCourt"]
+position = Vector3(250, 0.01, -53)
+mesh = SubResource("BoxMesh_45")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Districts/LanternCourt"]
+position = Vector3(250, 0.01, -20)
+mesh = SubResource("BoxMesh_45")
+
+[node name="BorderWest" type="MeshInstance3D" parent="Districts/LanternCourt"]
+position = Vector3(180, 0.01, -36.5)
+mesh = SubResource("BoxMesh_46")
+
+[node name="BorderEast" type="MeshInstance3D" parent="Districts/LanternCourt"]
+position = Vector3(320, 0.01, -36.5)
+mesh = SubResource("BoxMesh_46")
+
+[node name="Sign" type="Label3D" parent="Districts/LanternCourt"]
+position = Vector3(262, 7, -44)
+billboard = 1
+pixel_size = 0.03
+font_size = 64
+outline_size = 10
+modulate = Color(0.8235, 0.651, 0.9137, 1)
+text = "GLASS MILE
+Lantern Court / First Shift / closed"
+
+[node name="Patchmarket" type="Node3D" parent="Districts"]
+
+[node name="Ground" type="MeshInstance3D" parent="Districts/Patchmarket"]
+position = Vector3(52.5, 0.005, -110.5)
+mesh = SubResource("BoxMesh_48")
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Districts/Patchmarket"]
+position = Vector3(52.5, 0.01, -166)
+mesh = SubResource("BoxMesh_50")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Districts/Patchmarket"]
+position = Vector3(52.5, 0.01, -55)
+mesh = SubResource("BoxMesh_50")
+
+[node name="BorderWest" type="MeshInstance3D" parent="Districts/Patchmarket"]
+position = Vector3(0, 0.01, -110.5)
+mesh = SubResource("BoxMesh_51")
+
+[node name="BorderEast" type="MeshInstance3D" parent="Districts/Patchmarket"]
+position = Vector3(105, 0.01, -110.5)
+mesh = SubResource("BoxMesh_51")
+
+[node name="Sign" type="Label3D" parent="Districts/Patchmarket"]
+position = Vector3(64, 7, -157)
+billboard = 1
+pixel_size = 0.03
+font_size = 64
+outline_size = 10
+modulate = Color(0.6314, 0.8431, 0.6667, 1)
+text = "QUAY LOCKS
+Patchmarket / The Last Pour / closed"
+
+[node name="KilnOfficeFacade" type="StaticBody3D" parent="Districts/Glassworks" groups=["camera_occluder"]]
+position = Vector3(76.2746, 4, -207.8446)
+rotation_degrees = Vector3(0, 49.7636, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Glassworks/KilnOfficeFacade"]
+mesh = SubResource("BoxMesh_52")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Glassworks/KilnOfficeFacade"]
+shape = SubResource("BoxShape3D_53")
+
+[node name="Door" type="MeshInstance3D" parent="Districts/Glassworks/KilnOfficeFacade"]
+position = Vector3(0, -2.8, 5.06)
+mesh = SubResource("BoxMesh_55")
+
+[node name="Sign" type="Label3D" parent="Districts/Glassworks/KilnOfficeFacade"]
+position = Vector3(0, -0.8, 5.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.9451, 0.8196, 0.6078, 1)
+text = "KILN OFFICE / LEONA VALLI"
+
+[node name="CoatShopFacade" type="StaticBody3D" parent="Districts/Glassworks" groups=["camera_occluder"]]
+position = Vector3(108, 2.5, -199.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Glassworks/CoatShopFacade"]
+mesh = SubResource("BoxMesh_56")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Glassworks/CoatShopFacade"]
+shape = SubResource("BoxShape3D_57")
+
+[node name="Door" type="MeshInstance3D" parent="Districts/Glassworks/CoatShopFacade"]
+position = Vector3(0, -1.3, 4.06)
+mesh = SubResource("BoxMesh_55")
+
+[node name="Sign" type="Label3D" parent="Districts/Glassworks/CoatShopFacade"]
+position = Vector3(0, 0.7, 4.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.9451, 0.8196, 0.6078, 1)
+text = "MARGIN COAT SHOP"
+
+[node name="RelayHouseFacade" type="StaticBody3D" parent="Districts/SignalHill" groups=["camera_occluder"]]
+position = Vector3(222, 4.5, -212.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/SignalHill/RelayHouseFacade"]
+mesh = SubResource("BoxMesh_59")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/SignalHill/RelayHouseFacade"]
+shape = SubResource("BoxShape3D_60")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/SignalHill/RelayHouseFacade"]
+position = Vector3(0, -3.1, 5.06)
+mesh = SubResource("BoxMesh_62")
+
+[node name="Sign" type="Label3D" parent="Districts/SignalHill/RelayHouseFacade"]
+position = Vector3(0, -1.1, 5.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "RELAY HOUSE / CLOSED"
+
+[node name="RadioBoothFacade" type="StaticBody3D" parent="Districts/SignalHill" groups=["camera_occluder"]]
+position = Vector3(251.1781, 1.75, -193.3287)
+rotation_degrees = Vector3(0, -111.8014, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/SignalHill/RadioBoothFacade"]
+mesh = SubResource("BoxMesh_63")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/SignalHill/RadioBoothFacade"]
+shape = SubResource("BoxShape3D_64")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/SignalHill/RadioBoothFacade"]
+position = Vector3(0, -0.35, 2.06)
+mesh = SubResource("BoxMesh_65")
+
+[node name="Sign" type="Label3D" parent="Districts/SignalHill/RadioBoothFacade"]
+position = Vector3(0, 1.65, 2.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "RADIO BOOTH / CLOSED"
+
+[node name="DispatchOfficeFacade" type="StaticBody3D" parent="Districts/Switchyard" groups=["camera_occluder"]]
+position = Vector3(242.7149, 4, -150.3891)
+rotation_degrees = Vector3(0, 9.8658, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Switchyard/DispatchOfficeFacade"]
+mesh = SubResource("BoxMesh_66")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Switchyard/DispatchOfficeFacade"]
+shape = SubResource("BoxShape3D_53")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/Switchyard/DispatchOfficeFacade"]
+position = Vector3(0, -2.6, 5.06)
+mesh = SubResource("BoxMesh_62")
+
+[node name="Sign" type="Label3D" parent="Districts/Switchyard/DispatchOfficeFacade"]
+position = Vector3(0, -0.6, 5.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "DISPATCH OFFICE / CLOSED"
+
+[node name="LampHallFacade" type="StaticBody3D" parent="Districts/LanternCourt" groups=["camera_occluder"]]
+position = Vector3(201.9373, 3.5, -37.1539)
+rotation_degrees = Vector3(0, 155.8978, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/LanternCourt/LampHallFacade"]
+mesh = SubResource("BoxMesh_67")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/LanternCourt/LampHallFacade"]
+shape = SubResource("BoxShape3D_68")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/LanternCourt/LampHallFacade"]
+position = Vector3(0, -2.1, 5.06)
+mesh = SubResource("BoxMesh_62")
+
+[node name="Sign" type="Label3D" parent="Districts/LanternCourt/LampHallFacade"]
+position = Vector3(0, -0.1, 5.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "LAMP HALL / CLOSED"
+
+[node name="LampKioskFacade" type="StaticBody3D" parent="Districts/LanternCourt" groups=["camera_occluder"]]
+position = Vector3(233.0908, 1.75, -31.1251)
+rotation_degrees = Vector3(0, -114.6236, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/LanternCourt/LampKioskFacade"]
+mesh = SubResource("BoxMesh_63")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/LanternCourt/LampKioskFacade"]
+shape = SubResource("BoxShape3D_64")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/LanternCourt/LampKioskFacade"]
+position = Vector3(0, -0.35, 2.06)
+mesh = SubResource("BoxMesh_65")
+
+[node name="Sign" type="Label3D" parent="Districts/LanternCourt/LampKioskFacade"]
+position = Vector3(0, 1.65, 2.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "LAMP KIOSK / CLOSED"
+
+[node name="CanopyOfficeFacade" type="StaticBody3D" parent="Districts/Patchmarket" groups=["camera_occluder"]]
+position = Vector3(77.1237, 3.5, -144.4486)
+rotation_degrees = Vector3(0, 6.7098, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Patchmarket/CanopyOfficeFacade"]
+mesh = SubResource("BoxMesh_69")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Patchmarket/CanopyOfficeFacade"]
+shape = SubResource("BoxShape3D_70")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/Patchmarket/CanopyOfficeFacade"]
+position = Vector3(0, -2.1, 5.06)
+mesh = SubResource("BoxMesh_62")
+
+[node name="Sign" type="Label3D" parent="Districts/Patchmarket/CanopyOfficeFacade"]
+position = Vector3(0, -0.1, 5.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "CANOPY OFFICE / CLOSED"
+
+[node name="CoffeeStallFacade" type="StaticBody3D" parent="Districts/Patchmarket" groups=["camera_occluder"]]
+position = Vector3(80, 1.75, -90.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Patchmarket/CoffeeStallFacade"]
+mesh = SubResource("BoxMesh_63")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Patchmarket/CoffeeStallFacade"]
+shape = SubResource("BoxShape3D_64")
+
+[node name="Shutter" type="MeshInstance3D" parent="Districts/Patchmarket/CoffeeStallFacade"]
+position = Vector3(0, -0.35, 2.06)
+mesh = SubResource("BoxMesh_65")
+
+[node name="Sign" type="Label3D" parent="Districts/Patchmarket/CoffeeStallFacade"]
+position = Vector3(0, 1.65, 2.15)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.7137, 0.7843, 0.8, 1)
+text = "COFFEE STALL / CLOSED"
+
+[node name="KilnOffice" type="Area3D" parent="Districts/Glassworks" node_paths=PackedStringArray("prompt")]
+unique_name_in_owner = true
+position = Vector3(81.4275, 0, -203.4845)
+rotation_degrees = Vector3(0, 49.7636, 0)
+collision_layer = 0
+monitorable = false
+script = ExtResource("5")
+prompt = NodePath("Prompt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Glassworks/KilnOffice"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("BoxShape3D_71")
+
+[node name="Prompt" type="Label3D" parent="Districts/Glassworks/KilnOffice"]
+position = Vector3(0, 2.6, 0)
+billboard = 1
+pixel_size = 0.012
+font_size = 32
+outline_size = 10
+modulate = Color(0.9569, 0.9412, 0.8863, 1)
+text = "E  Kiln Office / Leona Valli"
+
+[node name="CoatShop" type="Area3D" parent="Districts/Glassworks" node_paths=PackedStringArray("prompt")]
+unique_name_in_owner = true
+position = Vector3(108, 0, -193.75)
+rotation_degrees = Vector3(0, 0, 0)
+collision_layer = 0
+monitorable = false
+script = ExtResource("5")
+prompt = NodePath("Prompt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Glassworks/CoatShop"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("BoxShape3D_71")
+
+[node name="Prompt" type="Label3D" parent="Districts/Glassworks/CoatShop"]
+position = Vector3(0, 2.6, 0)
+billboard = 1
+pixel_size = 0.012
+font_size = 32
+outline_size = 10
+modulate = Color(0.9569, 0.9412, 0.8863, 1)
+text = "E  Margin Coat shop"
+
+[node name="KilnStack" type="StaticBody3D" parent="Districts/Glassworks" groups=["camera_occluder"]]
+position = Vector3(60, 11, -193)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Glassworks/KilnStack"]
+mesh = SubResource("CylinderMesh_73")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Glassworks/KilnStack"]
+shape = SubResource("CylinderShape3D_74")
+
+[node name="RelayMast" type="Node3D" parent="Districts/SignalHill"]
+position = Vector3(263, 0, -205)
+
+[node name="Mast" type="StaticBody3D" parent="Districts/SignalHill/RelayMast" groups=["camera_occluder"]]
+position = Vector3(0, 15, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/SignalHill/RelayMast/Mast"]
+mesh = SubResource("BoxMesh_75")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/SignalHill/RelayMast/Mast"]
+shape = SubResource("BoxShape3D_76")
+
+[node name="Crossbar" type="MeshInstance3D" parent="Districts/SignalHill/RelayMast"]
+position = Vector3(0, 26, 0)
+mesh = SubResource("BoxMesh_77")
+
+[node name="GantryCrane" type="Node3D" parent="Districts/Switchyard"]
+position = Vector3(294, 0, -139)
+
+[node name="LegWest" type="StaticBody3D" parent="Districts/Switchyard/GantryCrane" groups=["camera_occluder"]]
+position = Vector3(-8, 8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Switchyard/GantryCrane/LegWest"]
+mesh = SubResource("BoxMesh_78")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Switchyard/GantryCrane/LegWest"]
+shape = SubResource("BoxShape3D_79")
+
+[node name="LegEast" type="StaticBody3D" parent="Districts/Switchyard/GantryCrane" groups=["camera_occluder"]]
+position = Vector3(8, 8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Switchyard/GantryCrane/LegEast"]
+mesh = SubResource("BoxMesh_78")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Switchyard/GantryCrane/LegEast"]
+shape = SubResource("BoxShape3D_79")
+
+[node name="Beam" type="StaticBody3D" parent="Districts/Switchyard/GantryCrane" groups=["camera_occluder"]]
+position = Vector3(0, 16.75, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Switchyard/GantryCrane/Beam"]
+mesh = SubResource("BoxMesh_80")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Switchyard/GantryCrane/Beam"]
+shape = SubResource("BoxShape3D_81")
+
+[node name="LanternArch" type="Node3D" parent="Districts/LanternCourt"]
+position = Vector3(254, 0, -27)
+
+[node name="PillarWest" type="StaticBody3D" parent="Districts/LanternCourt/LanternArch" groups=["camera_occluder"]]
+position = Vector3(-4, 3.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/LanternCourt/LanternArch/PillarWest"]
+mesh = SubResource("BoxMesh_82")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/LanternCourt/LanternArch/PillarWest"]
+shape = SubResource("BoxShape3D_83")
+
+[node name="PillarEast" type="StaticBody3D" parent="Districts/LanternCourt/LanternArch" groups=["camera_occluder"]]
+position = Vector3(4, 3.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/LanternCourt/LanternArch/PillarEast"]
+mesh = SubResource("BoxMesh_82")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/LanternCourt/LanternArch/PillarEast"]
+shape = SubResource("BoxShape3D_83")
+
+[node name="Lintel" type="StaticBody3D" parent="Districts/LanternCourt/LanternArch" groups=["camera_occluder"]]
+position = Vector3(0, 7.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/LanternCourt/LanternArch/Lintel"]
+mesh = SubResource("BoxMesh_84")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/LanternCourt/LanternArch/Lintel"]
+shape = SubResource("BoxShape3D_85")
+
+[node name="Lantern1" type="MeshInstance3D" parent="Districts/LanternCourt/LanternArch"]
+position = Vector3(-2.5, 6.4, 0)
+mesh = SubResource("BoxMesh_87")
+
+[node name="Lantern2" type="MeshInstance3D" parent="Districts/LanternCourt/LanternArch"]
+position = Vector3(0, 6.4, 0)
+mesh = SubResource("BoxMesh_87")
+
+[node name="Lantern3" type="MeshInstance3D" parent="Districts/LanternCourt/LanternArch"]
+position = Vector3(2.5, 6.4, 0)
+mesh = SubResource("BoxMesh_87")
+
+[node name="PatchworkCanopy" type="Node3D" parent="Districts/Patchmarket"]
+position = Vector3(24, 0, -102)
+
+[node name="Pole1" type="StaticBody3D" parent="Districts/Patchmarket/PatchworkCanopy" groups=["camera_occluder"]]
+position = Vector3(-6, 2.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole1"]
+mesh = SubResource("BoxMesh_88")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole1"]
+shape = SubResource("BoxShape3D_89")
+
+[node name="Pole2" type="StaticBody3D" parent="Districts/Patchmarket/PatchworkCanopy" groups=["camera_occluder"]]
+position = Vector3(6, 2.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole2"]
+mesh = SubResource("BoxMesh_88")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole2"]
+shape = SubResource("BoxShape3D_89")
+
+[node name="Pole3" type="StaticBody3D" parent="Districts/Patchmarket/PatchworkCanopy" groups=["camera_occluder"]]
+position = Vector3(-6, 2.5, 4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole3"]
+mesh = SubResource("BoxMesh_88")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole3"]
+shape = SubResource("BoxShape3D_89")
+
+[node name="Pole4" type="StaticBody3D" parent="Districts/Patchmarket/PatchworkCanopy" groups=["camera_occluder"]]
+position = Vector3(6, 2.5, 4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole4"]
+mesh = SubResource("BoxMesh_88")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Districts/Patchmarket/PatchworkCanopy/Pole4"]
+shape = SubResource("BoxShape3D_89")
+
+[node name="Panel1" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy"]
+position = Vector3(-4.5, 5.1, 0)
+mesh = SubResource("BoxMesh_90")
+
+[node name="Panel2" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy"]
+position = Vector3(-1.5, 5.1, 0)
+mesh = SubResource("BoxMesh_91")
+
+[node name="Panel3" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy"]
+position = Vector3(1.5, 5.1, 0)
+mesh = SubResource("BoxMesh_92")
+
+[node name="Panel4" type="MeshInstance3D" parent="Districts/Patchmarket/PatchworkCanopy"]
+position = Vector3(4.5, 5.1, 0)
+mesh = SubResource("BoxMesh_93")
+
+[node name="SlayerDesk" type="Node3D" parent="."]
+position = Vector3(160, 0, -120)
+
+[node name="Plaza" type="MeshInstance3D" parent="SlayerDesk"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("BoxMesh_95")
+
+[node name="Desk" type="StaticBody3D" parent="SlayerDesk" groups=["camera_occluder"]]
+position = Vector3(-7, 0.55, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="SlayerDesk/Desk"]
+mesh = SubResource("BoxMesh_96")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SlayerDesk/Desk"]
+shape = SubResource("BoxShape3D_97")
+
+[node name="ContractBoard" type="StaticBody3D" parent="SlayerDesk" groups=["camera_occluder"]]
+position = Vector3(-7, 1.75, -8.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="SlayerDesk/ContractBoard"]
+mesh = SubResource("BoxMesh_99")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SlayerDesk/ContractBoard"]
+shape = SubResource("BoxShape3D_100")
+
+[node name="Sign" type="Label3D" parent="SlayerDesk"]
+position = Vector3(-7, 3, -8.4)
+pixel_size = 0.01
+font_size = 40
+outline_size = 10
+modulate = Color(0.9451, 0.8196, 0.6078, 1)
+text = "SLAYER DESK / CONTRACT BOARD"
+
+[node name="SignPost" type="StaticBody3D" parent="SlayerDesk" groups=["camera_occluder"]]
+position = Vector3(5, 1.5, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="SlayerDesk/SignPost"]
+mesh = SubResource("BoxMesh_101")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SlayerDesk/SignPost"]
+shape = SubResource("BoxShape3D_102")
+
+[node name="GateSign" type="Label3D" parent="SlayerDesk"]
+position = Vector3(5, 2.7, 5)
+billboard = 1
+pixel_size = 0.006
+font_size = 32
+outline_size = 10
+modulate = Color(0.9569, 0.9412, 0.8863, 1)
+text = "SOUTH: D1 CANAL GATE"
+
+[node name="LeonaSign" type="Label3D" parent="SlayerDesk"]
+position = Vector3(5, 2.2, 5)
+billboard = 1
+pixel_size = 0.006
+font_size = 32
+outline_size = 10
+modulate = Color(0.9059, 0.6784, 0.4902, 1)
+text = "NORTHWEST: KILN OFFICE / LEONA VALLI"
+
+[node name="DeskSpawn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(160, 0, -116)
+
+[node name="CanalGateArch" type="Node3D" parent="."]
+position = Vector3(160, 0, -30)
+
+[node name="PillarWest" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+position = Vector3(-2.75, 2.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/PillarWest"]
+mesh = SubResource("BoxMesh_103")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/PillarWest"]
+shape = SubResource("BoxShape3D_104")
+
+[node name="PillarEast" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+position = Vector3(2.75, 2.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/PillarEast"]
+mesh = SubResource("BoxMesh_103")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/PillarEast"]
+shape = SubResource("BoxShape3D_104")
+
+[node name="Lintel" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+position = Vector3(0, 5.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/Lintel"]
+mesh = SubResource("BoxMesh_105")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/Lintel"]
+shape = SubResource("BoxShape3D_106")
+
+[node name="Gate" type="MeshInstance3D" parent="CanalGateArch"]
+position = Vector3(0, 2.25, 0.3)
+mesh = SubResource("BoxMesh_108")
+
+[node name="Sign" type="Label3D" parent="CanalGateArch"]
+position = Vector3(0, 6.6, -0.6)
+pixel_size = 0.02
+font_size = 48
+outline_size = 10
+modulate = Color(0.9451, 0.8196, 0.6078, 1)
+text = "D1 CANAL GATE"
+
+[node name="CanalGate" type="Area3D" parent="." node_paths=PackedStringArray("prompt")]
+unique_name_in_owner = true
+position = Vector3(160, 0, -31.25)
+rotation_degrees = Vector3(0, 180, 0)
+collision_layer = 0
+monitorable = false
+script = ExtResource("5")
+prompt = NodePath("Prompt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGate"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("BoxShape3D_71")
+
+[node name="Prompt" type="Label3D" parent="CanalGate"]
+position = Vector3(0, 2.6, 0)
+billboard = 1
+pixel_size = 0.012
+font_size = 32
+outline_size = 10
+modulate = Color(0.9569, 0.9412, 0.8863, 1)
+text = "E  Enter Canal Gate"
+
+[node name="GateReturn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(160, 0, -36)
+
+[node name="WatchLamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="StaticBody3D" parent="WatchLamps"]
+position = Vector3(163.5, 1.5, -45)
+
+[node name="Mesh" type="MeshInstance3D" parent="WatchLamps/Lamp1"]
+mesh = SubResource("BoxMesh_101")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WatchLamps/Lamp1"]
+shape = SubResource("BoxShape3D_102")
+
+[node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp1"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("BoxMesh_109")
+
+[node name="Lamp2" type="StaticBody3D" parent="WatchLamps"]
+position = Vector3(156.5, 1.5, -65)
+
+[node name="Mesh" type="MeshInstance3D" parent="WatchLamps/Lamp2"]
+mesh = SubResource("BoxMesh_101")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WatchLamps/Lamp2"]
+shape = SubResource("BoxShape3D_102")
+
+[node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp2"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("BoxMesh_109")
+
+[node name="Lamp3" type="StaticBody3D" parent="WatchLamps"]
+position = Vector3(163.5, 1.5, -85)
+
+[node name="Mesh" type="MeshInstance3D" parent="WatchLamps/Lamp3"]
+mesh = SubResource("BoxMesh_101")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WatchLamps/Lamp3"]
+shape = SubResource("BoxShape3D_102")
+
+[node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp3"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("BoxMesh_109")
+
+[node name="Lamp4" type="StaticBody3D" parent="WatchLamps"]
+position = Vector3(156.5, 1.5, -105)
+
+[node name="Mesh" type="MeshInstance3D" parent="WatchLamps/Lamp4"]
+mesh = SubResource("BoxMesh_101")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WatchLamps/Lamp4"]
+shape = SubResource("BoxShape3D_102")
+
+[node name="Light" type="MeshInstance3D" parent="WatchLamps/Lamp4"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("BoxMesh_109")
+
+[node name="Player" parent="." instance=ExtResource("4")]
+unique_name_in_owner = true
+position = Vector3(160, 0, -116)
 
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("3")
@@ -13,17 +1296,9 @@ script = ExtResource("3")
 [node name="Title" type="Label" parent="UI"]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 320.0
+offset_right = 360.0
 offset_bottom = 44.0
-text = "Market / scaffold"
-
-[node name="Enter" type="Button" parent="UI"]
-offset_left = 24.0
-offset_top = 52.0
-offset_right = 176.0
-offset_bottom = 84.0
-unique_name_in_owner = true
-text = "Enter Dungeon"
+text = "Market / Breakwater Ward    E / A: interact"
 
 [node name="PersuasionSpinner" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true
@@ -35,13 +1310,17 @@ offset_bottom = 144.0
 [node name="Progress" type="Label" parent="UI"]
 unique_name_in_owner = true
 offset_left = 24.0
-offset_top = 96.0
+offset_top = 52.0
 offset_right = 360.0
 
 [node name="Recap" type="Label" parent="UI"]
 unique_name_in_owner = true
 offset_left = 24.0
-offset_top = 124.0
+offset_top = 80.0
 offset_right = 360.0
 
-[connection signal="pressed" from="UI/Enter" to="." method="_on_enter_pressed"]
+[node name="Status" type="Label" parent="UI"]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 300.0
+offset_right = 616.0
