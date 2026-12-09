@@ -5,6 +5,7 @@ extends CharacterBody3D
 @export var state_machine: StateMachine
 @export var sword: Hitbox
 @export var health: HealthComponent
+@export var movement_bounds: Rect2
 
 var _attack_pending: bool = false
 
@@ -22,6 +23,9 @@ func _physics_process(_delta: float) -> void:
 	)
 	velocity = Vector3(movement.x, 0.0, movement.y) * walk_speed
 	move_and_slide()
+	if movement_bounds.has_area():
+		position.x = clampf(position.x, movement_bounds.position.x, movement_bounds.end.x)
+		position.z = clampf(position.z, movement_bounds.position.y, movement_bounds.end.y)
 	if state_machine != null:
 		var moving: bool = movement != Vector2.ZERO
 		state_machine.transition(&"move" if moving else &"idle")
