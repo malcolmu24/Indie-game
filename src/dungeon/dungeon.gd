@@ -148,16 +148,18 @@ func _on_mob_defeated(tags: Array[StringName], room_id: int) -> void:
 
 
 func _update_status() -> void:
+	var seed_line: String = "Seed: %d\n" % run_seed() if _config != null else ""
 	if _player.health.current == 0:
-		_status.text = "Defeated. Run rewards lost.\nE / A: Return to the Market"
+		_status.text = seed_line + "Defeated. Run rewards lost.\nE / A: Return to the Market"
 		return
 	var objective: String = "Clear Room 1 to open extraction."
 	if _entrance_cleared:
 		objective = "Follow the green extraction sign or explore the two side rooms."
 		if _extraction_in_range:
 			objective = "E / A: Extract alive and bank rewards"
-	_status.text = "%s\nPending kills: %d   Rooms cleared: %d" % [objective, _kills, _cleared_rooms]
+	_status.text = (
+		"%s%s\nPending kills: %d   Rooms cleared: %d"
+		% [seed_line, objective, _kills, _cleared_rooms]
+	)
 	if _tracker.definition != null:
 		_status.text += "\nClear quota: %d / %d" % [_tracker.kills, _tracker.definition.kill_quota]
-	if _config != null:
-		_status.text += "\nSeed: %d" % _config.seed

@@ -74,6 +74,7 @@ func use_tonic() -> void:
 		return
 	_tonics -= 1
 	health.heal(TONIC_HEAL)
+	AudioManager.play_tonic_use()
 	tonics_changed.emit(_tonics)
 
 
