@@ -1,19 +1,20 @@
 # Demo test plan
 
-**Owner:** Grace Kim · **Target:** Steam / Windows x64 (pending Malcolm's engine approval) · **Release candidate:** Jan 5, 2027
+**Owner:** Grace Kim · **Target:** Public Steam demo Jan 9, 2027 (Windows x64) · **Fallback:** Internal Windows x64 build · **Release candidate:** Jan 5
 
-**Scope:** The three-room dungeon and Leona's arc in the [demo plan](demo-plan.md) and [Ava's demo GDD](https://github.com/malcolmu24/Indie-game/pull/11). Test Jun only if he makes the Dec 24 freeze.
+**Scope:** The three-room dungeon and Leona's arc in the [demo plan](demo-plan.md) and [Ava's demo GDD](https://github.com/malcolmu24/Indie-game/pull/11). Test Jun only if he makes the Dec 24 freeze. The demo shop is clothing only; cars are confirmed post-demo.
 
 ## Approach and system checks
 
 Run deterministic gameplay checks on each integrated build where fixtures are available, then replay the full loop in the packaged Windows build. Use fixed seeds or forced outcomes to reproduce failures and unseeded runs to check normal play.
 
-### Build and delivery checks — pending Malcolm's engine approval
+### Build and delivery checks
 
-- **Stack:** Godot 4 (pinned stable 4.x), statically typed GDScript, Windows x64.
+- **Approved stack:** Godot 4 (pinned stable 4.x), statically typed GDScript, Windows x64.
+- **Week 1 dependency:** Marcus's scaffold PR (CI, folder layout and autoloads) is in progress. By the Dec 15 milestone, verify the per-PR gates and the Windows x64 artifact on merge to `main`.
 - **Every PR:** Require GitHub Actions checks for headless import, `gdlint` / `gdformat`, gdUnit4 tests, data validation, and a Windows x64 export smoke build.
 - **Nightly QA:** Every merge to `main` produces a Windows x64 build artifact. Run the packaged-build smoke test on each artifact and record the source commit and artifact ID.
-- **Steam candidate:** With GodotSteam, a `demo-v*` tag uploads the candidate to the demo App ID's beta branch. QA verifies the tagged build from Steam; promote that beta build manually only after sign-off.
+- **Steam candidate:** With GodotSteam, a `demo-v*` tag uploads the candidate to the demo App ID's beta branch. The App ID is pending from Marcus. Grace verifies the tagged build from Steam; Marcus promotes it manually only after sign-off and public-release approval.
 
 | Area | Checks and expected result | Owner |
 | --- | --- | --- |
@@ -53,4 +54,6 @@ Log build ID, severity, owner, repro steps/seed, expected vs. actual, and eviden
 ## Release gates
 
 - **Enter release-candidate testing:** Scope locked; all must-ship systems present; exact Windows x64 artifact and install instructions available; reference machine confirmed; smoke passes and fixtures cover unlock, reputation and spinner outcomes. For a public candidate, confirm access to the Steam demo beta branch.
-- **Exit / go:** Smoke and all must-ship checks pass on the exact release candidate, including clean install and minimum-path timing; performance meets the agreed targets; zero open Sev 1 or Sev 2 defects. Default to handoff of the tested Windows x64 artifact for internal play. For public release, verify the tagged Steam beta build and confirm Malcolm's release approval and Steam timing/review requirements before manual promotion. Document remaining Sev 3/4 defects and any scope cuts. Grace records the tested build and evidence and issues the go/no-go recommendation; Marcus confirms delivery readiness and Ava confirms creative acceptance.
+- **Exit / go (Jan 5):** Smoke and all must-ship checks pass on the exact release candidate, including clean install and minimum-path timing; performance meets the agreed targets; zero open Sev 1 or Sev 2 defects. Document remaining Sev 3/4 defects and any scope cuts. Grace records the tested build and evidence and issues the go/no-go recommendation; Marcus confirms delivery readiness and Ava confirms creative acceptance.
+- **Steam readiness:** The $100 fee was paid Dec 9 around 2 p.m. ET; the 30-day wait is expected to end ~Jan 8 (approx.). At the Dec 15 checkpoint, Grace checks feasibility with Marcus. Marcus reports the App ID when it arrives and then drafts the store page with Dante (copy) and Kai (capsule art). For Jan 9, verify the **Coming Soon** page goes live by ~Dec 26 (approx.) with a full two weeks of visibility, and confirm Marcus submits the build for review ~Dec 30–Jan 2 (approx.), allowing several business days and accounting for holiday delays.
+- **Public vs. internal (Jan 5):** Grace makes the go/no-go recommendation using QA evidence and Steam status from Marcus. If Steam gates slip and Jan 9 is no longer viable, hand off the tested internal Windows x64 artifact. Before manually promoting on the Jan 9 target, Marcus must confirm the wait has ended, build review has passed, the page has been visible for two weeks, the tagged beta build passed QA, and Malcolm approved public release. If any gate slips after Jan 5, use the internal fallback.
