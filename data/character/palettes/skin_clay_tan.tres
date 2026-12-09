@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "skin_clay_tan"
+display_name = "Golden Ochre"
+category = &"skin_tone"
+outline_color = Color(0.176471, 0.113725, 0.086275, 1)
+shadow_color = Color(0.392157, 0.250980, 0.152941, 1)
+mid_color = Color(0.682353, 0.454902, 0.243137, 1)
+light_color = Color(0.956863, 0.768627, 0.415686, 1)
+accent_color = Color(0.839216, 0.607843, 0.313725, 1)

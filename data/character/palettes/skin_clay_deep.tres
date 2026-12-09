@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "skin_clay_deep"
+display_name = "Deep Umber"
+category = &"skin_tone"
+outline_color = Color(0.172549, 0.125490, 0.121569, 1)
+shadow_color = Color(0.282353, 0.192157, 0.176471, 1)
+mid_color = Color(0.388235, 0.258824, 0.223529, 1)
+light_color = Color(0.505882, 0.341176, 0.286275, 1)
+accent_color = Color(0.627451, 0.435294, 0.345098, 1)

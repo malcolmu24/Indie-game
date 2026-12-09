@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "palette_plum"
+display_name = "Lantern Plum"
+category = &"outfit_palette"
+outline_color = Color(0.149020, 0.094118, 0.188235, 1)
+shadow_color = Color(0.231373, 0.141176, 0.290196, 1)
+mid_color = Color(0.439216, 0.274510, 0.529412, 1)
+light_color = Color(0.678431, 0.462745, 0.749020, 1)
+accent_color = Color(0.956863, 0.768627, 0.415686, 1)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterAppearance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/character_appearance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+body_type = "body_balanced"
+skin_tone = "skin_clay_mid"
+head_id = "head_short_crop"
+face_preset = "face_steady"
+outerwear_id = "outer_courier_coat"
+legs_id = "legs_field_trousers"
+footwear_id = "foot_squared_boots"
+palette_id = "palette_slayer_default"
