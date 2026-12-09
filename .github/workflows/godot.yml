@@ -1,0 +1,47 @@
+name: Godot checks and Windows build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - id: godot
+        run: echo "version=$(tr -d '\r\n' < .godot-version)" >> "$GITHUB_OUTPUT"
+      - uses: chickensoft-games/setup-godot@v2.4.3
+        with:
+          version: ${{ steps.godot.outputs.version }}
+          use-dotnet: false
+          include-templates: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r tools/requirements.txt
+      - run: bash tools/fetch-test-addon.sh
+      - run: godot --headless --import
+      - run: gdlint src tests tools
+      - run: gdformat --check src tests tools
+      - run: godot --headless -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode
+      - run: godot --headless -s tools/validate_data.gd
+      - name: Smoke-export Windows x64
+        run: |
+          mkdir -p build
+          godot --headless --export-release "Windows Desktop" build/MonsterSlayer.exe
+          test -s build/MonsterSlayer.exe
+          test -s build/MonsterSlayer.pck
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: monster-slayer-windows-${{ github.sha }}
+          path: build/
+          if-no-files-found: error

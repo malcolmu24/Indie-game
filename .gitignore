@@ -1,0 +1,6 @@
+.godot/
+build/
+builds/
+reports/
+addons/gdUnit4/
+*.tmp

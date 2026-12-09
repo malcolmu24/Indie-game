@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ContractDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/contracts/contract_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+contract_id = &"leona_clear"
+faction_id = &"margin_office"
+min_rank = 2
+kill_quota = 4
+gold_reward = 55
+xp_reward = 15
+reputation_reward = 20

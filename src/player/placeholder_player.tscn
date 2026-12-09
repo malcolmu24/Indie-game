@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/player/player.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/health_component.gd" id="2"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="3"]
+[ext_resource type="Script" path="res://src/core/damage_info.gd" id="4"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="Material"]
+albedo_color = Color(0.27, 0.71, 0.87, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh"]
+material = SubResource("Material")
+radius = 0.35
+height = 1.4
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.35
+height = 1.4
+
+[sub_resource type="SphereShape3D" id="Reach"]
+radius = 1.3
+
+[sub_resource type="Resource" id="Damage"]
+script = ExtResource("4")
+amount = 30
+
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("state_machine", "sword", "health")]
+motion_mode = 1
+script = ExtResource("1")
+state_machine = NodePath("StateMachine")
+sword = NodePath("Sword")
+health = NodePath("Health")
+
+[node name="Capsule" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.7, 0)
+mesh = SubResource("Mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("Body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Sword" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3")
+damage = SubResource("Damage")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sword"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("Reach")

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/persuasion/spinner.gd" id="1"]
+[ext_resource type="Resource" path="res://data/factions/leona_persuasion.tres" id="2"]
+[ext_resource type="Theme" path="res://assets/fonts/pixel_theme.tres" id="3"]
+
+[node name="PersuasionSpinner" type="Control"]
+offset_right = 230.0
+offset_bottom = 120.0
+theme = ExtResource("3")
+script = ExtResource("1")
+config = ExtResource("2")
+
+[node name="Odds" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 94.0
+offset_right = 228.0
+offset_bottom = 116.0
+text = ""
+unique_name_in_owner = true
+
+[node name="Outcome" type="Label" parent="."]
+offset_left = 125.0
+offset_top = 18.0
+offset_right = 228.0
+offset_bottom = 42.0
+text = "Leona: preview"
+unique_name_in_owner = true
+
+[node name="Spin" type="Button" parent="."]
+offset_left = 125.0
+offset_top = 49.0
+offset_right = 225.0
+offset_bottom = 76.0
+unique_name_in_owner = true
+text = "Spin"
+
+[connection signal="pressed" from="Spin" to="." method="_on_spin_pressed"]

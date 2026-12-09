@@ -1,0 +1,12 @@
+name: Steam deploy (not enabled)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  approval-required:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Not deploying. The real demo App ID, Steamworks setup, and release approval are required."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MobDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/mobs/mob_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/mobs/placeholder_mob.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+mob_id = &"brute"
+scene = ExtResource("2")
+max_health = 90
+placeholder_color = Color(0.68, 0.36, 0.28, 1)
