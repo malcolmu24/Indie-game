@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 fixture_id = &"all_brute_run"
-description = "Verified seed 31: 6/6 brutes across rooms 1-3 with Leona Clear active"
+description = "Verified seed 24270: six trolls (formerly brutes) with Leona Clear active"
 xp = 40
 gold = 25
 reputation = Dictionary[String, int]({
@@ -14,4 +14,4 @@ reputation = Dictionary[String, int]({
 })
 fresh_proof = Dictionary[String, int]({})
 active_contract = ExtResource("2")
-run_seed = 31
+run_seed = 24270

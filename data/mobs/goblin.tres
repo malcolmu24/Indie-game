@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MobDef" format=3]
+
+[ext_resource type="Script" path="res://src/mobs/mob_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/mobs/placeholder_mob.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+mob_id = &"goblin"
+scene = ExtResource("2")
+max_health = 60
+tags = Array[StringName]([&"goblin"])
+chase_speed = 4.6
+attack_damage = 14
+attack_reach = 1.04
+windup_seconds = 0.29
+recovery_seconds = 0.85
+lunge_speed = 6.8
+movement = 5

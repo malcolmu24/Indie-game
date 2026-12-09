@@ -18,6 +18,8 @@ var _aim: Vector3
 var _struck: bool
 var _hit: DamageInfo = DamageInfo.new()
 var _material: StandardMaterial3D
+var _visual: CreatureVisual
+var _elapsed: float
 
 
 func _ready() -> void:
@@ -26,7 +28,18 @@ func _ready() -> void:
 		health.current = definition.max_health
 		health.depleted.connect(_on_depleted)
 		_hit.amount = definition.attack_damage
-		if capsule != null:
+		if definition.movement != MobDef.Movement.DIRECT:
+			_visual = CreatureVisual.new()
+			_visual.build(definition.movement)
+			add_child(_visual)
+			var hurtbox := get_node_or_null("Hurtbox") as Hurtbox
+			if hurtbox != null:
+				var fallback := hurtbox.get_node("CollisionShape3D") as CollisionShape3D
+				fallback.disabled = true
+				_visual.build_hurt_shapes(hurtbox)
+			if capsule != null:
+				capsule.hide()
+		elif capsule != null:
 			_material = StandardMaterial3D.new()
 			_material.albedo_color = definition.placeholder_color
 			capsule.material_override = _material
@@ -35,6 +48,16 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_elapsed += delta
+	var speed: float = velocity.length()
+	velocity = Vector3.ZERO
+	_update_combat(delta)
+	if _visual != null:
+		_visual.pose(_phase, _elapsed, speed / definition.chase_speed)
+		_visual.update_hurt_shapes()
+
+
+func _update_combat(delta: float) -> void:
 	if target == null or health.current <= 0 or target.health.current <= 0:
 		return
 	var offset: Vector3 = (target.global_position - global_position).slide(Vector3.UP)
@@ -43,11 +66,18 @@ func _physics_process(delta: float) -> void:
 		Phase.CHASE:
 			if not _in_room(target.global_position):
 				return
-			if offset.length() <= definition.attack_reach + definition.lunge_speed * 0.1:
+			if _visual != null and not offset.is_zero_approx():
+				_visual.rotation.y = atan2(-offset.x, -offset.z)
+			var clear_path: bool = _has_clear_strike()
+			if (
+				offset.length() <= definition.attack_reach + definition.lunge_speed * 0.1
+				and clear_path
+			):
 				_aim = offset.normalized()
 				_set_phase(Phase.WINDUP, definition.windup_seconds)
 			else:
-				_advance(_chase_heading(offset) * definition.chase_speed, delta)
+				var heading: Vector3 = _chase_heading(offset)
+				_advance(_approach_velocity(heading, clear_path), delta)
 		Phase.WINDUP:
 			if _time_left <= 0.0:
 				_struck = false
@@ -67,8 +97,36 @@ func _physics_process(delta: float) -> void:
 			if _time_left <= 0.0:
 				_set_phase(Phase.RECOVERY, definition.recovery_seconds)
 		Phase.RECOVERY:
+			if (
+				definition.movement == MobDef.Movement.SKIRMISH
+				and _time_left > definition.recovery_seconds * 0.45
+			):
+				_advance(-_aim * definition.chase_speed, delta)
 			if _time_left <= 0.0:
 				_set_phase(Phase.CHASE, 0.0)
+
+
+func _approach_velocity(offset: Vector3, allow_lateral: bool = true) -> Vector3:
+	var forward: Vector3 = offset.normalized()
+	var side: Vector3 = forward.cross(Vector3.UP)
+	var lateral: float = 0.0
+	var pace: float = 1.0
+	match definition.movement:
+		MobDef.Movement.POUNCE:
+			lateral = 0.82 * sin(_elapsed * 7.0)
+		MobDef.Movement.SHAMBLE:
+			pace = 0.77 + 0.23 * sin(_elapsed * 8.0)
+			lateral = 0.16 * sin(_elapsed * 4.0)
+		MobDef.Movement.STRAFE:
+			lateral = 0.88 if sin(_elapsed * 2.4) >= 0.0 else -0.88
+		MobDef.Movement.SCURRY:
+			lateral = 0.95 * sin(_elapsed * 17.0)
+			pace = 0.75 + 0.25 * sin(_elapsed * 13.0)
+		MobDef.Movement.STOMP:
+			pace = 0.7 + 0.3 * cos(_elapsed * 5.0)
+	if not allow_lateral:
+		lateral = 0.0
+	return (forward * (1.0 - absf(lateral) * 0.6) + side * lateral) * pace * definition.chase_speed
 
 
 func _advance(heading: Vector3, delta: float) -> void:

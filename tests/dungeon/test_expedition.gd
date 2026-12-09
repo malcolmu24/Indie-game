@@ -117,7 +117,9 @@ func test_mobs_can_reach_the_back_of_both_side_rooms() -> void:
 		await _move_to(room.to_global(SIDE_ROOM_BACK))
 		assert_bool(_player.is_on_floor()).is_true()
 		var hp: int = _player.health.current
-		for frame: int in range(100):
+		for frame: int in range(180):
+			if _player.health.current < hp:
+				break
 			await get_tree().physics_frame
 		assert_int(_player.health.current).is_less(hp)
 		_kill_encounter()

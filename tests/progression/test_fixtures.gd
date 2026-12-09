@@ -41,8 +41,8 @@ func test_low_and_high_reputation_fixtures_drive_spinner_odds() -> void:
 
 func test_all_skitter_and_all_brute_fixtures_complete_clear_contract() -> void:
 	for case: Dictionary in [
-		{"fixture": &"all_skitter_run", "mob_id": &"skitter"},
-		{"fixture": &"all_brute_run", "mob_id": &"brute"},
+		{"fixture": &"all_skitter_run", "mob_id": &"spider"},
+		{"fixture": &"all_brute_run", "mob_id": &"troll"},
 	]:
 		assert_bool(FixtureLoader.apply_by_id(case["fixture"])).is_true()
 		assert_object(GameState.active_contract).is_not_null()
@@ -97,8 +97,9 @@ func test_fixture_session_does_not_overwrite_player_save() -> void:
 
 func test_cleared_hub_seed_input_resets_forced_run_seed() -> void:
 	var hub_script: Script = load("res://src/ui/hub.gd")
+	const FIXTURE: ProgressionFixture = preload("res://data/fixtures/all_skitter_run.tres")
 	assert_bool(FixtureLoader.apply_by_id(&"all_skitter_run")).is_true()
-	assert_int(GameState.forced_run_seed).is_equal(26)
+	assert_int(GameState.forced_run_seed).is_equal(FIXTURE.run_seed)
 	assert_int(hub_script.call("resolve_seed_input", "77")).is_equal(77)
 	assert_int(hub_script.call("resolve_seed_input", "   ")).is_equal(-1)
 	assert_int(GameState.forced_run_seed).is_equal(-1)

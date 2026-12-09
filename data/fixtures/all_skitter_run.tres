@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 fixture_id = &"all_skitter_run"
-description = "Verified seed 26: 6/6 skitters across rooms 1-3 with Leona Clear active"
+description = "Verified seed 11632: six spiders (formerly skitters) with Leona Clear active"
 xp = 40
 gold = 25
 reputation = Dictionary[String, int]({
@@ -14,4 +14,4 @@ reputation = Dictionary[String, int]({
 })
 fresh_proof = Dictionary[String, int]({})
 active_contract = ExtResource("2")
-run_seed = 26
+run_seed = 11632

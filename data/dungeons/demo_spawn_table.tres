@@ -1,10 +1,14 @@
-[gd_resource type="Resource" script_class="SpawnTable" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpawnTable" format=3]
 
 [ext_resource type="Script" path="res://src/dungeon/spawn_table.gd" id="1"]
 [ext_resource type="Script" path="res://src/mobs/mob_def.gd" id="2"]
-[ext_resource type="Resource" path="res://data/mobs/skitter.tres" id="3"]
-[ext_resource type="Resource" path="res://data/mobs/brute.tres" id="4"]
+[ext_resource type="Resource" path="res://data/mobs/spider.tres" id="3"]
+[ext_resource type="Resource" path="res://data/mobs/zombie.tres" id="4"]
+[ext_resource type="Resource" path="res://data/mobs/skeleton.tres" id="5"]
+[ext_resource type="Resource" path="res://data/mobs/rat.tres" id="6"]
+[ext_resource type="Resource" path="res://data/mobs/goblin.tres" id="7"]
+[ext_resource type="Resource" path="res://data/mobs/troll.tres" id="8"]
 
 [resource]
 script = ExtResource("1")
-mobs = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+mobs = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
