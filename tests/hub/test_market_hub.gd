@@ -55,6 +55,22 @@ func test_canal_gate_needs_the_player_in_range_and_requests_one_run() -> void:
 	assert_int(seeds.size()).is_equal(1)
 
 
+func test_seed_field_keeps_digits_and_releases_focus_at_the_gate() -> void:
+	var hub: MarketHub = _make("")
+	hub.auto_route = false
+	var seeds: Array[int] = []
+	hub.dungeon_requested.connect(seeds.append)
+	var field: LineEdit = hub.get_node("%SeedInput") as LineEdit
+	field.grab_focus()
+	field.text_changed.emit("12wasd3")
+	assert_str(field.text).is_equal("123")
+	var gate: PlayerInteractable = hub.get_node("%CanalGate") as PlayerInteractable
+	await _walk_to(hub, gate)
+	assert_bool(field.has_focus()).is_false()
+	_press(gate)
+	assert_array(seeds).is_equal([123])
+
+
 func test_glassworks_fronts_emit_their_hooks() -> void:
 	var hub: MarketHub = _make("")
 	var opened: Array[String] = []

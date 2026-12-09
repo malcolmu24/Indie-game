@@ -37,6 +37,10 @@ func _ready() -> void:
 		_seed_input.text = str(GameState.forced_run_seed)
 	var arrival: Marker3D = %DeskSpawn if run_recap.is_empty() else %GateReturn
 	_player.global_transform = arrival.global_transform
+	_seed_input.text_changed.connect(_on_seed_text_changed)
+	_seed_input.text_submitted.connect(_seed_input.release_focus.unbind(1))
+	for front: PlayerInteractable in [%CanalGate, %KilnOffice, %CoatShop]:
+		front.player_in_range_changed.connect(_on_player_in_range_changed)
 	%CanalGate.interacted.connect(_on_canal_gate_interacted)
 	%KilnOffice.interacted.connect(_on_kiln_office_interacted)
 	%CoatShop.interacted.connect(_on_coat_shop_interacted)
@@ -48,6 +52,22 @@ func requested_seed() -> int:
 	if seed_text.is_valid_int() and seed_text.to_int() >= 0:
 		return seed_text.to_int()
 	return -1
+
+
+func _on_seed_text_changed(text: String) -> void:
+	var digits: String = ""
+	for character: String in text:
+		if character.is_valid_int():
+			digits += character
+	if digits != text:
+		_seed_input.text = digits
+		_seed_input.caret_column = digits.length()
+
+
+## Hands `interact` back to the world once the player reaches a front.
+func _on_player_in_range_changed(in_range: bool) -> void:
+	if in_range:
+		_seed_input.release_focus()
 
 
 func _on_canal_gate_interacted(_actor: Node3D) -> void:
