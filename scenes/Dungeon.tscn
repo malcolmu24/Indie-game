@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="2"]
 [ext_resource type="Script" path="res://src/ui/pixel_grid_canvas.gd" id="3"]
 [ext_resource type="PackedScene" path="res://src/player/placeholder_player.tscn" id="4"]
+[ext_resource type="Script" path="res://src/ui/combat_feedback.gd" id="5"]
+[ext_resource type="Theme" path="res://assets/fonts/pixel_theme.tres" id="6"]
 
 [sub_resource type="StandardMaterial3D" id="FloorMaterial"]
 albedo_color = Color(0.19, 0.21, 0.25, 1)
@@ -62,6 +64,13 @@ unique_name_in_owner = true
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("3")
 
+[node name="CombatFeedback" type="Control" parent="UI"]
+unique_name_in_owner = true
+mouse_filter = 2
+texture_filter = 1
+theme = ExtResource("6")
+script = ExtResource("5")
+
 [node name="RunPanel" type="VBoxContainer" parent="UI"]
 offset_left = 24.0
 offset_top = 24.0
@@ -73,7 +82,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 text = "Dungeon / scaffold
 Move: WASD / left stick   Orbit: right drag / right stick
-Dodge: Space / B"
+Attack: F / X   Dodge: Space / B   Tonic: Q / Y"
 unique_name_in_owner = true
 
 [node name="Actions" type="HBoxContainer" parent="UI/RunPanel"]
@@ -93,8 +102,13 @@ custom_minimum_size = Vector2(112, 24)
 unique_name_in_owner = true
 text = "Extract alive"
 
+[node name="ReducedEffects" type="CheckButton" parent="UI/RunPanel/Actions"]
+layout_mode = 2
+text = "Reduced effects"
+
 [node name="HUD" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true
 
 [connection signal="pressed" from="UI/RunPanel/Actions/NextRoom" to="." method="_on_next_room_pressed"]
 [connection signal="pressed" from="UI/RunPanel/Actions/Extract" to="." method="_on_extract_pressed"]
+[connection signal="toggled" from="UI/RunPanel/Actions/ReducedEffects" to="." method="_on_reduced_effects_toggled"]

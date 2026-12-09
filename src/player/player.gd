@@ -26,6 +26,7 @@ var _previous_health: int
 var _locomotion_blend: float
 var _character: Node3D
 var _uses_attack_window: bool = false
+var _hit_stop_remaining: float = 0.0
 
 @onready var _visual: Node3D = $Visual
 @onready var _orbit: Node3D = $CameraOrbit
@@ -58,6 +59,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit_stop_remaining > 0.0:
+		_hit_stop_remaining = maxf(_hit_stop_remaining - delta, 0.0)
+		if _hit_stop_remaining == 0.0:
+			_character.process_mode = Node.PROCESS_MODE_INHERIT
 	_tick_dodge(delta)
 	if state_machine != null and state_machine.state == &"dead":
 		return
@@ -137,7 +142,13 @@ func _play_character_action(method: StringName) -> void:
 
 func _on_attack_hit_window(active: bool) -> void:
 	if active and sword != null:
-		sword.strike()
+		sword.strike(-_visual.global_basis.z)
+
+
+func pause_hit_animation() -> void:
+	if _uses_attack_window:
+		_hit_stop_remaining = 0.045
+		_character.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 
 
 func _on_health_changed(current: int, _maximum: int) -> void:
