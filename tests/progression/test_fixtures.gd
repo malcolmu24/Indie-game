@@ -66,3 +66,39 @@ func test_cmdline_fixture_and_seed_override() -> void:
 	assert_str(String(GameState.active_fixture_id)).is_equal("high_reputation")
 	assert_int(GameState.reputation_for(LEONA_FACTION.faction_id)).is_equal(100)
 	assert_int(GameState.resolve_run_seed()).is_equal(999)
+
+
+func test_fixture_session_does_not_overwrite_player_save() -> void:
+	var save_path: String = ProjectSettings.globalize_path(SaveManager.PATH)
+	var had_existing: bool = FileAccess.file_exists(SaveManager.PATH)
+	var previous_contents: String = (
+		FileAccess.get_file_as_string(SaveManager.PATH) if had_existing else ""
+	)
+	GameState.xp = 12
+	GameState.gold = 34
+	assert_int(SaveManager.save_game()).is_equal(OK)
+
+	assert_bool(FixtureLoader.apply_by_id(&"high_reputation")).is_true()
+	assert_int(SaveManager.save_game()).is_equal(OK)
+	assert_int(SaveManager.save_to_path(SaveManager.PATH)).is_equal(OK)
+
+	GameState.reset_state()
+	assert_int(SaveManager.load_game()).is_equal(OK)
+	assert_int(GameState.xp).is_equal(12)
+	assert_int(GameState.gold).is_equal(34)
+
+	if had_existing:
+		var restore: FileAccess = FileAccess.open(SaveManager.PATH, FileAccess.WRITE)
+		restore.store_string(previous_contents)
+		restore.close()
+	else:
+		DirAccess.remove_absolute(save_path)
+
+
+func test_cleared_hub_seed_input_resets_forced_run_seed() -> void:
+	var hub_script: Script = load("res://src/ui/hub.gd")
+	assert_bool(FixtureLoader.apply_by_id(&"all_skitter_run")).is_true()
+	assert_int(GameState.forced_run_seed).is_equal(26)
+	assert_int(hub_script.call("resolve_seed_input", "77")).is_equal(77)
+	assert_int(hub_script.call("resolve_seed_input", "   ")).is_equal(-1)
+	assert_int(GameState.forced_run_seed).is_equal(-1)
