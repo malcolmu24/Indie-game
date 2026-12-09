@@ -2,13 +2,21 @@
 
 Owner: Dante Wright (Narrative & Community). Dates follow Grace's demo plan ([PR #3](https://github.com/malcolmu24/Indie-game/pull/3)): feature freeze Dec 24, RC Jan 5, demo handoff Jan 8, demo live Jan 9.
 
-**Demo scope (playable):** 1 dungeon, 1 boss/faction, a rank-gated contract, the reputation-scaled persuasion spinner, a small clothing shop, bottom-middle HUD.
-**Teased only (full game):** the other 4 bosses, drivable cars, territory sim, mafia buyouts. Marketing never presents teased content as playable in the demo.
-Boss names, backstories and tone come from the narrative doc (`docs/narrative.md`, Ava + Dante). Placeholders here (`Boss 1..5`) get replaced once it lands.
+**Demo scope (playable):** 1 dungeon, Leona Valli and The Margin Office (Jun Takeda is a stretch goal, decided at the Dec 24 freeze), a rank-gated contract, the reputation-scaled persuasion spinner, a small clothing shop, bottom-middle HUD.
+**Teased only (full game):** Jun (unless he ships), Nadia, Rui, Tess, drivable cars, territory sim, mafia buyouts. Marketing never presents teased content as playable in the demo.
+Bosses come from `docs/narrative/narrative-premise-and-bosses.md` and Ava's demo GDD ([PR #11](https://github.com/malcolmu24/Indie-game/pull/11)). Countries are real origins and the groups are fictional. No national accents or stereotypes in any copy, voice or art.
+
+| Boss | Faction / origin | District → product | Hard to deal with | Marketing status |
+|---|---|---|---|---|
+| **Leona Valli** | The Margin Office / Italy | Switchyard Row → tailored outerwear | Precision (amber square) | **Playable in demo.** Face of every demo asset. |
+| **Jun Takeda** | First Shift / Japan | Glass Mile → neon signage and shop lamps | Pace (cyan bolt) | **Stretch.** Playable only if he passes the Dec 24 freeze; otherwise teased. |
+| Nadia El Mansouri | The A-Side / Morocco | Coda Court → portable radios | Focus (violet triangle) | Teased (full game). |
+| Rui Nascimento | The Switchback Club / Brazil | Spoke Terrace → performance tires | Adaptability (coral bent arrow) | Teased (full game). |
+| Tess Mercer | The Last Pour / Canada | Quay Locks → roasted coffee | Nerve (mint hourglass) | Teased (full game). |
 
 ## Positioning
 
-- **One-liner:** A 3D pixel-art monster slayer who fights through dungeons and sweet-talks five rival mafia bosses into trade contracts.
+- **One-liner:** A 3D pixel-art monster slayer who fights through the dungeons under Vesper Quay and sweet-talks five rival mafia bosses into trade contracts.
 - **Hook:** Combat earns you the right to talk; talking is where you win.
 - **Pillars to show in every asset:** dungeon combat, the persuasion spinner, five distinct bosses, gold spent on style (clothes in the demo; drivable cars teased).
 - **Tone (Ava):** stylish crime comedy, not grim. Charm and nerve win as much as swords. Each boss is hard to deal with in one clear, readable way. Every Steam line, Discord post and trailer beat is checked against this.
@@ -30,7 +38,7 @@ Boss names, backstories and tone come from the narrative doc (`docs/narrative.md
 
 ### Copy (drafts)
 - **Short description (≤300 chars):** "Slay monsters, survive the dungeon, and climb the Slayer Rank until five rival mafia bosses want you on their payroll. Then flatter, bluff and charm your way into their trade empires. Your sword gets you in the room; your nerve closes the deal."
-- **Long description sections:** Fight (random mob spawns, Slayer Rank) · Deal (contracts, reputation, the spinner) · Five Bosses (one line each naming the one way each boss is hard to deal with, from the narrative doc) · Live the Life (clothes now; drivable cars coming in the full game) · What's in the demo (the playable list above) vs. coming in the full game (the teased list).
+- **Long description sections:** Fight (random mob spawns, Slayer Rank) · Deal (contracts, reputation, the spinner) · Five Bosses (one line each: Leona wants precision, Jun wants pace, Nadia tests your focus, Rui tests adaptability, Tess tests your nerve; Leona marked "in the demo", the rest "full game") · Live the Life (clothes now; drivable cars coming in the full game) · What's in the demo (the playable list above) vs. coming in the full game (the teased list).
 - **Tags (pick ≤20, top 5 matter most):** Action, Pixel Graphics, Dungeon Crawler, Crime, Singleplayer, 3D, Roguelite (if runs reset), Character Customization, Driving, Comedy, Dark Humor, Stylized.
 
 ### Store assets (Kai, art; Sofia, captures)
@@ -45,7 +53,7 @@ Boss names, backstories and tone come from the narrative doc (`docs/narrative.md
 | Library logo | 1280 wide (transparent PNG) |
 | Screenshots | 5+ at 1920 × 1080, gameplay only |
 
-Capsule art: the slayer, sword on shoulder and grinning, facing five boss silhouettes with one readable trait each; bright and stylish, not grim; logo readable at small capsule size. Verify current sizes in Steamworks before export.
+Capsule art: the slayer, sword on shoulder and grinning, with Leona Valli in front (amber square motif) and the four rivals as silhouettes with one readable trait each; bright and stylish, not grim; logo readable at small capsule size. Verify current sizes in Steamworks before export.
 
 ## 2. Discord community
 
@@ -55,7 +63,7 @@ Capsule art: the slayer, sword on shoulder and grinning, facing five boss silhou
 - **Voice:** playful, witty crime-comedy; posts read like a smooth talker, not a grim dungeon crawler.
 - **Demo:** `#demo-feedback`, `#bug-reports` (template: build, steps, expected, actual), `#suggestions`.
 - **Voice:** one hangout channel, one stage channel for dev Q&As.
-- **Roles:** Dev Team, Moderator, Playtester, plus five faction roles (one per boss) chosen in `#welcome` — fans pick a side.
+- **Roles:** Dev Team, Moderator, Playtester, plus five faction roles chosen in `#welcome` (Margin Office, First Shift, A-Side, Switchback Club, Last Pour) — fans pick a side.
 
 ### Setup and moderation
 - Free tier, no paid bots. Use Discord's built-in onboarding, AutoMod and role selection.
@@ -64,7 +72,7 @@ Capsule art: the slayer, sword on shoulder and grinning, facing five boss silhou
 
 ### Content cadence
 - 2 devlog posts/week (Tue/Fri): rotating dev spotlights (art, audio, combat, a boss reveal).
-- Boss reveals: one boss per week leading to the demo (the demo's playable boss first, then the 4 full-game bosses as "coming later"), each built around their one difficult trait plus a line of dialogue, cross-posted to social.
+- Boss reveals: one boss per week leading to the demo (Leona first as the demo boss, then Jun as a "maybe in the demo" stretch tease until the freeze call, then Nadia, Rui and Tess as "coming in the full game"), each built around their one difficult trait plus a line of dialogue, cross-posted to social.
 - Demo week: daily feedback roundups, a stage Q&A with Ava and Marcus.
 - Permanent invite link goes on the Steam page, trailer description and social bios.
 
@@ -84,9 +92,9 @@ Capsule art: the slayer, sword on shoulder and grinning, facing five boss silhou
 | 0–5 s | Hook (demo) | Slayer cuts through a mob mid-dungeon. |
 | 5–15 s | Dungeon (demo) | Random spawns, HUD at bottom middle, escape with loot. |
 | 15–22 s | Rank up (demo) | Slayer Rank climbs; the rank-gated contract unlocks. |
-| 22–30 s | Your boss (demo) | The demo's playable boss: full intro, their one difficult trait, a comic line. |
-| 30–40 s | Rivals (teased) | The other 4 bosses as quick silhouette/key-art flashes, "Full game" tag on screen. |
-| 40–52 s | Persuasion (demo) | Against the playable boss: slayer's smooth line, spinner spins, colored section widens with reputation, lands. Boss reacts; deal struck. The comic peak. |
+| 22–30 s | Leona (demo) | Leona Valli's full intro: tea, paperwork, her precision shown as the narrower amber window, one dry line delivered like a subtotal. |
+| 30–40 s | Rivals (teased) | Jun, Nadia, Rui, Tess as quick key-art flashes with their trait symbol, "Full game" tag on screen. If Jun ships in the demo, his flash drops the tag and gets 2 s of gameplay. |
+| 40–52 s | Persuasion (demo) | Against Leona: slayer's smooth line, spinner spins, colored section widens with reputation, lands. Leona signs; the Glass Mile lamp license posts from Jun to her, with one rival reaction. The comic peak. |
 | 52–57 s | Payoff (demo) | Buy a new suit in the clothing shop. |
 | 57–62 s | Coming later (teased) | Heist-movie exit in a car, territory map, buyout; "Full game" tag on screen. |
 | 62–70 s | CTA | Logo, "Play the demo now / Wishlist the full game", Discord link. |
@@ -103,16 +111,16 @@ Teased shots are labelled on screen and use key art, concept renders or work-in-
 | Music/SFX + final cut | 2027-01-07 |
 | Upload to Steam page, YouTube, Discord | 2027-01-08 (handoff day) |
 
-Risk: capture depends on the freeze build being stable. Fallback: replace unstable shots with key art + voice line.
+Risk: capture depends on the freeze build being stable. Fallback: replace unstable shots with key art + an on-screen text line (the demo has no voiced dialogue).
 
 ## 4. Launch timeline
 
 | Week | Milestone |
 |---|---|
 | Week 1: Dec 9–15 | Steam Direct fee approved (Malcolm via Nora) and Steamworks set up; Discord built; positioning signed off by Ava. |
-| Week 2: Dec 16–22 | Store page submitted and live (Coming Soon); Discord opens; playable-boss reveal; trailer script locked. |
-| Week 3: Dec 23–29 | Dec 24 feature freeze; trailer capture starts on the freeze build; rival boss 1–2 teasers. |
-| Week 4: Dec 30–Jan 5 | Capture and rough cut; rival boss 3–4 teasers; Jan 5 RC uploaded for Valve demo review. |
+| Week 2: Dec 16–22 | Store page submitted and live (Coming Soon); Discord opens; Leona reveal; trailer script locked. |
+| Week 3: Dec 23–29 | Dec 24 feature freeze; trailer capture starts on the freeze build; Jun teaser (stretch call made at freeze), Nadia teaser. |
+| Week 4: Dec 30–Jan 5 | Capture and rough cut; Rui and Tess teasers; Jan 5 RC uploaded for Valve demo review. |
 | Launch: Jan 6–9 | Final trailer cut Jan 7; Jan 8 handoff build and trailer upload; demo live Jan 9. |
 | After | Apply for the next Steam Next Fest with the demo (check deadlines in Steamworks). |
 
