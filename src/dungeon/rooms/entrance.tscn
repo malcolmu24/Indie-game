@@ -91,9 +91,9 @@ mesh = SubResource("BoxMesh_9")
 shape = SubResource("BoxShape3D_10")
 
 [node name="Sign" type="Label3D" parent="."]
-position = Vector3(0, 2.8, -3.2)
-pixel_size = 0.008
+position = Vector3(2.825, 2, -3.84)
+pixel_size = 0.006
 font_size = 28
 outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
-text = "SERVICE TUNNEL / ROOM 1 AHEAD"
+text = "SERVICE TUNNEL"

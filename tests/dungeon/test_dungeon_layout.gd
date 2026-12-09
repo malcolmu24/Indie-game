@@ -8,6 +8,14 @@ const RUN_SEED: int = 4242
 const MIN_DOORWAY_CLEARANCE: float = 3.0
 const NAVMESH_SNAP: float = 0.5
 const SPAWN_TOLERANCE: float = 1.0
+const MAX_SIGN_HEIGHT: float = 2.2
+const ROUTE: Array[Vector3] = [
+	Vector3(0, 0, 4.5),
+	Vector3(0, 0, 0.5),
+	Vector3(0, 0, -10),
+	Vector3(0, 0, -19.5),
+	Vector3(0, 0, -24)
+]
 
 
 func test_room_kits_match_the_dungeon_definition() -> void:
@@ -104,6 +112,47 @@ func _check_room_one_entry(contract: ContractDef) -> void:
 	assert_bool((gate.get_node("EntranceGateShape") as CollisionShape3D).disabled).is_false()
 	dungeon.queue_free()
 	await get_tree().process_frame
+
+
+func test_route_signs_stay_low_and_clear_of_the_run_panel() -> void:
+	var dungeon: Dungeon = _make(null)
+	var signs: Array[Node] = dungeon.find_children("*", "Label3D", true, false)
+	assert_int(signs.size()).is_greater_equal(5)
+	for sign: Label3D in signs:
+		assert_int(sign.billboard).is_equal(BaseMaterial3D.BILLBOARD_DISABLED)
+		assert_float(sign.global_position.y).is_less_equal(MAX_SIGN_HEIGHT)
+	var panel: Control = dungeon.get_node("UI/RunPanel") as Control
+	var style: StyleBoxFlat = panel.get_theme_stylebox(&"panel") as StyleBoxFlat
+	assert_float(style.bg_color.a).is_greater(0.7)
+	var player: Node3D = dungeon.get_node("%Player") as Node3D
+	for point: Vector3 in ROUTE:
+		player.global_position = point
+		for frame: int in range(4):
+			await get_tree().physics_frame
+		var xform: Transform2D = panel.get_global_transform_with_canvas()
+		var panel_rect := Rect2(xform.origin, panel.size * xform.get_scale())
+		for sign: Label3D in signs:
+			var rect: Rect2 = _visible_screen_rect(sign, dungeon.get_viewport().get_camera_3d())
+			(
+				assert_bool(rect.intersects(panel_rect))
+				. override_failure_message("%s overlaps the run panel from %s" % [sign.name, point])
+				. is_false()
+			)
+
+
+func _visible_screen_rect(sign: Label3D, camera: Camera3D) -> Rect2:
+	var center: Vector3 = sign.global_position
+	if camera.is_position_behind(center) or not camera.is_position_in_frustum(center):
+		return Rect2()
+	var eye: Vector3 = camera.global_position
+	var ray := PhysicsRayQueryParameters3D.create(eye, center.lerp(eye, 0.02))
+	if not sign.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		return Rect2()
+	var box: AABB = sign.global_transform * sign.get_aabb()
+	var rect := Rect2(camera.unproject_position(box.position), Vector2.ZERO)
+	for corner: int in range(8):
+		rect = rect.expand(camera.unproject_position(box.get_endpoint(corner)))
+	return rect
 
 
 func _make(contract: ContractDef) -> Dungeon:
