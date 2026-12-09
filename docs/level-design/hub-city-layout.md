@@ -2,7 +2,7 @@
 
 Build the demo Market in Breakwater Ward, the hub blockout for the [GDD's Vesper Quay](../demo-gdd.md). Glassworks is the playable northwest blockout; its in-game district is **Switchyard Row**, home of **Leona Valli and The Margin Office**. Use the map for coordinates and routes, and the [territory table](#five-territories) for in-game names and signage.
 
-![Breakwater Ward blockout with the playable northwest block and coat shop, four set-dressing blocks, the central Slayer Desk, and Canal Gate to the south. The legend uses the original blockout labels.](hub-map.png)
+![Breakwater Ward blockout with Leona Valli's Glassworks HQ and coat shop in the northwest, four set-dressing blocks, the central Slayer Desk, and Canal Gate to the south.](hub-map.png)
 
 ## Blockout and routes
 
@@ -29,7 +29,7 @@ Build the demo Market in Breakwater Ward, the hub blockout for the [GDD's Vesper
 - Replace the Enter button with an `Interactable` (`Area3D` + `CollisionShape3D`) at Canal Gate. Use the same component at Leona's office and coat shop. Filter by the player body, show prompts only in range, and connect the local `interacted` signals to their owning scene. The gate calls `SceneRouter.enter_dungeon()` with `demo_dungeon.tres` and a run seed; the office opens the Clear/offer UI, and the shop opens the purchase UI. No interaction nodes on the four inactive fronts.
 - Keep Marcus's `SceneRouter`, `GameState`, `EventBus` and `SaveManager` boundaries. Use typed GDScript and exported node references or `%UniqueName`. Keep the spinner on the existing `CanvasLayer`, outside Sofia's planned 640×360 world `SubViewport`, with Forward+ and nearest/integer presentation per the [art tech spec](../art-tech-spec.md#approved-godot-4-forward-implementation). Don't fork the viewport or input setup for the hub.
 
-## Leona's deal and shop
+## Glassworks deal and shop
 
 1. At **Proven (Rank II)** accept [Clear](dungeon-generation.md#extraction-rank-and-contracts) at the Kiln Office. Use the existing `leona_clear.tres` resource and the `margin_office` faction ID. Take a successful job's fresh proof and at least 20 rep to Leona's offer.
 2. Reuse `res://scenes/ui/PersuasionSpinner.tscn` and `res://data/factions/leona_persuasion.tres` (−12 percentage points). The preview shows the GDD's exact chance and labeled Sign/No Deal sectors. A miss consumes proof, not gold; a new successful Clear supplies another attempt. On a signature, post the static Glass Mile lamp-license notice with the rival reaction. Do not change geometry, paths, or live territory ownership.
