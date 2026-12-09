@@ -12,9 +12,10 @@ MUTED = "#b6c8cc"
 PATH = "#9babb0"
 RULE = "#6c828a"
 ACCENT = "#f1d19b"
-PLAYABLE_BOSS = "A"
+PLAYABLE_BOSS = "Leona Valli"
+PLAYABLE_HQ_SYMBOL = "L"
 DISTRICTS = (
-    ("01", "Glassworks", "A", "Cloth coats", "Kiln stack",
+    ("01", "Glassworks", PLAYABLE_BOSS, "Tailored outerwear", "Kiln stack",
      "#e7ad7d", "#513b31", ((0, 240), (151, 240), (151, 167), (0, 167)),
      (14, 227), (82, 203), (108, 193), (60, 193)),
     ("02", "Signal Hill", "B", "Pocket radios", "Relay mast",
@@ -100,7 +101,8 @@ def render():
     for number, district, boss, _, _, color, _, _, title, hq, shop, sight in DISTRICTS:
         playable = boss == PLAYABLE_BOSS
         label(point(title), f"{number}   {district.upper()}", 15, color, "lm")
-        marker(point(hq), "hq" if playable else "facade", color, boss)
+        marker(point(hq), "hq" if playable else "facade", color,
+               PLAYABLE_HQ_SYMBOL if playable else boss)
         if shop:
             marker(point(shop), "shop" if playable else "display", color, "C")
         marker(point(sight), "sight", color)
@@ -138,7 +140,7 @@ def render():
 
     label((1061, 694), "KEY", 25)
     for index, (kind, symbol, caption) in enumerate((
-        ("hq", "A", "Playable boss HQ"),
+        ("hq", PLAYABLE_HQ_SYMBOL, f"{PLAYABLE_BOSS} HQ"),
         ("facade", "B", "HQ facade (B-E)"),
         ("shop", "C", "Playable coat shop"),
         ("display", "", "Shuttered storefront"),
