@@ -30,6 +30,7 @@ func _ready() -> void:
 	EventBus.mob_killed.connect(_on_mob_killed)
 	if _config != null:
 		_room_ids = DungeonGenerator.rooms_for(_config.dungeon)
+		_status.text = "Dungeon / Seed: %d" % _config.seed
 	_hud.bind_health(_player.health)
 	_hud.show_items(_tonics)
 	_player.health.depleted.connect(finish.bind(false))
@@ -51,7 +52,12 @@ func use_tonic() -> bool:
 	_tonics -= 1
 	_player.health.heal(TONIC_HEAL)
 	_hud.show_items(_tonics)
+	AudioManager.play_tonic_use()
 	return true
+
+
+func run_seed() -> int:
+	return _config.seed if _config != null else 0
 
 
 func enter_room(room_id: int) -> Array[MobDef]:

@@ -80,10 +80,13 @@ theme_override_constants/separation = 6
 
 [node name="Status" type="Label" parent="UI/RunPanel"]
 layout_mode = 2
-text = "Dungeon / scaffold
-Move: WASD / left stick   Orbit: right drag / right stick
-Attack: F / X   Dodge: Space / B   Tonic: Q / Y"
+text = "Dungeon / scaffold"
 unique_name_in_owner = true
+
+[node name="Controls" type="Label" parent="UI/RunPanel"]
+layout_mode = 2
+text = "Move: WASD / left stick   Orbit: right drag / right stick
+Attack: F / X   Dodge: Space / B   Tonic: Q / Y"
 
 [node name="Actions" type="HBoxContainer" parent="UI/RunPanel"]
 layout_mode = 2

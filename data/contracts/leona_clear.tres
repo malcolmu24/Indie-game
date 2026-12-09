@@ -5,9 +5,11 @@
 [resource]
 script = ExtResource("1")
 contract_id = &"leona_clear"
+display_name = "Clear"
 faction_id = &"margin_office"
 min_rank = 2
 kill_quota = 4
 gold_reward = 55
 xp_reward = 15
 reputation_reward = 20
+reputation_penalty = 5

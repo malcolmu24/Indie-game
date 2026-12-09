@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProgressionFixture" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/progression/progression_fixture.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+fixture_id = &"high_reputation"
+description = "High reputation (R=100 cap, Rank IV Headliner, 1 proof; Leona 68% / 244.8 deg)"
+xp = 315
+gold = 425
+reputation = Dictionary[String, int]({
+"margin_office": 100
+})
+fresh_proof = Dictionary[String, int]({
+"margin_office": 1
+})
+run_seed = 12345

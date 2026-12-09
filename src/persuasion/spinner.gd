@@ -16,6 +16,7 @@ var _bins: int
 var _drawn_bin: int = -1
 var _wheel: ImageTexture
 var _image: Image
+var _spin_angle: float = 0.0
 
 
 func _ready() -> void:
@@ -61,14 +62,28 @@ func _on_spin_pressed() -> void:
 	_drawn_bin = _rng.randi_range(0, SpinnerMath.BIN_COUNT - 1)
 	%Spin.disabled = true
 	%Outcome.text = "Spinning..."
+	AudioManager.play_spinner_release()
 	var end_degrees: float = SpinnerMath.spin_end_degrees(_drawn_bin, SPIN_TURNS)
 	var animation: Tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	animation.tween_method(_draw_wheel_at, 0.0, end_degrees, SPIN_SECONDS)
+	animation.tween_method(_advance_spin, 0.0, end_degrees, SPIN_SECONDS)
 	animation.tween_callback(_finish_spin.bind(end_degrees))
+
+
+func _advance_spin(degrees: float) -> void:
+	var sweep: float = SpinnerMath.section_degrees(_bins)
+	var crossed_seam: bool = floori(degrees / 360.0) > floori(_spin_angle / 360.0)
+	var crossed_sign_edge: bool = (
+		floori((degrees - sweep) / 360.0) > floori((_spin_angle - sweep) / 360.0)
+	)
+	if crossed_seam or crossed_sign_edge:
+		AudioManager.play_spinner_tick()
+	_spin_angle = degrees
+	_draw_wheel_at(degrees)
 
 
 func _finish_spin(end_degrees: float) -> void:
 	var stopped_bin: int = SpinnerMath.bin_at_pointer(end_degrees)
 	var success: bool = SpinnerMath.succeeds(stopped_bin, _bins)
 	%Outcome.text = "Sign" if success else "No Deal"
+	AudioManager.play_spinner_result(success)
 	persuasion_finished.emit(success)

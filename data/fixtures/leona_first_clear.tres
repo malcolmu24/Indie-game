@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProgressionFixture" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/progression/progression_fixture.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+fixture_id = &"leona_first_clear"
+description = "Low playable reputation (R=20 after first Clear, Rank II Proven, 1 proof; Leona 20% / 72 deg)"
+xp = 95
+gold = 105
+reputation = Dictionary[String, int]({
+"margin_office": 20
+})
+fresh_proof = Dictionary[String, int]({
+"margin_office": 1
+})
+run_seed = 12345

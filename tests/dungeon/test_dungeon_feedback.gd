@@ -21,7 +21,12 @@ func test_health_and_tonic_slot_show_live_run_state() -> void:
 	assert_bool(dungeon.use_tonic()).is_true()
 	assert_str(health_text.text).is_equal("88 / 100 HP")
 	assert_str(tonic_count.text).is_equal("x0")
+	var tonic_voice: AudioStreamPlayer = AudioManager.get_node("SFX0")
+	assert_bool(tonic_voice.playing).is_true()
+	assert_str(tonic_voice.stream.resource_path.get_file()).is_equal("tonic_use.wav")
+	tonic_voice.stop()
 	assert_bool(dungeon.use_tonic()).is_false()
+	assert_bool(tonic_voice.playing).is_false()
 
 
 func test_sword_reports_only_real_damage_and_uses_the_lost_hp() -> void:
@@ -69,8 +74,10 @@ func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -
 	var original_xp: int = GameState.xp
 	var original_gold: int = GameState.gold
 	var original_reputation: Dictionary[String, int] = GameState.reputation.duplicate()
+	var original_proof: Dictionary[String, int] = GameState.fresh_proof.duplicate()
 	var original_contract: ContractDef = GameState.active_contract
 	GameState.reputation.clear()
+	GameState.fresh_proof.clear()
 	GameState.active_contract = CLEAR
 
 	var alive: Dungeon = _make_dungeon(CLEAR)
@@ -98,6 +105,7 @@ func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -
 		assert_int(int(saved.reputation.get(String(CLEAR.faction_id), -1))).is_equal(
 			CLEAR.reputation_reward
 		)
+		assert_int(int(saved.get("fresh_proof", {}).get(String(CLEAR.faction_id), -1))).is_equal(1)
 
 	var dead: Dungeon = _make_dungeon()
 	var player: Player = dead.get_node("Player")
@@ -114,6 +122,7 @@ func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -
 	GameState.xp = original_xp
 	GameState.gold = original_gold
 	GameState.reputation.assign(original_reputation)
+	GameState.fresh_proof.assign(original_proof)
 	GameState.active_contract = original_contract
 	if save_exists:
 		var file: FileAccess = FileAccess.open(SaveManager.PATH, FileAccess.WRITE)

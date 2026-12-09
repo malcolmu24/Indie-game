@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ContractCopyDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/narrative/contract_copy_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/contracts/leona_clear.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+copy_id = &"leona_clear_copy"
+contract = ExtResource("2")
+title = "Clear: Kiln Workroom Stairs"
+board_summary = "Leona Valli pays for cleared stairs. Take the job at the Kiln Office, then go down through Canal Gate."
+rank_locked = "Requires Rank II: Proven."
+offer_line = "Four monsters, any kind. I count bodies, not breeds. Then come back up the stairs, which is the part people forget."
+repeat_offer = "The stairs refill. Monsters have no respect for a closed account. Same terms?"
+accept_line = "Good. I have written down 'four.' Please do not make me cross it out."
+cancel_line = "Cancelled before the stairs. Nothing is owed on either side."
+completed_line = "Four, and you are standing. My cutters go back on shift tomorrow. Here is your pay, and a fresh proof for my file."
+short_line = "Short of the count. Keep your hunt pay; the job comes off my ledger until you take it again."
+died_line = "The stairs won this round. The job is off my ledger. Take it again when you are upright."
