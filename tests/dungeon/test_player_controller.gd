@@ -75,14 +75,14 @@ func test_chase_camera_collides_and_fades_wall_then_restores() -> void:
 	var orbit: Node3D = player.get_node("CameraOrbit") as Node3D
 	var arm: SpringArm3D = orbit.get_node("Pitch/SpringArm3D") as SpringArm3D
 	var camera: Camera3D = arm.get_node("Camera3D") as Camera3D
-	var wall: MeshInstance3D = dungeon.get_node("Wall/Mesh") as MeshInstance3D
+	var wall: MeshInstance3D = dungeon.get_node("Level/Entrance/WallWest/Mesh") as MeshInstance3D
 	assert_bool(camera.is_current()).is_true()
 	assert_int(camera.projection).is_equal(Camera3D.PROJECTION_PERSPECTIVE)
 	assert_float(camera.fov).is_equal_approx(55.0, 0.001)
 	assert_float(arm.spring_length).is_equal_approx(4.5, 0.001)
 	assert_float(camera.global_rotation_degrees.x).is_equal_approx(-25.0, 0.001)
 
-	player.position.x = -6.0
+	player.position = Vector3(-2.0, 0.0, 2.0)
 	orbit.rotation.y = -PI / 2.0
 	await _physics_frames(12)
 	assert_float(arm.get_hit_length()).is_less(arm.spring_length)

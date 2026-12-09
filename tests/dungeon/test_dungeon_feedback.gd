@@ -76,12 +76,12 @@ func test_spawn_cue_uses_the_same_seeded_room_anchors() -> void:
 	var player: Player = dungeon.get_node("Player")
 	var mobs: Node3D = dungeon.get_node("Mobs")
 	var feedback: CombatFeedback = dungeon.get_node("%CombatFeedback")
-	var room: EncounterRoom = dungeon.get_node("Rooms/Room1")
+	var room: EncounterRoom = dungeon.get_node("%Rooms/Room1")
 	var expected: Array[MobDef] = MobSpawner.new().enter_room(
 		42, DEFINITION.room_ids[0], DEFINITION.spawn_table, DEFINITION.mobs_per_room
 	)
 	assert_int(mobs.get_child_count()).is_equal(0)
-	await _move_to(player, Vector3(0, 0, -4))
+	await _move_to(player, room.global_position)
 	assert_int(mobs.get_child_count()).is_equal(expected.size())
 	assert_int(feedback._cues.size()).is_equal(expected.size())
 	for index: int in range(expected.size()):
@@ -117,11 +117,11 @@ func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -
 	var alive: Dungeon = mount.get_child(0) as Dungeon
 	var player: Player = alive.get_node("Player")
 	var mobs: Node3D = alive.get_node("Mobs")
-	await _move_to(player, Vector3(0, 0, -4))
+	await _move_to(player, _point(alive, ^"%Rooms/Room1"))
 	_defeat_mobs(mobs)
-	await _move_to(player, Vector3(-3, 0, -18))
+	await _move_to(player, _point(alive, ^"%Rooms/Room2"))
 	_defeat_mobs(mobs)
-	await _move_to(player, Vector3(0, 0, -13))
+	await _move_to(player, _point(alive, ^"%Extraction"))
 	alive.finish(true)
 	alive.finish(false)
 	alive.finish(true)
@@ -197,6 +197,10 @@ func _move_to(player: Player, point: Vector3) -> void:
 	player.position = point
 	for frame: int in range(4):
 		await get_tree().physics_frame
+
+
+func _point(dungeon: Dungeon, path: NodePath) -> Vector3:
+	return (dungeon.get_node(path) as Node3D).global_position
 
 
 func _defeat_mobs(mobs: Node3D) -> void:

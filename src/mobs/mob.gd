@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 				_aim = offset.normalized()
 				_set_phase(Phase.WINDUP, definition.windup_seconds)
 			else:
-				_advance(offset.normalized() * definition.chase_speed, delta)
+				_advance(_chase_heading(offset) * definition.chase_speed, delta)
 		Phase.WINDUP:
 			if _time_left <= 0.0:
 				_struck = false
@@ -81,6 +81,15 @@ func _advance(heading: Vector3, delta: float) -> void:
 	if chase_bounds.has_area():
 		global_position.x = clampf(global_position.x, chase_bounds.position.x, chase_bounds.end.x)
 		global_position.z = clampf(global_position.z, chase_bounds.position.y, chase_bounds.end.y)
+
+
+## Follows the baked navmesh around cover; steers straight at the target without one.
+func _chase_heading(offset: Vector3) -> Vector3:
+	if navigation == null:
+		return offset.normalized()
+	navigation.target_position = target.global_position
+	var step: Vector3 = (navigation.get_next_path_position() - global_position).slide(Vector3.UP)
+	return step.normalized() if step.length() > 0.05 else offset.normalized()
 
 
 func _in_room(point: Vector3) -> bool:
