@@ -51,149 +51,149 @@ albedo_color = Color(0.6078, 0.6706, 0.6902, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_13"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 162)
+size = Vector3(4, 0.06, 162)
 
 [sub_resource type="BoxMesh" id="BoxMesh_14"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 226)
+size = Vector3(4, 0.06, 226)
 
 [sub_resource type="BoxMesh" id="BoxMesh_15"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 21.0294)
+size = Vector3(4, 0.06, 21.0294)
 
 [sub_resource type="BoxMesh" id="BoxMesh_16"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 17.0384)
+size = Vector3(4, 0.06, 17.0384)
 
 [sub_resource type="BoxMesh" id="BoxMesh_17"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 20.7631)
+size = Vector3(4, 0.06, 20.7631)
 
 [sub_resource type="BoxMesh" id="BoxMesh_18"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 40)
+size = Vector3(4, 0.06, 40)
 
 [sub_resource type="BoxMesh" id="BoxMesh_19"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 29)
+size = Vector3(4, 0.06, 29)
 
 [sub_resource type="BoxMesh" id="BoxMesh_20"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 44.7185)
+size = Vector3(4, 0.06, 44.7185)
 
 [sub_resource type="BoxMesh" id="BoxMesh_21"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 30.9258)
+size = Vector3(4, 0.06, 30.9258)
 
 [sub_resource type="BoxMesh" id="BoxMesh_22"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 21.1172)
+size = Vector3(4, 0.06, 21.1172)
 
 [sub_resource type="BoxMesh" id="BoxMesh_23"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 27.3452)
+size = Vector3(4, 0.06, 27.3452)
 
 [sub_resource type="BoxMesh" id="BoxMesh_24"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 35)
+size = Vector3(4, 0.06, 35)
 
 [sub_resource type="BoxMesh" id="BoxMesh_25"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 19.2315)
+size = Vector3(4, 0.06, 19.2315)
 
 [sub_resource type="BoxMesh" id="BoxMesh_26"]
 material = SubResource("StandardMaterial3D_12")
-size = Vector3(4, 0.03, 30.4008)
+size = Vector3(4, 0.06, 30.4008)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_27"]
 albedo_color = Color(0.3176, 0.2314, 0.1922, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_28"]
 material = SubResource("StandardMaterial3D_27")
-size = Vector3(151, 0.01, 73)
+size = Vector3(151, 0.02, 73)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_29"]
 albedo_color = Color(0.9059, 0.6784, 0.4902, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_30"]
 material = SubResource("StandardMaterial3D_29")
-size = Vector3(151, 0.02, 0.6)
+size = Vector3(151, 0.04, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_31"]
 material = SubResource("StandardMaterial3D_29")
-size = Vector3(0.6, 0.02, 73)
+size = Vector3(0.6, 0.04, 73)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_32"]
 albedo_color = Color(0.1569, 0.2745, 0.298, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_33"]
 material = SubResource("StandardMaterial3D_32")
-size = Vector3(151, 0.01, 73)
+size = Vector3(151, 0.02, 73)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_34"]
 albedo_color = Color(0.5373, 0.8078, 0.8078, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_35"]
 material = SubResource("StandardMaterial3D_34")
-size = Vector3(151, 0.02, 0.6)
+size = Vector3(151, 0.04, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_36"]
 material = SubResource("StandardMaterial3D_34")
-size = Vector3(0.6, 0.02, 73)
+size = Vector3(0.6, 0.04, 73)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_37"]
 albedo_color = Color(0.2824, 0.2745, 0.1608, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_38"]
 material = SubResource("StandardMaterial3D_37")
-size = Vector3(100, 0.01, 111)
+size = Vector3(100, 0.02, 111)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_39"]
 albedo_color = Color(0.8941, 0.8275, 0.5294, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_40"]
 material = SubResource("StandardMaterial3D_39")
-size = Vector3(100, 0.02, 0.6)
+size = Vector3(100, 0.04, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_41"]
 material = SubResource("StandardMaterial3D_39")
-size = Vector3(0.6, 0.02, 111)
+size = Vector3(0.6, 0.04, 111)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_42"]
 albedo_color = Color(0.2706, 0.2078, 0.3098, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_43"]
 material = SubResource("StandardMaterial3D_42")
-size = Vector3(140, 0.01, 33)
+size = Vector3(140, 0.02, 33)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_44"]
 albedo_color = Color(0.8235, 0.651, 0.9137, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_45"]
 material = SubResource("StandardMaterial3D_44")
-size = Vector3(140, 0.02, 0.6)
+size = Vector3(140, 0.04, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_46"]
 material = SubResource("StandardMaterial3D_44")
-size = Vector3(0.6, 0.02, 33)
+size = Vector3(0.6, 0.04, 33)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_47"]
 albedo_color = Color(0.1804, 0.2745, 0.2314, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_48"]
 material = SubResource("StandardMaterial3D_47")
-size = Vector3(105, 0.01, 111)
+size = Vector3(105, 0.02, 111)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_49"]
 albedo_color = Color(0.6314, 0.8431, 0.6667, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_50"]
 material = SubResource("StandardMaterial3D_49")
-size = Vector3(105, 0.02, 0.6)
+size = Vector3(105, 0.04, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_51"]
 material = SubResource("StandardMaterial3D_49")
-size = Vector3(0.6, 0.02, 111)
+size = Vector3(0.6, 0.04, 111)
 
 [sub_resource type="BoxMesh" id="BoxMesh_52"]
 material = SubResource("StandardMaterial3D_29")
@@ -358,7 +358,7 @@ albedo_color = Color(0.1647, 0.2275, 0.2588, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_95"]
 material = SubResource("StandardMaterial3D_94")
-size = Vector3(24, 0.04, 24)
+size = Vector3(24, 0.08, 24)
 
 [sub_resource type="BoxMesh" id="BoxMesh_96"]
 material = SubResource("StandardMaterial3D_7")
@@ -476,76 +476,76 @@ shape = SubResource("BoxShape3D_11")
 [node name="Paths" type="Node3D" parent="."]
 
 [node name="Path1" type="MeshInstance3D" parent="Paths"]
-position = Vector3(160, 0.025, -109)
+position = Vector3(160, 0.03, -109)
 mesh = SubResource("BoxMesh_13")
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Path2" type="MeshInstance3D" parent="Paths"]
-position = Vector3(153, 0.025, -120)
+position = Vector3(153, 0.03, -120)
 mesh = SubResource("BoxMesh_14")
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Path3" type="MeshInstance3D" parent="Paths"]
-position = Vector3(88.5, 0.025, -197.5)
+position = Vector3(88.5, 0.03, -197.5)
 mesh = SubResource("BoxMesh_15")
 rotation_degrees = Vector3(0, 49.7636, 0)
 
 [node name="Path4" type="MeshInstance3D" parent="Paths"]
-position = Vector3(101.5, 0.025, -192.5)
+position = Vector3(101.5, 0.03, -192.5)
 mesh = SubResource("BoxMesh_16")
 rotation_degrees = Vector3(0, 94.3987, 0)
 
 [node name="Path5" type="MeshInstance3D" parent="Paths"]
-position = Vector3(116, 0.025, -190.5)
+position = Vector3(116, 0.03, -190.5)
 mesh = SubResource("BoxMesh_17")
 rotation_degrees = Vector3(0, 72.646, 0)
 
 [node name="Path6" type="MeshInstance3D" parent="Paths"]
-position = Vector3(142, 0.025, -188)
+position = Vector3(142, 0.03, -188)
 mesh = SubResource("BoxMesh_18")
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Path7" type="MeshInstance3D" parent="Paths"]
-position = Vector3(172.5, 0.025, -188)
+position = Vector3(172.5, 0.03, -188)
 mesh = SubResource("BoxMesh_19")
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Path8" type="MeshInstance3D" parent="Paths"]
-position = Vector3(203.5, 0.025, -196.5)
+position = Vector3(203.5, 0.03, -196.5)
 mesh = SubResource("BoxMesh_20")
 rotation_degrees = Vector3(0, 114.6769, 0)
 
 [node name="Path9" type="MeshInstance3D" parent="Paths"]
-position = Vector3(234.5, 0.025, -200)
+position = Vector3(234.5, 0.03, -200)
 mesh = SubResource("BoxMesh_21")
 rotation_degrees = Vector3(0, 68.1986, 0)
 
 [node name="Path10" type="MeshInstance3D" parent="Paths"]
-position = Vector3(79, 0.025, -128.5)
+position = Vector3(79, 0.03, -128.5)
 mesh = SubResource("BoxMesh_22")
 rotation_degrees = Vector3(0, 6.7098, 0)
 
 [node name="Path11" type="MeshInstance3D" parent="Paths"]
-position = Vector3(80, 0.025, -107.5)
+position = Vector3(80, 0.03, -107.5)
 mesh = SubResource("BoxMesh_19")
 
 [node name="Path12" type="MeshInstance3D" parent="Paths"]
-position = Vector3(246, 0.025, -131.5)
+position = Vector3(246, 0.03, -131.5)
 mesh = SubResource("BoxMesh_23")
 rotation_degrees = Vector3(0, 9.8658, 0)
 
 [node name="Path13" type="MeshInstance3D" parent="Paths"]
-position = Vector3(175.5, 0.025, -50)
+position = Vector3(175.5, 0.03, -50)
 mesh = SubResource("BoxMesh_24")
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Path14" type="MeshInstance3D" parent="Paths"]
-position = Vector3(198, 0.025, -47)
+position = Vector3(198, 0.03, -47)
 mesh = SubResource("BoxMesh_25")
 rotation_degrees = Vector3(0, 66.8014, 0)
 
 [node name="Path15" type="MeshInstance3D" parent="Paths"]
-position = Vector3(217, 0.025, -38.5)
+position = Vector3(217, 0.03, -38.5)
 mesh = SubResource("BoxMesh_26")
 rotation_degrees = Vector3(0, 65.3764, 0)
 
@@ -554,23 +554,23 @@ rotation_degrees = Vector3(0, 65.3764, 0)
 [node name="Glassworks" type="Node3D" parent="Districts"]
 
 [node name="Ground" type="MeshInstance3D" parent="Districts/Glassworks"]
-position = Vector3(75.5, 0.005, -203.5)
+position = Vector3(75.5, 0.01, -203.5)
 mesh = SubResource("BoxMesh_28")
 
 [node name="BorderNorth" type="MeshInstance3D" parent="Districts/Glassworks"]
-position = Vector3(75.5, 0.01, -240)
+position = Vector3(75.5, 0.02, -240)
 mesh = SubResource("BoxMesh_30")
 
 [node name="BorderSouth" type="MeshInstance3D" parent="Districts/Glassworks"]
-position = Vector3(75.5, 0.01, -167)
+position = Vector3(75.5, 0.02, -167)
 mesh = SubResource("BoxMesh_30")
 
 [node name="BorderWest" type="MeshInstance3D" parent="Districts/Glassworks"]
-position = Vector3(0, 0.01, -203.5)
+position = Vector3(0, 0.02, -203.5)
 mesh = SubResource("BoxMesh_31")
 
 [node name="BorderEast" type="MeshInstance3D" parent="Districts/Glassworks"]
-position = Vector3(151, 0.01, -203.5)
+position = Vector3(151, 0.02, -203.5)
 mesh = SubResource("BoxMesh_31")
 
 [node name="Sign" type="Label3D" parent="Districts/Glassworks"]
@@ -586,23 +586,23 @@ Glassworks / Leona Valli / The Margin Office"
 [node name="SignalHill" type="Node3D" parent="Districts"]
 
 [node name="Ground" type="MeshInstance3D" parent="Districts/SignalHill"]
-position = Vector3(244.5, 0.005, -203.5)
+position = Vector3(244.5, 0.01, -203.5)
 mesh = SubResource("BoxMesh_33")
 
 [node name="BorderNorth" type="MeshInstance3D" parent="Districts/SignalHill"]
-position = Vector3(244.5, 0.01, -240)
+position = Vector3(244.5, 0.02, -240)
 mesh = SubResource("BoxMesh_35")
 
 [node name="BorderSouth" type="MeshInstance3D" parent="Districts/SignalHill"]
-position = Vector3(244.5, 0.01, -167)
+position = Vector3(244.5, 0.02, -167)
 mesh = SubResource("BoxMesh_35")
 
 [node name="BorderWest" type="MeshInstance3D" parent="Districts/SignalHill"]
-position = Vector3(169, 0.01, -203.5)
+position = Vector3(169, 0.02, -203.5)
 mesh = SubResource("BoxMesh_36")
 
 [node name="BorderEast" type="MeshInstance3D" parent="Districts/SignalHill"]
-position = Vector3(320, 0.01, -203.5)
+position = Vector3(320, 0.02, -203.5)
 mesh = SubResource("BoxMesh_36")
 
 [node name="Sign" type="Label3D" parent="Districts/SignalHill"]
@@ -618,23 +618,23 @@ Signal Hill / The A-Side / closed"
 [node name="Switchyard" type="Node3D" parent="Districts"]
 
 [node name="Ground" type="MeshInstance3D" parent="Districts/Switchyard"]
-position = Vector3(270, 0.005, -110.5)
+position = Vector3(270, 0.01, -110.5)
 mesh = SubResource("BoxMesh_38")
 
 [node name="BorderNorth" type="MeshInstance3D" parent="Districts/Switchyard"]
-position = Vector3(270, 0.01, -166)
+position = Vector3(270, 0.02, -166)
 mesh = SubResource("BoxMesh_40")
 
 [node name="BorderSouth" type="MeshInstance3D" parent="Districts/Switchyard"]
-position = Vector3(270, 0.01, -55)
+position = Vector3(270, 0.02, -55)
 mesh = SubResource("BoxMesh_40")
 
 [node name="BorderWest" type="MeshInstance3D" parent="Districts/Switchyard"]
-position = Vector3(220, 0.01, -110.5)
+position = Vector3(220, 0.02, -110.5)
 mesh = SubResource("BoxMesh_41")
 
 [node name="BorderEast" type="MeshInstance3D" parent="Districts/Switchyard"]
-position = Vector3(320, 0.01, -110.5)
+position = Vector3(320, 0.02, -110.5)
 mesh = SubResource("BoxMesh_41")
 
 [node name="Sign" type="Label3D" parent="Districts/Switchyard"]
@@ -650,23 +650,23 @@ Switchyard / The Switchback Club / closed"
 [node name="LanternCourt" type="Node3D" parent="Districts"]
 
 [node name="Ground" type="MeshInstance3D" parent="Districts/LanternCourt"]
-position = Vector3(250, 0.005, -36.5)
+position = Vector3(250, 0.01, -36.5)
 mesh = SubResource("BoxMesh_43")
 
 [node name="BorderNorth" type="MeshInstance3D" parent="Districts/LanternCourt"]
-position = Vector3(250, 0.01, -53)
+position = Vector3(250, 0.02, -53)
 mesh = SubResource("BoxMesh_45")
 
 [node name="BorderSouth" type="MeshInstance3D" parent="Districts/LanternCourt"]
-position = Vector3(250, 0.01, -20)
+position = Vector3(250, 0.02, -20)
 mesh = SubResource("BoxMesh_45")
 
 [node name="BorderWest" type="MeshInstance3D" parent="Districts/LanternCourt"]
-position = Vector3(180, 0.01, -36.5)
+position = Vector3(180, 0.02, -36.5)
 mesh = SubResource("BoxMesh_46")
 
 [node name="BorderEast" type="MeshInstance3D" parent="Districts/LanternCourt"]
-position = Vector3(320, 0.01, -36.5)
+position = Vector3(320, 0.02, -36.5)
 mesh = SubResource("BoxMesh_46")
 
 [node name="Sign" type="Label3D" parent="Districts/LanternCourt"]
@@ -682,23 +682,23 @@ Lantern Court / First Shift / closed"
 [node name="Patchmarket" type="Node3D" parent="Districts"]
 
 [node name="Ground" type="MeshInstance3D" parent="Districts/Patchmarket"]
-position = Vector3(52.5, 0.005, -110.5)
+position = Vector3(52.5, 0.01, -110.5)
 mesh = SubResource("BoxMesh_48")
 
 [node name="BorderNorth" type="MeshInstance3D" parent="Districts/Patchmarket"]
-position = Vector3(52.5, 0.01, -166)
+position = Vector3(52.5, 0.02, -166)
 mesh = SubResource("BoxMesh_50")
 
 [node name="BorderSouth" type="MeshInstance3D" parent="Districts/Patchmarket"]
-position = Vector3(52.5, 0.01, -55)
+position = Vector3(52.5, 0.02, -55)
 mesh = SubResource("BoxMesh_50")
 
 [node name="BorderWest" type="MeshInstance3D" parent="Districts/Patchmarket"]
-position = Vector3(0, 0.01, -110.5)
+position = Vector3(0, 0.02, -110.5)
 mesh = SubResource("BoxMesh_51")
 
 [node name="BorderEast" type="MeshInstance3D" parent="Districts/Patchmarket"]
-position = Vector3(105, 0.01, -110.5)
+position = Vector3(105, 0.02, -110.5)
 mesh = SubResource("BoxMesh_51")
 
 [node name="Sign" type="Label3D" parent="Districts/Patchmarket"]
@@ -1107,7 +1107,7 @@ mesh = SubResource("BoxMesh_93")
 position = Vector3(160, 0, -120)
 
 [node name="Plaza" type="MeshInstance3D" parent="SlayerDesk"]
-position = Vector3(0, 0.02, 0)
+position = Vector3(0, 0.04, 0)
 mesh = SubResource("BoxMesh_95")
 
 [node name="Desk" type="StaticBody3D" parent="SlayerDesk" groups=["camera_occluder"]]

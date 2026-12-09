@@ -43,6 +43,13 @@ button_index = 4
 [sub_resource type="Shortcut" id="ReducedEffectsShortcut"]
 events = [SubResource("ReducedEffectsKey"), SubResource("ReducedEffectsPad")]
 
+[sub_resource type="StyleBoxFlat" id="RunPanelStyle"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.039, 0.047, 0.063, 0.82)
+
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1")
 
@@ -132,32 +139,37 @@ position = Vector3(0, 0.04, 0)
 mesh = SubResource("BoxMesh_6")
 
 [node name="Room1Sign" type="Label3D" parent="."]
-position = Vector3(0, 3, -4.5)
-pixel_size = 0.01
+position = Vector3(0, 0.03, 0.4)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.008
 font_size = 40
 outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
-text = "ROOM 1"
+text = "ROOM 1 AHEAD"
 
 [node name="Room2Sign" type="Label3D" parent="."]
-position = Vector3(-3.6, 3, -24)
-pixel_size = 0.01
+position = Vector3(-2.6, 0.03, -22.4)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.008
 font_size = 40
 outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
-text = "ROOM 2"
+text = "< ROOM 2"
 
 [node name="Room3Sign" type="Label3D" parent="."]
-position = Vector3(3.6, 3, -24)
-pixel_size = 0.01
+position = Vector3(2.6, 0.03, -22.4)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.008
 font_size = 40
 outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
-text = "ROOM 3 (OPTIONAL)"
+text = "ROOM 3 >
+(OPTIONAL)"
 
 [node name="ExtractSign" type="Label3D" parent="."]
-position = Vector3(0, 3, -28.2)
-pixel_size = 0.01
+position = Vector3(0, 0.03, -25.9)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.008
 font_size = 40
 outline_size = 10
 modulate = Color(0.4, 1, 0.55, 1)
@@ -180,29 +192,34 @@ texture_filter = 1
 theme = ExtResource("13")
 script = ExtResource("12")
 
-[node name="RunPanel" type="VBoxContainer" parent="UI"]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 340.0
+[node name="RunPanel" type="PanelContainer" parent="UI"]
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 346.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("RunPanelStyle")
+
+[node name="Rows" type="VBoxContainer" parent="UI/RunPanel"]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Controls" type="Label" parent="UI/RunPanel"]
+[node name="Controls" type="Label" parent="UI/RunPanel/Rows"]
 layout_mode = 2
 text = "Move: WASD / LS    Attack: F / Click / X    Dodge: Space / B
 Tonic: Q / Y    Orbit: Right drag / RS"
 
-[node name="Status" type="Label" parent="UI/RunPanel"]
+[node name="Status" type="Label" parent="UI/RunPanel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="HUD" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true
 
-[node name="ReducedEffects" type="CheckButton" parent="UI/RunPanel"]
+[node name="ReducedEffects" type="CheckButton" parent="UI/RunPanel/Rows"]
 layout_mode = 2
 focus_mode = 0
 shortcut = SubResource("ReducedEffectsShortcut")
 text = "Reduced effects: R / View"
 
-[connection signal="toggled" from="UI/RunPanel/ReducedEffects" to="." method="_on_reduced_effects_toggled"]
+[connection signal="toggled" from="UI/RunPanel/Rows/ReducedEffects" to="." method="_on_reduced_effects_toggled"]
