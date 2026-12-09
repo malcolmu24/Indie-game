@@ -106,7 +106,7 @@ void fragment() {
 		}
 	}
 
-	bool dither_mask = !edge && (gradient_mask || (fog > 0.0 && outline_class != OUTLINE_ACTOR));
+	bool dither_mask = !edge && outline_class != OUTLINE_ACTOR && (gradient_mask || fog > 0.0);
 	int index;
 	if (edge) {
 		int owner = palette_index(srgb);
