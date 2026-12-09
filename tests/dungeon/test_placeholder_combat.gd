@@ -15,11 +15,18 @@ func test_placeholder_sword_hits_nearby_mob_only() -> void:
 	var distant: Mob = _add_mob(arena, BRUTE, Vector3(4, 0, 0))
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	var impact: AudioStreamPlayer = AudioManager.get_node("CombatImpact") as AudioStreamPlayer
+	impact.stop()
 	player.sword.strike()
 	assert_int(nearby.health.current).is_equal(30)
 	assert_int(distant.health.current).is_equal(90)
+	assert_bool(impact.playing).is_true()
+	assert_str(impact.bus).is_equal("SFX")
 	player.sword.strike()
 	assert_bool(nearby.is_queued_for_deletion()).is_true()
+	impact.stop()
+	player.sword.strike()
+	assert_bool(impact.playing).is_false()
 
 
 func test_dungeon_player_stays_on_floor_when_moving_into_the_edge() -> void:
