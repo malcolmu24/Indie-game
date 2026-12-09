@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "palette_petrol"
+display_name = "Switchyard"
+category = &"outfit_palette"
+outline_color = Color(0.062745, 0.149020, 0.176471, 1)
+shadow_color = Color(0.078431, 0.223529, 0.266667, 1)
+mid_color = Color(0.149020, 0.419608, 0.462745, 1)
+light_color = Color(0.317647, 0.674510, 0.682353, 1)
+accent_color = Color(0.670588, 0.709804, 0.749020, 1)

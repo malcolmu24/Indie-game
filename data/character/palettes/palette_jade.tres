@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "palette_jade"
+display_name = "Glass Market"
+category = &"outfit_palette"
+outline_color = Color(0.078431, 0.160784, 0.137255, 1)
+shadow_color = Color(0.105882, 0.239216, 0.196078, 1)
+mid_color = Color(0.192157, 0.431373, 0.341176, 1)
+light_color = Color(0.376471, 0.666667, 0.490196, 1)
+accent_color = Color(0.956863, 0.768627, 0.415686, 1)

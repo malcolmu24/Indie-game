@@ -1,13 +1,20 @@
 extends Node
 
 const PATH: String = "user://save.json"
-const VERSION: int = 1
+const VERSION: int = 2
 
 
 func save_game() -> Error:
-	var file: FileAccess = FileAccess.open(PATH + ".tmp", FileAccess.WRITE)
+	return save_to_path(PATH)
+
+
+func save_to_path(path: String) -> Error:
+	var file: FileAccess = FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
+	var current_appearance: CharacterAppearance = GameState.APPEARANCE_CATALOG.sanitize(
+		GameState.appearance
+	)
 	var snapshot: Dictionary = {
 		"version": VERSION,
 		"xp": GameState.xp,
@@ -15,28 +22,47 @@ func save_game() -> Error:
 		"reputation": GameState.reputation,
 		"owned_items": GameState.owned_items,
 		"territory_owners": GameState.territory_owners,
+		"appearance": current_appearance.to_dict(),
 	}
 	file.store_string(JSON.stringify(snapshot))
 	var error: Error = file.get_error()
 	file.close()
 	if error != OK:
 		return error
-	return DirAccess.rename_absolute(PATH + ".tmp", PATH)
+	return DirAccess.rename_absolute(path + ".tmp", path)
 
 
 func load_game() -> Error:
-	if not FileAccess.file_exists(PATH):
+	return load_from_path(PATH)
+
+
+func load_from_path(path: String) -> Error:
+	if not FileAccess.file_exists(path):
 		return ERR_FILE_NOT_FOUND
-	var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	if not is_current_schema(decoded):
+	var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var migrated: Variant = migrate_snapshot(decoded)
+	if not is_current_schema(migrated):
 		return ERR_INVALID_DATA
-	var snapshot: Dictionary = decoded
+	var snapshot: Dictionary = migrated
 	GameState.xp = int(snapshot.xp)
 	GameState.gold = int(snapshot.gold)
 	GameState.reputation.assign(snapshot.reputation)
 	GameState.owned_items.assign(snapshot.owned_items)
 	GameState.territory_owners.assign(snapshot.territory_owners)
+	GameState.set_appearance(CharacterAppearance.from_dict(snapshot.appearance))
 	return OK
+
+
+func migrate_snapshot(data: Variant) -> Variant:
+	if not data is Dictionary:
+		return data
+	var snapshot: Dictionary = data
+	if snapshot.get("version") == 1 and _has_valid_v1_fields(snapshot):
+		var upgraded: Dictionary = snapshot.duplicate(true)
+		upgraded["version"] = VERSION
+		upgraded["appearance"] = GameState.APPEARANCE_CATALOG.default_appearance().to_dict()
+		return upgraded
+	return data
 
 
 func is_current_schema(data: Variant) -> bool:
@@ -45,6 +71,12 @@ func is_current_schema(data: Variant) -> bool:
 	var snapshot: Dictionary = data
 	if snapshot.get("version") != VERSION:
 		return false
+	if not _has_valid_v1_fields(snapshot):
+		return false
+	return GameState.APPEARANCE_CATALOG.is_valid_appearance_dict(snapshot.get("appearance"))
+
+
+func _has_valid_v1_fields(snapshot: Dictionary) -> bool:
 	if (
 		not _is_nonnegative_integer(snapshot.get("xp"))
 		or not _is_nonnegative_integer(snapshot.get("gold"))

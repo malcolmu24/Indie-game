@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PaletteRampDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/player/palette_ramp_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_id = "palette_ember"
+display_name = "Red Arcade"
+category = &"outfit_palette"
+outline_color = Color(0.156863, 0.078431, 0.121569, 1)
+shadow_color = Color(0.254902, 0.109804, 0.164706, 1)
+mid_color = Color(0.525490, 0.196078, 0.239216, 1)
+light_color = Color(0.827451, 0.360784, 0.329412, 1)
+accent_color = Color(0.839216, 0.607843, 0.313725, 1)
