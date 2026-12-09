@@ -8,6 +8,7 @@ Boss names, backstories and tone come from the narrative doc (`docs/narrative.md
 - **One-liner:** A 3D pixel-art monster slayer who fights through dungeons and sweet-talks five rival mafia bosses into trade contracts.
 - **Hook:** Combat earns you the right to talk; talking is where you win.
 - **Pillars to show in every asset:** dungeon combat, the persuasion spinner, five distinct bosses, gold spent on style (clothes, drivable cars).
+- **Tone (Ava):** stylish crime comedy, not grim. Charm and nerve win as much as swords. Each boss is hard to deal with in one clear, readable way. Every Steam line, Discord post and trailer beat is checked against this.
 - **Comparable titles (for tags and pitch copy):** action roguelite dungeon crawlers + crime/negotiation games. Confirm final comps with Ava.
 
 ## 1. Steam store page
@@ -24,9 +25,9 @@ Boss names, backstories and tone come from the narrative doc (`docs/narrative.md
 | Demo live on the store page | Dante | 2027-01-09 | |
 
 ### Copy (drafts)
-- **Short description (≤300 chars):** "Slay monsters, survive the dungeon, and climb the Slayer Rank until five rival mafia bosses want you on their payroll. Then talk your way into their trade empires — one spin of persuasion at a time."
-- **Long description sections:** Fight (random mob spawns, Slayer Rank) · Deal (contracts, reputation, the spinner) · Five Bosses (one line each, from the narrative doc) · Live the Life (clothes, drivable cars) · Demo contents.
-- **Tags (pick ≤20, top 5 matter most):** Action, Pixel Graphics, Dungeon Crawler, Crime, Singleplayer, 3D, Roguelite (if runs reset), Character Customization, Driving, Dark Humor (if tone fits).
+- **Short description (≤300 chars):** "Slay monsters, survive the dungeon, and climb the Slayer Rank until five rival mafia bosses want you on their payroll. Then flatter, bluff and charm your way into their trade empires. Your sword gets you in the room; your nerve closes the deal."
+- **Long description sections:** Fight (random mob spawns, Slayer Rank) · Deal (contracts, reputation, the spinner) · Five Bosses (one line each naming the one way each boss is hard to deal with, from the narrative doc) · Live the Life (clothes, drivable cars) · Demo contents.
+- **Tags (pick ≤20, top 5 matter most):** Action, Pixel Graphics, Dungeon Crawler, Crime, Singleplayer, 3D, Roguelite (if runs reset), Character Customization, Driving, Comedy, Dark Humor, Stylized.
 
 ### Store assets (Kai, art; Sofia, captures)
 | Asset | Size (px) |
@@ -40,13 +41,14 @@ Boss names, backstories and tone come from the narrative doc (`docs/narrative.md
 | Library logo | 1280 wide (transparent PNG) |
 | Screenshots | 5+ at 1920 × 1080, gameplay only |
 
-Capsule art: key art of the slayer facing the five bosses' silhouettes; logo readable at small capsule size. Verify current sizes in Steamworks before export.
+Capsule art: the slayer, sword on shoulder and grinning, facing five boss silhouettes with one readable trait each; bright and stylish, not grim; logo readable at small capsule size. Verify current sizes in Steamworks before export.
 
 ## 2. Discord community
 
 ### Structure
 - **Info:** `#welcome` (rules + role pick), `#announcements`, `#devlog`, `#roadmap`.
-- **Community:** `#general`, `#screenshots-and-clips`, `#fan-art`, `#pick-your-boss` (lore + faction debate).
+- **Community:** `#general`, `#screenshots-and-clips`, `#fan-art`, `#pick-your-boss` (lore + faction debate), `#memes`.
+- **Voice:** playful, witty crime-comedy; posts read like a smooth talker, not a grim dungeon crawler.
 - **Demo:** `#demo-feedback`, `#bug-reports` (template: build, steps, expected, actual), `#suggestions`.
 - **Voice:** one hangout channel, one stage channel for dev Q&As.
 - **Roles:** Dev Team, Moderator, Playtester, plus five faction roles (one per boss) chosen in `#welcome` — fans pick a side.
@@ -58,7 +60,7 @@ Capsule art: key art of the slayer facing the five bosses' silhouettes; logo rea
 
 ### Content cadence
 - 2 devlog posts/week (Tue/Fri): rotating dev spotlights (art, audio, combat, a boss reveal).
-- Boss reveals: one boss per week leading to the demo, cross-posted to social.
+- Boss reveals: one boss per week leading to the demo, each built around their one difficult trait plus a line of dialogue, cross-posted to social.
 - Demo week: daily feedback roundups, a stage Q&A with Ava and Marcus.
 - Permanent invite link goes on the Steam page, trailer description and social bios.
 
@@ -68,6 +70,7 @@ Capsule art: key art of the slayer facing the five bosses' silhouettes; logo rea
 ## 3. Demo trailer
 
 - **Length:** 60–75 s, 1920 × 1080 @ 60 fps; also a 15 s vertical cut for social.
+- **Tone:** upbeat, stylish crime comedy; music with swagger (Eli), not grim.
 - **Rule:** real gameplay on screen in the first 5 seconds; no long logos.
 - **Owners:** Dante (script, edit), Sofia (in-engine captures, camera), Eli (music + SFX mix), Kai (title card, logo), Ava (final sign-off).
 
@@ -77,9 +80,9 @@ Capsule art: key art of the slayer facing the five bosses' silhouettes; logo rea
 | 0–5 s | Hook | Slayer cuts through a mob mid-dungeon. |
 | 5–15 s | Dungeon | Random spawns, HUD at bottom middle, escape with loot. |
 | 15–22 s | Rank up | Slayer Rank climbs; a contract offer arrives. |
-| 22–40 s | Bosses | Five quick boss intros, one line of dialogue each. |
-| 40–52 s | Persuasion | Spinner spins; colored section widens with reputation; lands. Deal struck. |
-| 52–62 s | Payoff | New clothes, drive off in a car. |
+| 22–40 s | Bosses | Five quick boss intros; each shows their one difficult trait with a comic line. |
+| 40–52 s | Persuasion | Slayer's smooth line, spinner spins, colored section widens with reputation, lands. Boss reacts; deal struck. The comic peak. |
+| 52–62 s | Payoff | New suit, drive off in a car, styled like a heist-movie exit. |
 | 62–70 s | CTA | Logo, "Play the demo / Wishlist on Steam", Discord link. |
 
 ### Schedule
