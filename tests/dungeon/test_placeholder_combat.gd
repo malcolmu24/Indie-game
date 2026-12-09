@@ -78,6 +78,22 @@ func test_both_enemies_telegraph_then_strike_for_their_own_damage() -> void:
 	assert_int(player.health.current).is_equal(60)
 
 
+func test_brute_slam_can_connect_just_outside_its_chase_boundary() -> void:
+	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
+	add_child(dungeon)
+	var player: Player = dungeon.get_node("Player")
+	var brute: Mob = _add_mob(dungeon, BRUTE, Vector3(0, 0, 1.5))
+	brute.chase_bounds = Rect2(-2, 0, 4, 3.0)
+	brute.target = player
+	for frame: int in range(15):
+		await get_tree().physics_frame
+	player.position.z = 3.02
+	for frame: int in range(45):
+		await get_tree().physics_frame
+	assert_float(brute.position.z).is_equal_approx(1.5, 0.001)
+	assert_int(player.health.current).is_equal(75)
+
+
 func _add_mob(arena: Node3D, definition: MobDef, position: Vector3) -> Mob:
 	var mob: Mob = definition.scene.instantiate() as Mob
 	mob.definition = definition

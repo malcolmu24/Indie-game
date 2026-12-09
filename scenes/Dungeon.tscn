@@ -54,19 +54,19 @@ unique_name_in_owner = true
 [node name="Room1" parent="Level/Rooms" instance=ExtResource("9")]
 position = Vector3(0, 0, -10)
 room_id = 1
-chase_bounds = Rect2(-6.4, -16.4, 12.8, 12.8)
+chase_bounds = Rect2(-6.85, -16.85, 13.7, 13.7)
 
 [node name="Room2" parent="Level/Rooms" instance=ExtResource("10")]
 position = Vector3(-13, 0, -24)
 rotation_degrees = Vector3(0, 90, 0)
 room_id = 2
-chase_bounds = Rect2(-18.4, -29.4, 10.8, 10.8)
+chase_bounds = Rect2(-18.85, -29.85, 11.7, 11.7)
 
 [node name="Room3" parent="Level/Rooms" instance=ExtResource("10")]
 position = Vector3(13, 0, -24)
 rotation_degrees = Vector3(0, -90, 0)
 room_id = 3
-chase_bounds = Rect2(7.6, -29.4, 10.8, 10.8)
+chase_bounds = Rect2(7.15, -29.85, 11.7, 11.7)
 
 [node name="DoorJunction" parent="Level" instance=ExtResource("8")]
 position = Vector3(0, 0, -18)

@@ -38,11 +38,10 @@ func _physics_process(delta: float) -> void:
 	if target == null or health.current <= 0 or target.health.current <= 0:
 		return
 	var offset: Vector3 = (target.global_position - global_position).slide(Vector3.UP)
-	var target_in_room: bool = _in_room(target.global_position)
 	_time_left -= delta
 	match _phase:
 		Phase.CHASE:
-			if not target_in_room:
+			if not _in_room(target.global_position):
 				return
 			if offset.length() <= definition.attack_reach + definition.lunge_speed * 0.1:
 				_aim = offset.normalized()
@@ -59,9 +58,9 @@ func _physics_process(delta: float) -> void:
 			offset = (target.global_position - global_position).slide(Vector3.UP)
 			if (
 				not _struck
-				and target_in_room
 				and offset.length() <= definition.attack_reach
 				and offset.normalized().dot(_aim) >= 0.25
+				and _has_clear_strike()
 			):
 				_struck = true
 				target.health.damage(_hit)
@@ -86,6 +85,15 @@ func _advance(heading: Vector3, delta: float) -> void:
 
 func _in_room(point: Vector3) -> bool:
 	return not chase_bounds.has_area() or chase_bounds.has_point(Vector2(point.x, point.z))
+
+
+func _has_clear_strike() -> bool:
+	var height := Vector3.UP * 0.75
+	var query := PhysicsRayQueryParameters3D.create(
+		global_position + height, target.global_position + height, collision_mask, [get_rid()]
+	)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == target
 
 
 func _set_phase(phase: Phase, duration: float) -> void:
