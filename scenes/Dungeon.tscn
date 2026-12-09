@@ -12,6 +12,19 @@ albedo_color = Color(0.19, 0.21, 0.25, 1)
 material = SubResource("FloorMaterial")
 size = Vector2(16, 11)
 
+[sub_resource type="BoxShape3D" id="FloorBody"]
+size = Vector3(16, 0.2, 11)
+
+[sub_resource type="StandardMaterial3D" id="WallMaterial"]
+albedo_color = Color(0.28, 0.31, 0.36, 1)
+
+[sub_resource type="BoxMesh" id="Wall"]
+material = SubResource("WallMaterial")
+size = Vector3(0.3, 3.0, 11)
+
+[sub_resource type="BoxShape3D" id="WallBody"]
+size = Vector3(0.3, 3.0, 11)
+
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1")
 
@@ -19,12 +32,20 @@ script = ExtResource("1")
 position = Vector3(0, 0, -1.5)
 mesh = SubResource("Floor")
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 12, 4)
-rotation_degrees = Vector3(-65, 0, 0)
-projection = 1
-size = 13.5
-current = true
+[node name="FloorBody" type="StaticBody3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/FloorBody"]
+shape = SubResource("FloorBody")
+
+[node name="Wall" type="StaticBody3D" parent="." groups=["camera_occluder"]]
+position = Vector3(-8.15, 1.5, -1.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall"]
+mesh = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall"]
+shape = SubResource("WallBody")
 
 [node name="Light" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -25, 0)
@@ -50,7 +71,9 @@ theme_override_constants/separation = 6
 
 [node name="Status" type="Label" parent="UI/RunPanel"]
 layout_mode = 2
-text = "Dungeon / scaffold"
+text = "Dungeon / scaffold
+Move: WASD / left stick   Orbit: right drag / right stick
+Dodge: Space / B"
 unique_name_in_owner = true
 
 [node name="Actions" type="HBoxContainer" parent="UI/RunPanel"]
