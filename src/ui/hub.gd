@@ -46,12 +46,21 @@ func _ready() -> void:
 	%CoatShop.interacted.connect(_on_coat_shop_interacted)
 
 
+static func resolve_seed_input(raw_text: String) -> int:
+	var seed_text: String = raw_text.strip_edges()
+	if seed_text.is_empty():
+		GameState.forced_run_seed = -1
+		return -1
+	if seed_text.is_valid_int():
+		var parsed: int = seed_text.to_int()
+		if parsed >= 0:
+			return parsed
+	return -1
+
+
 ## The typed QA seed, or -1 so `SceneRouter` rolls a fresh one.
 func requested_seed() -> int:
-	var seed_text: String = _seed_input.text.strip_edges()
-	if seed_text.is_valid_int() and seed_text.to_int() >= 0:
-		return seed_text.to_int()
-	return -1
+	return resolve_seed_input(_seed_input.text)
 
 
 func _on_seed_text_changed(text: String) -> void:
