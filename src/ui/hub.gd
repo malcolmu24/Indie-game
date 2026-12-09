@@ -21,6 +21,7 @@ var run_recap: String
 var _leaving: bool = false
 
 @onready var _spinner: PersuasionSpinner = %PersuasionSpinner
+@onready var _spin_button: Button = _spinner.get_node("%Spin")
 @onready var _seed_input: LineEdit = %SeedInput
 @onready var _progression: Label = %Progression
 @onready var _player: Player = %Player
@@ -46,6 +47,8 @@ func _ready() -> void:
 	_shop.interacted.connect(_on_coat_shop_interacted)
 	_shop.player_in_range_changed.connect(_on_shop_range_changed)
 	%AcceptClear.pressed.connect(_accept_clear)
+	%AcceptClear.focus_neighbor_top = %AcceptClear.get_path_to(_spin_button)
+	_spin_button.focus_neighbor_bottom = _spin_button.get_path_to(%AcceptClear)
 	%BuyCoat.pressed.connect(_buy_coat)
 	%ContinueFreePlay.pressed.connect(_dismiss_end_card)
 	_spinner.persuasion_resolved.connect(_resolve_spin)
@@ -130,6 +133,7 @@ func _refresh_office() -> void:
 	if offer_status.is_empty():
 		offer_status = "Spin with fresh proof to negotiate."
 	_status.text = "Leona Valli: %s\n%s" % [contract_status, offer_status]
+	_focus_panel_buttons([%AcceptClear, _spin_button])
 
 
 func _trade_status() -> String:
@@ -195,6 +199,18 @@ func _refresh_shop() -> void:
 		_status.text = "Margin Coat equipped." if equipped else "Margin Coat owned."
 	elif %BuyCoat.disabled:
 		_status.text += "\nNot enough gold."
+	_focus_panel_buttons([%BuyCoat])
+
+
+func _focus_panel_buttons(buttons: Array[Button]) -> void:
+	if %DemoEnd.visible:
+		return
+	for button: Button in buttons:
+		if not button.disabled:
+			button.grab_focus()
+			return
+	for button: Button in buttons:
+		button.release_focus()
 
 
 func _buy_coat() -> void:

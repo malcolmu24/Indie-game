@@ -131,9 +131,11 @@ func test_two_clears_and_a_missed_spin_still_unlock_the_end_card() -> void:
 	for clear_index: int in range(2):
 		_press(office)
 		assert_bool(accept.disabled).is_false()
+		assert_bool(accept.has_focus()).is_true()
 		accept.pressed.emit()
 		assert_object(GameState.active_contract).is_same(MarketHub.LEONA_CLEAR)
 		assert_bool(accept.disabled).is_true()
+		assert_bool(spin.has_focus()).is_equal(clear_index == 1)
 		_settle_extraction()
 	assert_int(GameState.rank()).is_equal(3)
 
@@ -159,7 +161,9 @@ func test_two_clears_and_a_missed_spin_still_unlock_the_end_card() -> void:
 	_press(shop)
 	var buy: Button = hub.get_node("%BuyCoat")
 	assert_bool(buy.disabled).is_false()
+	assert_bool(buy.has_focus()).is_true()
 	buy.pressed.emit()
+	assert_bool(buy.has_focus()).is_false()
 	buy.pressed.emit()
 	assert_int(GameState.gold).is_equal(120)
 	assert_str(GameState.appearance.outerwear_id).is_equal(MarketHub.MARGIN_COAT.item_id)
