@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProgressionFixture" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/progression/progression_fixture.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+fixture_id = &"low_reputation"
+description = "Low reputation (R=0 floor, Rank I Unknown, no proof; Leona 15% / 54 deg)"
+xp = 0
+gold = 0
+reputation = Dictionary[String, int]({
+"margin_office": 0
+})
+fresh_proof = Dictionary[String, int]({})
+run_seed = 12345

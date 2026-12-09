@@ -13,3 +13,5 @@ organization = "The Margin Office"
 country = "Italy"
 negotiation = ExtResource("2")
 territories = Array[ExtResource("3")]([ExtResource("4")])
+min_negotiation_reputation = 20
+max_fresh_proof = 1

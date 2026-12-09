@@ -6,12 +6,13 @@ func _ready() -> void:
 
 
 func _on_start_pressed() -> void:
-	_load_existing_save()
+	if GameState.active_fixture_id.is_empty():
+		_load_existing_save()
 	SceneRouter.show_hub()
 
 
 func _on_customize_pressed() -> void:
-	if not _load_existing_save():
+	if GameState.active_fixture_id.is_empty() and not _load_existing_save():
 		return
 	SceneRouter.show_character_creator()
 
