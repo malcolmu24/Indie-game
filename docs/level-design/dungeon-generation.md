@@ -1,64 +1,33 @@
-# Dungeon generation · playable demo
+# Dungeon generation · Godot 4 demo
 
-**Review draft · Engine-agnostic.** Targets below are starting values for playtests, not content promises. The city entry and return points are in the [hub layout](hub-city-layout.md).
+Build one fixed flooded service-tunnel layout in [Marcus's Godot 4 scaffold](../scaffold-quickstart.md). The layout is authored; only the mobs are random. The entry and return point are in the [hub layout](hub-city-layout.md).
 
-## Run loop
+## Room kit and scene wiring
 
-1. At the neutral Slayer Desk, review the practice hunt; enter without a contract to practice or free hunt. At Rank 1, **Boss A at the Glassworks Kiln Office** offers the demo's sole, repeatable contract. Accept it before entering. Every hunt uses **D1 Canal Gate** and the same underground kit. Show the active contract and required kills before entry; freeze the run objective until the run ends. No enemy family is selected before or during a run.
-2. Fight through the main route, with one optional branch. Kills count provisionally. Use the clearly marked final extraction to bank them, or the early exit to cut a run short.
-3. Return to Canal Gate. Any live extraction banks rank progress from confirmed kills; a contract grants gold and rep only if its quota was met in that run. Death banks nothing from the run and does not revoke prior rank, gold, or rep.
+- Keep `res://scenes/Dungeon.tscn` as the `Dungeon` (`Node3D`) mounted by `SceneRouter`. Author the room kit as reusable `PackedScene`s under `res://src/dungeon/`: a `Node3D` root, collision on floors/walls, flat 3 m doorway openings, and room-local markers/triggers. Snap instances together in the editor; no runtime `GridMap`, socket solver, room shuffle, or fallback generation.
+- Use the fixed route from the [demo GDD](../demo-gdd.md#core-loop-and-dungeon-runs): **Entrance → Room 1 → Exit Junction**, with **Room 2** and optional **Room 3** branching off the junction. Enter once; the entrance closes behind the player. Defeating both Room 1 mobs opens the junction; a single signed extraction door there lets the player bail after two kills, leave with the four-kill Clear, or hunt all six. Entrance and junction have no mob slots.
+- Match the IDs `1, 2, 3` in `res://data/dungeons/demo_dungeon.tres` and the `DungeonDef` default of two slots per room. `DungeonGenerator.rooms_for()` returns authored IDs, not geometry. Replace the scaffold's room buttons with a player-filtered `Area3D` entry volume in each combat room. Its `body_entered` signal queues the parent's spawn work with the room ID; defer adding mob bodies until after the physics callback. Use an ordered pair of `Marker3D` spawn points so draw order stays stable.
+- Bake one `NavigationRegion3D` for the placed walkable dungeon in the editor. Keep encounter anchors on the navmesh, out of the doorway's first sight line, with clear paths to the room interior. Use `NavigationAgent3D` for both mob types; bound their chase to the encounter room even if the navmesh connects to the junction. Check Jolt collision and navmesh clearance separately, especially through doorways and around cover. Use typed GDScript, exported node references or `%UniqueName`, and local signals up to `Dungeon`, as in the [architecture conventions](../tech-stack-and-architecture.md#6-code-standards).
 
-Aim for **5–8 minutes** from entrance to final extraction; use no run timer. Keep health and items bottom-center; put the kill tally and exit prompt outside that HUD area.
+## Mob spawn table
 
-## Room kit and assembly
+`res://data/dungeons/demo_spawn_table.tres` is the `SpawnTable`; its two entries reference `MobDef` resources. Each of the two markers per room gets an independent uniform draw, with replacement.
 
-One flooded service-tunnel art kit: reusable portals, dry walkable floors, shallow-water dressing, cover, and one hatch prop. Make one footprint per role first; props and optional mirroring supply variety. Use compatible flat, 3 m-wide door sockets with 2 m of clear approach on either side. Seal unused sockets with the same wall cap.
-
-| Role | Count | Layout purpose | Encounter slots |
-|---|---:|---|---:|
-| Entry landing | 1 | Spawn facing route sign; no enemies or extraction | 0 |
-| Hall | 2 | Short lane, offset cover, route marker at junction | 2 each |
-| Arena | 2 | Wider loop around cover; leave portal sight lines clear | 3 each |
-| Service bay | 1 | Clearly marked optional dead end; turn-around space | 2 |
-| Checkpoint | 1 | Safe early-return hatch and the onward sign | 0 |
-| Extraction room | 1 | Safe final hatch visible from its doorway | 0 |
-
-- Build the spine **Entry → Hall A → Arena A → Checkpoint → Hall B → Arena B → Extraction**. Attach the Service Bay to Hall A or Hall B; it never gates the main path. No locks, mandatory backtracking, secret exits, or scripted miniboss in the demo.
-- Pick footprint transforms and non-blocking prop variants from the run seed. Use separate deterministic streams for layout and encounters; log seed, whether the contract was active, and chosen templates for QA. Rotate only when sockets still align and walkable bounds fit.
-- Validate that rooms do not overlap except at their intended portals, all spine nodes are reachable, the branch is reachable and returns to its parent, and unused portals are capped. Also check floor/sockets, clearance to both hatches, and playable spawn anchors. Retry layout up to five times, then use a hand-validated fallback in a straight line with the bay off Hall A. The fallback uses the same encounter rules.
-
-## Mob spawn tables
-
-Three fictional enemy families with one readable role each. Every encounter slot independently rolls one family at equal odds, with replacement. The spawn table is identical with or without the Glassworks contract.
-
-| Family | Role | Probability per slot |
+| Mob ID | Readable role | Probability per slot |
 |---|---|---:|
-| Tunnel Gnawer | Chase and short melee lunge | 1/3 |
-| Gutter Spitter | Telegraph then fire from range | 1/3 |
-| Vault Brute | Slow armored frontline; long wind-up | 1/3 |
+| `skitter` | Quick close and telegraphed lunge | 1/2 |
+| `brute` | Slow approach and telegraphed slam | 1/2 |
 
-1. Roll each slot from the table using the run seed and the stable room/slot ID. The spawn picker never reads a contract, faction, rank, or what the player is looking for. No reserved slots, composition caps, or rerolls.
-2. Assign slots to distinct, prevalidated anchors away from doors and hatches (at least 3 m from room entry, with no direct spawn-point view from the threshold). Every anchor supports every family. Provide room to circle armored enemies and break ranged line of sight; playtest all-Brute and all-Spitter rooms without changing their odds. If a layout variant cannot support its full slot count, use the validated fallback layout rather than rerolling families.
-3. Place the rolled occupants once on first room entry; no respawns, enemy pursuit through portals, or surprise reinforcements. Use sight-line breaks and audio tells so the player sees the approach before taking damage. Keep the spawn budget at **10 spine + 2 optional** every run.
+On first player entry, `Dungeon.enter_room(room_id)` calls `MobSpawner` with the run seed, stable room ID, table and slot count. The spawner seeds a separate RNG for that room and guards against rolling it twice. Instance each drawn `MobDef.scene` at its corresponding marker (convert from marker world space to the spawn parent's space if needed). Never read the contract, rank, reputation, or player intent to choose a mob; no caps, rerolls, or respawns. Both markers must work for either type, including a room with two brutes.
 
 ## Extraction, rank, and contracts
 
-| Exit | Position | Interaction |
-|---|---|---|
-| Early return | Checkpoint, after Arena A | Same triangle marker and light as the final hatch; shows current quota and warns when a contract will not pay out |
-| Final return | After Arena B | Sign at Arena B's exit points directly to it; the main route has enough mobs for the contract quota |
+- At the junction, replace the scaffold's Extract button with the existing `Interactable` (`Area3D` + `CollisionShape3D`). Require the living player in range using the `interact` input action. Overlap only enables the prompt; it never pays rewards. Use the local `interacted` signal to call `Dungeon.finish(true)` once. Reuse `finish(false)` on health depletion. The HUD keeps health and items bottom-middle; put quota progress and the unlocked-exit marker elsewhere.
+- Keep kills and the `ContractTracker` in the run. `SceneRouter.enter_dungeon()` passes the selected contract and seed in `RunConfig`; `Dungeon` hands a single `RunResult` to `SceneRouter.return_from_dungeon()`. Use the existing `EventBus` signals for results, `GameState` for banked progress, and `SaveManager` for the return checkpoint. Death discards pending rewards; living extraction banks base rewards even below quota.
+- Read tuning from `demo_dungeon.tres`, `data/progression/ranks.tres`, and `data/contracts/leona_clear.tres`: living extraction pays **25 gold and 20 SXP + 5 SXP per kill**. Leona Valli offers **Clear** at **Proven (Rank II, 40 SXP)**; getting four kills of either type and extracting adds **55 gold, 15 SXP, and 20 Margin Office rep**. Issue fresh proof per successful Clear as specified in the [GDD](../demo-gdd.md#contracts-and-reputation); the scaffold does not implement the full proof/failure rules yet. The run clears the active job on return; take it again from [Leona](hub-city-layout.md#leonas-deal-and-shop).
 
-Both hatches are always enabled. Hold interact for 2 seconds in range; releasing the button, leaving range, or taking damage cancels the hold. Safe rooms have no spawns or cross-room pursuit. An early return pays an eligible contract in full if the quota is already met. The return screen itemizes banked kills, rank progress, gold, and rep so survival and quota are distinct.
+## Review checks
 
-| Hunt | First available | Success requirement | Demo reward tuning |
-|---|---|---|---|
-| Practice / free hunt | Immediately | Extract alive | +1 Slayer XP per kill banked, as on any hunt |
-| Glassworks contract | Rank 1: 2 cumulative Slayer XP | Kill 3 mobs of any family and extract alive | 40 gold, +1 Glassworks rep; Slayer XP as above |
-
-Any family counts so the contract does not depend on a lucky roll. The first half has five spine mobs, enough to meet the quota without the optional branch. A failed contract remains available to retry; on success, return to Boss A to accept it again. Report rank, gold, and Glassworks rep once on extraction. Repeating the contract grows the [boss spinner](hub-city-layout.md#glassworks-deal-and-shop) success arc without adding a second contract type.
-
-## QA and demo cut line
-
-- Check a fixed set of at least 30 seeds with and without the Glassworks contract, plus forced layout fallback. Assert valid rooms/portals, legal anchors, slot counts, deterministic replay, both exit routes, and spine-only quota completion. With a fixed seed, changing rank or active-contract state must leave the room/slot families unchanged. Over many seeds, compare slot frequencies with the one-third odds.
-- On the first practice hunt, verify the contract is locked after banking one kill and unlocks after two cumulative banked kills. Test failed and full quotas at both exits, interrupted hold, death after quota, and no duplicate payout on resuming after extraction. Accept the contract again and verify a second success increases Glassworks rep again.
-- Graybox the spine and both exits first; then add the bay, three families, seed variations, and polish. If art slips, keep one footprint per role and limit dressing swaps. Defer more biomes, procedural locks, minibosses, and multiplayer.
+- In the editor, walk the whole fixed route, verify the junction opens after Room 1, and check both mob types can reach the player from both markers without blocking the extraction door.
+- Replay the same seed with and without Clear; expect identical mob IDs per room/slot, no extra draws on reentry, and a valid quota on all-skitter and all-brute fixtures. See `tests/dungeon/test_mob_spawner.gd` for the seeded-spawn baseline.
+- Test two-kill extraction, four-kill Clear, one kill short, death after quota, and duplicate interaction. Check base versus contract rewards on return and verify that the printed room ID and seed reproduce encounter bugs.
