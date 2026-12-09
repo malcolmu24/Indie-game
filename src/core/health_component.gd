@@ -13,6 +13,7 @@ func damage(hit: DamageInfo) -> void:
 	if current <= 0 or hit.amount <= 0:
 		return
 	current = maxi(current - hit.amount, 0)
+	AudioManager.play_combat_hit()
 	changed.emit(current, maximum)
 	if current == 0:
 		depleted.emit()
