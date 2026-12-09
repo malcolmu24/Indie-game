@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 const DUNGEON_SCENE: PackedScene = preload("res://scenes/Dungeon.tscn")
 const CREATOR_SCENE: PackedScene = preload("res://scenes/ui/CharacterCreator.tscn")
 const SKITTER: MobDef = preload("res://data/mobs/skitter.tres")
+const STATIC_SLAYER: PackedScene = preload("res://assets/models/slayer/slayer_visual.tscn")
 
 
 func test_dungeon_player_mounts_the_dressed_slayer_at_the_feet() -> void:
@@ -14,13 +15,12 @@ func test_dungeon_player_mounts_the_dressed_slayer_at_the_feet() -> void:
 	assert_object(slayer).is_not_null()
 	assert_bool(slayer.is_visible_in_tree()).is_true()
 	assert_bool(slayer.transform.is_equal_approx(Transform3D.IDENTITY)).is_true()
-	var regions: Dictionary[String, String] = {
-		"scalp": "head", "torso": "outerwear", "legs": "legs", "feet": "footwear"
-	}
-	for region: String in regions:
-		var base: MeshInstance3D = slayer.get_node("Skeleton3D/Base/" + region)
-		var equipped: MeshInstance3D = slayer.get_node("Skeleton3D/Outfit/" + regions[region])
+	var skeleton: Skeleton3D = slayer.get_node("Skeleton3D") as Skeleton3D
+	for region: String in ["scalp", "torso", "arms", "legs", "feet"]:
+		var base: MeshInstance3D = skeleton.get_node("Base/" + region) as MeshInstance3D
 		assert_bool(base.is_visible_in_tree()).is_false()
+	for slot: String in ["head", "outerwear", "legs", "footwear"]:
+		var equipped := skeleton.get_node("Outfit/" + slot) as MeshInstance3D
 		assert_bool(equipped.is_visible_in_tree()).is_true()
 		var material: ShaderMaterial = equipped.material_override as ShaderMaterial
 		assert_bool(material.get_shader_parameter(&"use_asset_atlas")).is_true()
@@ -149,6 +149,23 @@ func test_attack_input_emits_hook_and_strikes_once_at_the_animation_window() -> 
 	assert_int(mob.health.current).is_equal(30)
 
 
+func test_attack_input_emits_hook_and_preserves_scaffold_strike() -> void:
+	var dungeon: Dungeon = _make_dungeon(STATIC_SLAYER)
+	var player: Player = dungeon.get_node("Player") as Player
+	var attacks: Array[bool] = []
+	player.attack_requested.connect(func() -> void: attacks.append(true))
+	var mob: Mob = SKITTER.scene.instantiate() as Mob
+	mob.definition = SKITTER
+	mob.position = player.position + Vector3(1.0, 0.0, 0.0)
+	dungeon.add_child(mob)
+	await _physics_frames(3)
+
+	_press(&"attack")
+	await _physics_frames(3)
+	assert_array(attacks).is_equal([true])
+	assert_int(mob.health.current).is_equal(30)
+
+
 func test_walk_counter_swings_arms_and_legs_then_blends_back_to_idle() -> void:
 	var dungeon: Dungeon = _make_dungeon()
 	var rig: ModularCharacter = dungeon.get_node("Player/Visual/ModularCharacter")
@@ -187,8 +204,11 @@ func _coat_material(rig: ModularCharacter) -> ShaderMaterial:
 	return coat.material_override as ShaderMaterial
 
 
-func _make_dungeon() -> Dungeon:
+func _make_dungeon(character_scene: PackedScene = null) -> Dungeon:
 	var dungeon: Dungeon = auto_free(DUNGEON_SCENE.instantiate()) as Dungeon
+	if character_scene != null:
+		var player := dungeon.get_node("Player") as Player
+		player.character_scene = character_scene
 	add_child(dungeon)
 	return dungeon
 
