@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://src/dungeon/rooms/junction.tscn" id="11"]
 [ext_resource type="Script" path="res://src/ui/combat_feedback.gd" id="12"]
 [ext_resource type="Theme" path="res://assets/fonts/pixel_theme.tres" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/render/PixelViewport.tscn" id="PixelViewportScene"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.61, 0.4, 0.19, 1)
@@ -46,92 +47,96 @@ events = [SubResource("ReducedEffectsKey"), SubResource("ReducedEffectsPad")]
 [node name="Dungeon" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Light" type="DirectionalLight3D" parent="."]
+[node name="PixelViewport" parent="." instance=ExtResource("PixelViewportScene")]
+unique_name_in_owner = true
+
+[node name="Light" type="DirectionalLight3D" parent="PixelViewport/World/Content"]
 rotation_degrees = Vector3(-55, -25, 0)
 shadow_enabled = true
 
-[node name="Level" type="NavigationRegion3D" parent="."]
+[node name="Level" type="NavigationRegion3D" parent="PixelViewport/World/Content"]
+unique_name_in_owner = true
 navigation_mesh = ExtResource("6")
 
-[node name="Entrance" parent="Level" instance=ExtResource("7")]
+[node name="Entrance" parent="PixelViewport/World/Content/Level" instance=ExtResource("7")]
 position = Vector3(0, 0, 3)
 
-[node name="DoorEntrance" parent="Level" instance=ExtResource("8")]
+[node name="DoorEntrance" parent="PixelViewport/World/Content/Level" instance=ExtResource("8")]
 position = Vector3(0, 0, -2)
 
-[node name="Rooms" type="Node3D" parent="Level"]
+[node name="Rooms" type="Node3D" parent="PixelViewport/World/Content/Level"]
 unique_name_in_owner = true
 
-[node name="Room1" parent="Level/Rooms" instance=ExtResource("9")]
+[node name="Room1" parent="PixelViewport/World/Content/Level/Rooms" instance=ExtResource("9")]
 position = Vector3(0, 0, -10)
 room_id = 1
 chase_bounds = Rect2(-6.85, -16.85, 13.7, 13.7)
 
-[node name="Room2" parent="Level/Rooms" instance=ExtResource("10")]
+[node name="Room2" parent="PixelViewport/World/Content/Level/Rooms" instance=ExtResource("10")]
 position = Vector3(-13, 0, -24)
 rotation_degrees = Vector3(0, 90, 0)
 room_id = 2
 chase_bounds = Rect2(-18.85, -29.85, 11.7, 11.7)
 
-[node name="Room3" parent="Level/Rooms" instance=ExtResource("10")]
+[node name="Room3" parent="PixelViewport/World/Content/Level/Rooms" instance=ExtResource("10")]
 position = Vector3(13, 0, -24)
 rotation_degrees = Vector3(0, -90, 0)
 room_id = 3
 chase_bounds = Rect2(7.15, -29.85, 11.7, 11.7)
 
-[node name="DoorJunction" parent="Level" instance=ExtResource("8")]
+[node name="DoorJunction" parent="PixelViewport/World/Content/Level" instance=ExtResource("8")]
 position = Vector3(0, 0, -18)
 
-[node name="DoorRoom2" parent="Level" instance=ExtResource("8")]
+[node name="DoorRoom2" parent="PixelViewport/World/Content/Level" instance=ExtResource("8")]
 position = Vector3(-6, 0, -24)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="DoorRoom3" parent="Level" instance=ExtResource("8")]
+[node name="DoorRoom3" parent="PixelViewport/World/Content/Level" instance=ExtResource("8")]
 position = Vector3(6, 0, -24)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="Junction" parent="Level" instance=ExtResource("11")]
+[node name="Junction" parent="PixelViewport/World/Content/Level" instance=ExtResource("11")]
 position = Vector3(0, 0, -24)
 
-[node name="EntranceGate" type="StaticBody3D" parent="."]
+[node name="EntranceGate" type="StaticBody3D" parent="PixelViewport/World/Content"]
 unique_name_in_owner = true
 visible = false
 position = Vector3(0, 1.5, -2)
 
-[node name="Mesh" type="MeshInstance3D" parent="EntranceGate"]
+[node name="Mesh" type="MeshInstance3D" parent="PixelViewport/World/Content/EntranceGate"]
 mesh = SubResource("BoxMesh_2")
 
-[node name="EntranceGateShape" type="CollisionShape3D" parent="EntranceGate"]
+[node name="EntranceGateShape" type="CollisionShape3D" parent="PixelViewport/World/Content/EntranceGate"]
 unique_name_in_owner = true
 disabled = true
 shape = SubResource("BoxShape3D_3")
 
-[node name="JunctionGate" type="StaticBody3D" parent="."]
+[node name="JunctionGate" type="StaticBody3D" parent="PixelViewport/World/Content"]
 unique_name_in_owner = true
 position = Vector3(0, 1.5, -18)
 
-[node name="Mesh" type="MeshInstance3D" parent="JunctionGate"]
+[node name="Mesh" type="MeshInstance3D" parent="PixelViewport/World/Content/JunctionGate"]
 mesh = SubResource("BoxMesh_2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="JunctionGate"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PixelViewport/World/Content/JunctionGate"]
 shape = SubResource("BoxShape3D_3")
 
-[node name="Extraction" type="Area3D" parent="."]
+[node name="Extraction" type="Area3D" parent="PixelViewport/World/Content"]
 unique_name_in_owner = true
 position = Vector3(0, 0, -27.6)
 collision_layer = 0
 monitorable = false
 script = ExtResource("5")
 
-[node name="Trigger" type="CollisionShape3D" parent="Extraction"]
+[node name="Trigger" type="CollisionShape3D" parent="PixelViewport/World/Content/Extraction"]
 position = Vector3(0, 1.5, 0)
 shape = SubResource("BoxShape3D_4")
 
-[node name="Pad" type="MeshInstance3D" parent="Extraction"]
+[node name="Pad" type="MeshInstance3D" parent="PixelViewport/World/Content/Extraction"]
 position = Vector3(0, 0.04, 0)
 mesh = SubResource("BoxMesh_6")
 
-[node name="Room1Sign" type="Label3D" parent="."]
+[node name="Room1Sign" type="Label3D" parent="PixelViewport/World/Content"]
 position = Vector3(0, 3, -4.5)
 pixel_size = 0.01
 font_size = 40
@@ -139,7 +144,7 @@ outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 1"
 
-[node name="Room2Sign" type="Label3D" parent="."]
+[node name="Room2Sign" type="Label3D" parent="PixelViewport/World/Content"]
 position = Vector3(-3.6, 3, -24)
 pixel_size = 0.01
 font_size = 40
@@ -147,7 +152,7 @@ outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 2"
 
-[node name="Room3Sign" type="Label3D" parent="."]
+[node name="Room3Sign" type="Label3D" parent="PixelViewport/World/Content"]
 position = Vector3(3.6, 3, -24)
 pixel_size = 0.01
 font_size = 40
@@ -155,7 +160,7 @@ outline_size = 10
 modulate = Color(0.949, 0.949, 1, 1)
 text = "ROOM 3 (OPTIONAL)"
 
-[node name="ExtractSign" type="Label3D" parent="."]
+[node name="ExtractSign" type="Label3D" parent="PixelViewport/World/Content"]
 position = Vector3(0, 3, -28.2)
 pixel_size = 0.01
 font_size = 40
@@ -163,11 +168,11 @@ outline_size = 10
 modulate = Color(0.4, 1, 0.55, 1)
 text = "EXTRACTION"
 
-[node name="Player" parent="." instance=ExtResource("4")]
+[node name="Player" parent="PixelViewport/World/Content" instance=ExtResource("4")]
 unique_name_in_owner = true
 position = Vector3(0, 0, 4.5)
 
-[node name="Mobs" type="Node3D" parent="."]
+[node name="Mobs" type="Node3D" parent="PixelViewport/World/Content"]
 unique_name_in_owner = true
 
 [node name="UI" type="CanvasLayer" parent="."]

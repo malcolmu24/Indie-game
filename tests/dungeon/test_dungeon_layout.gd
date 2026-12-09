@@ -13,7 +13,7 @@ const SPAWN_TOLERANCE: float = 1.0
 func test_room_kits_match_the_dungeon_definition() -> void:
 	var dungeon: Dungeon = _make(null)
 	var doorways: Array[Vector3] = []
-	for node: Node in dungeon.get_node("Level").get_children():
+	for node: Node in dungeon.get_node("%Level").get_children():
 		if node.name.begins_with("Door"):
 			doorways.append((node as Node3D).global_position)
 	assert_int(doorways.size()).is_equal(4)
@@ -32,17 +32,19 @@ func test_room_kits_match_the_dungeon_definition() -> void:
 
 func test_baked_navmesh_reaches_every_anchor_and_the_extraction_door() -> void:
 	var dungeon: Dungeon = _make(null)
-	var level: NavigationRegion3D = dungeon.get_node("Level") as NavigationRegion3D
+	var level: NavigationRegion3D = dungeon.get_node("%Level") as NavigationRegion3D
 	assert_int(level.navigation_mesh.get_polygon_count()).is_greater(0)
 	var map: RID = level.get_navigation_map()
-	var extraction: Vector3 = (dungeon.get_node("Extraction") as Node3D).global_position
+	var extraction: Vector3 = (dungeon.get_node("%Extraction") as Node3D).global_position
 	for frame: int in range(30):
 		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(map) == 0:
+			continue
 		var probe: Vector3 = NavigationServer3D.map_get_closest_point(map, extraction)
 		if (probe - extraction).slide(Vector3.UP).length() < NAVMESH_SNAP:
 			break
 	var start: Vector3 = NavigationServer3D.map_get_closest_point(
-		map, (dungeon.get_node("Player") as Node3D).global_position
+		map, (dungeon.get_node("%Player") as Node3D).global_position
 	)
 	var targets: Array[Vector3] = [extraction]
 	for room: EncounterRoom in _rooms(dungeon):
@@ -61,13 +63,13 @@ func test_mobs_path_around_room_cover_to_the_player() -> void:
 	var dungeon: Dungeon = _make(null)
 	var room: EncounterRoom = dungeon.get_node("%Rooms/Room1") as EncounterRoom
 	var cover: Node3D = room.get_node("Cover1") as Node3D
-	var player: Player = dungeon.get_node("Player") as Player
+	var player: Player = dungeon.get_node("%Player") as Player
 	player.global_position = cover.global_position + Vector3(0, -cover.global_position.y, 2.5)
 	var mob: Mob = BRUTE.scene.instantiate() as Mob
 	mob.definition = BRUTE
 	mob.position = cover.global_position + Vector3(0, -cover.global_position.y, -2.0)
 	mob.chase_bounds = room.chase_bounds
-	dungeon.get_node("Mobs").add_child(mob)
+	dungeon.get_node("%Mobs").add_child(mob)
 	for frame: int in range(4):
 		await get_tree().physics_frame
 	mob.target = player
@@ -88,12 +90,12 @@ func _check_room_one_entry(contract: ContractDef) -> void:
 	var expected: Array[MobDef] = MobSpawner.new().enter_room(
 		RUN_SEED, room.room_id, DEFINITION.spawn_table, DEFINITION.mobs_per_room
 	)
-	var gate: StaticBody3D = dungeon.get_node("EntranceGate") as StaticBody3D
+	var gate: StaticBody3D = dungeon.get_node("%EntranceGate") as StaticBody3D
 	assert_bool(gate.visible).is_false()
-	(dungeon.get_node("Player") as Node3D).global_position = room.global_position
+	(dungeon.get_node("%Player") as Node3D).global_position = room.global_position
 	for frame: int in range(4):
 		await get_tree().physics_frame
-	var mobs: Array[Node] = dungeon.get_node("Mobs").get_children()
+	var mobs: Array[Node] = dungeon.get_node("%Mobs").get_children()
 	assert_int(mobs.size()).is_equal(expected.size())
 	for slot: int in mobs.size():
 		var mob: Mob = mobs[slot] as Mob

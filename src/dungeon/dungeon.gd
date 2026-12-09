@@ -33,6 +33,7 @@ func configure(config: RunConfig) -> void:
 
 
 func _ready() -> void:
+	_feedback.camera = (%PixelViewport as PixelViewport).world.get_camera_3d()
 	if _config != null:
 		_room_ids = DungeonGenerator.rooms_for(_config.dungeon)
 		for room: EncounterRoom in %Rooms.get_children():

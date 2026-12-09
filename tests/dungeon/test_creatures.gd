@@ -8,7 +8,7 @@ const SPIDER: MobDef = preload("res://data/mobs/spider.tres")
 func test_spawned_species_have_models_and_distinct_approaches() -> void:
 	var arena: Dungeon = auto_free(DUNGEON.instantiate()) as Dungeon
 	add_child(arena)
-	var player: Player = arena.get_node("Player")
+	var player: Player = arena.get_node("%Player")
 	var velocities: Array[Vector3] = []
 	for definition: MobDef in TABLE.mobs:
 		var mob: Mob = _create(arena, definition, Vector3(0, 0, -3))
@@ -31,7 +31,7 @@ func test_spawned_species_have_models_and_distinct_approaches() -> void:
 func test_every_species_can_hit_and_only_goblin_retreats_after_contact() -> void:
 	var arena: Dungeon = auto_free(DUNGEON.instantiate()) as Dungeon
 	add_child(arena)
-	var player: Player = arena.get_node("Player")
+	var player: Player = arena.get_node("%Player")
 	for definition: MobDef in TABLE.mobs:
 		var mob: Mob = _create(arena, definition, player.position + Vector3.FORWARD * 0.8)
 		mob.target = player
@@ -48,7 +48,7 @@ func test_every_species_can_hit_and_only_goblin_retreats_after_contact() -> void
 func test_sword_hits_spider_head_rat_snout_and_troll_arm_beyond_body_capsule() -> void:
 	var arena: Dungeon = auto_free(DUNGEON.instantiate()) as Dungeon
 	add_child(arena)
-	var player: Player = arena.get_node("Player")
+	var player: Player = arena.get_node("%Player")
 	for definition: MobDef in TABLE.mobs:
 		if (
 			definition.movement
@@ -75,7 +75,7 @@ func test_sword_hits_spider_head_rat_snout_and_troll_arm_beyond_body_capsule() -
 func test_sword_hits_exposed_spider_leg_with_center_outside_cone() -> void:
 	var arena: Dungeon = auto_free(DUNGEON.instantiate()) as Dungeon
 	add_child(arena)
-	var player: Player = arena.get_node("Player")
+	var player: Player = arena.get_node("%Player")
 	var offset := Vector3(1.56, 0, -0.45)
 	var mob: Mob = _create(arena, SPIDER, player.position + offset)
 	await get_tree().physics_frame
@@ -90,5 +90,5 @@ func _create(arena: Dungeon, definition: MobDef, position: Vector3) -> Mob:
 	var mob: Mob = definition.scene.instantiate() as Mob
 	mob.definition = definition
 	mob.position = position
-	arena.add_child(mob)
+	arena.get_node("%Mobs").add_child(mob)
 	return mob

@@ -3,13 +3,13 @@ extends SceneTree
 ## godot --headless -s tools/bake_dungeon_navmesh.gd
 
 const DUNGEON_PATH: String = "res://scenes/Dungeon.tscn"
-const LEVEL_PATH: NodePath = ^"Level"
+const LEVEL_PATH: NodePath = ^"%Level"
 
 
 func _initialize() -> void:
 	var dungeon: Node = (load(DUNGEON_PATH) as PackedScene).instantiate()
 	var level: NavigationRegion3D = dungeon.get_node(LEVEL_PATH) as NavigationRegion3D
-	dungeon.remove_child(level)
+	level.get_parent().remove_child(level)
 	level.owner = null
 	root.add_child.call_deferred(level)
 	await process_frame

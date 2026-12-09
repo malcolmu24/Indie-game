@@ -7,7 +7,7 @@ const CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
 
 func test_health_and_tonic_slot_show_live_run_state() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player")
+	var player: Player = dungeon.get_node("%Player")
 	var hud: DungeonHUD = dungeon.get_node("%HUD")
 	var health_text: Label = hud.get_node("%HealthText")
 	var tonic_count: Label = hud.get_node("%TonicCount")
@@ -33,11 +33,11 @@ func test_health_and_tonic_slot_show_live_run_state() -> void:
 
 func test_sword_reports_only_real_damage_and_uses_the_lost_hp() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player")
+	var player: Player = dungeon.get_node("%Player")
 	var mob: Mob = DEFINITION.spawn_table.mobs[0].scene.instantiate() as Mob
 	mob.definition = DEFINITION.spawn_table.mobs[0]
 	mob.position = player.position + Vector3.RIGHT
-	dungeon.get_node("Mobs").add_child(mob)
+	dungeon.get_node("%Mobs").add_child(mob)
 	var amounts: Array[int] = []
 	player.sword.hit_confirmed.connect(
 		func(_at: Vector3, _direction: Vector3, amount: int, _lethal: bool) -> void:
@@ -73,8 +73,8 @@ func test_reduced_effects_shortcut_toggles_hud_and_combat_feedback() -> void:
 
 func test_spawn_cue_uses_the_same_seeded_room_anchors() -> void:
 	var dungeon: Dungeon = _make_dungeon()
-	var player: Player = dungeon.get_node("Player")
-	var mobs: Node3D = dungeon.get_node("Mobs")
+	var player: Player = dungeon.get_node("%Player")
+	var mobs: Node3D = dungeon.get_node("%Mobs")
 	var feedback: CombatFeedback = dungeon.get_node("%CombatFeedback")
 	var room: EncounterRoom = dungeon.get_node("%Rooms/Room1")
 	var expected: Array[MobDef] = MobSpawner.new().enter_room(
@@ -115,8 +115,8 @@ func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -
 	SceneRouter._current = null
 	SceneRouter.enter_dungeon(DEFINITION, 42)
 	var alive: Dungeon = mount.get_child(0) as Dungeon
-	var player: Player = alive.get_node("Player")
-	var mobs: Node3D = alive.get_node("Mobs")
+	var player: Player = alive.get_node("%Player")
+	var mobs: Node3D = alive.get_node("%Mobs")
 	await _move_to(player, _point(alive, ^"%Rooms/Room1"))
 	_defeat_mobs(mobs)
 	await _move_to(player, _point(alive, ^"%Rooms/Room2"))
@@ -153,7 +153,7 @@ func test_extraction_saves_rewards_before_the_banner_and_does_not_bank_twice() -
 	assert_int(GameState.gold).is_equal(expected_gold)
 
 	var dead: Dungeon = _make_dungeon()
-	player = dead.get_node("Player")
+	player = dead.get_node("%Player")
 	var damage: DamageInfo = DamageInfo.new()
 	damage.amount = 100
 	player.health.damage(damage)
