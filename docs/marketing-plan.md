@@ -80,7 +80,51 @@ Capsule art: the slayer, sword on shoulder and grinning, with Leona Valli in fro
 ### Growth targets (demo launch)
 - 150 members, 500 wishlists by 2027-01-09. Revisit after launch.
 
-## 3. Demo trailer
+## 3. X (posts and replies)
+
+Account: one studio account, `@` handle matching the game title (claim it Week 1, free). Bio: one-liner + Steam wishlist link + Discord invite. Pinned post: the latest trailer or Steam page link.
+Owner: Dante writes, posts and replies. Ava signs off on boss reveals and trailer posts. Grace hands bug reports from X over to the tracker. Free organic posting only, with no paid promotion unless Malcolm approves it.
+
+### Posts
+- **Cadence:** 4–5 posts/week, plus quote-posts of the Discord devlog. Post 1–2 pm or 6–8 pm ET on weekdays, when most players are online.
+- **Every post** is in the crime-comedy voice and has a visual (GIF or 5–15 s clip from the Godot 4 build, key art, or a screenshot). It carries one call to action at most: wishlist, Discord or demo. Use 1–2 hashtags at most.
+- **Content pillars (rotate):**
+  | Pillar | Example | Frequency |
+  |---|---|---|
+  | Gameplay clip | Slayer clears a room, bottom-middle HUD visible | 2/week |
+  | Boss reveal | Leona first ("in the demo"), then the 4 rivals as "full game" | 1/week, matches the Discord reveal |
+  | Dev spotlight | Kai's pixel shader, Eli's spinner sting, Lena's Glassworks graybox | 1/week |
+  | Community | Fan art repost (with credit), "pick your boss" poll, caption-this | 1/week |
+- **Weekly hashtag days:** `#ScreenshotSaturday` (Sat) and `#IndieDevHour` (Wed evening). Add `#PixelArt` or `#GodotEngine` when the post fits.
+- **Draft posts:**
+  - Announce (Steam page live): "Slay monsters. Survive the dungeon. Then sweet-talk five mafia bosses who hate each other. Wishlist now: [Steam link]"
+  - Leona reveal: "Meet Leona Valli. She'll pour you tea and audit your contract. Precision is her love language. Playable in the demo, Jan 9."
+  - Spinner clip: "Reputation makes the target bigger. Charm does the rest. [clip of the spinner landing]"
+  - Rival tease: "Four more bosses. Four more ways to lose an argument. Coming in the full game."
+  - Demo launch: "The demo is LIVE. One dungeon, one very exacting boss, and one excellent coat. [Steam link]"
+- **Never post:** teased content presented as demo gameplay, unannounced dates, national stereotypes, or bugs shown off as features.
+
+### Replies
+- **Speed:** within 24 h on weekdays. On the trailer day and demo week, check every 2–3 h, 9 am–9 pm ET.
+- **Voice:** warm and witty, in the game's tone. Reply as the studio, never as a boss character, so nobody mistakes a joke for official info.
+- **Reply playbook:**
+  | They post | We reply |
+  |---|---|
+  | Praise / hype | Thank them by name and add one specific detail ("Leona approves. Barely."). Like it and repost the best ones. |
+  | Question about release, price or platforms | Give only facts already in the plan: Steam (PC), demo Jan 9. Otherwise: "Not announced yet; wishlist or join the Discord to hear first." |
+  | Feature request | "Love it, noted," then log it in Discord `#suggestions`. Promise nothing. |
+  | Bug report | Thank them, then ask for their build and steps, or point them to Discord `#bug-reports`. Grace logs it. |
+  | Fan art / clips | Reply with thanks, and quote-post with credit after asking permission. |
+  | Criticism (art, combat, tone) | Acknowledge it once and politely without arguing ("Fair, thanks for trying it"). Pass recurring themes to Ava. |
+  | Trolls, bait, harassment | Don't reply. Mute; block for slurs or harassment. |
+  | Press / creator outreach | Move to DMs or email and loop in Malcolm. Don't promise keys or embargoes publicly. |
+  | Comments on the demo/full-game split, missing cars, or the bosses | Be clear and honest: "The demo has Leona; the other four and cars come in the full game." |
+- **Escalate to Malcolm** before replying to anything about money, legal matters, partnerships, or a controversy.
+
+### Targets (demo launch)
+- 300 followers, plus Steam wishlists that X drives (tagged with a UTM-style link), by 2027-01-09.
+
+## 4. Demo trailer
 
 - **Length:** 60–75 s, 1920 × 1080 @ 60 fps; also a 15 s vertical cut for social.
 - **Tone:** upbeat, stylish crime comedy; music with swagger (Eli), not grim.
@@ -114,23 +158,23 @@ Teased shots are labelled on screen and use key art, concept renders or work-in-
 
 Risk: capture depends on the freeze build being stable. Fallback: replace unstable shots with key art + an on-screen text line (the demo has no voiced dialogue).
 
-## 4. Launch timeline
+## 5. Launch timeline
 
 | Week | Milestone |
 |---|---|
-| Week 1: Dec 9–15 | Malcolm registers Steamworks and pays the approved $100 fee (Nora tracks); Discord built; positioning signed off by Ava. |
-| Week 2: Dec 16–22 | Store page submitted and live (Coming Soon); Discord opens; Leona reveal; trailer script locked. |
+| Week 1: Dec 9–15 | Malcolm registers Steamworks and pays the approved $100 fee (Nora tracks); X handle claimed and bio set; Discord built; positioning signed off by Ava. |
+| Week 2: Dec 16–22 | Store page submitted and live (Coming Soon); Discord opens; Leona reveal (Discord + X, Steam announce post pinned on X); trailer script locked. |
 | Week 3: Dec 23–29 | Dec 24 feature freeze; trailer capture starts on the freeze build; Jun and Nadia teasers. |
 | Week 4: Dec 30–Jan 5 | Capture and rough cut; Rui and Tess teasers; Jan 5 RC uploaded for Valve demo review. |
 | Launch: Jan 6–9 | Final trailer cut Jan 7; Jan 8 handoff build and trailer upload; demo live Jan 9. |
 | After | Apply for the next Steam Next Fest with the demo (check deadlines in Steamworks). |
 
-## 5. Budget (all spend needs Malcolm's approval via Nora)
+## 6. Budget (all spend needs Malcolm's approval via Nora)
 
 | Item | Cost |
 |---|---|
 | Steam Direct app fee | $100, **approved** (Malcolm pays) |
-| Discord, YouTube, social accounts | $0 |
+| Discord, YouTube, X and other social accounts | $0 |
 | Stock/licensed music for trailer | $0 (Eli composes) |
 | Optional: small paid social boost at demo launch | up to $100, **not approved**; plan assumes $0 |
 | **Total** | **$100 approved; $100 more only if Malcolm approves the boost** |
