@@ -11,6 +11,12 @@ theme = ExtResource("3")
 script = ExtResource("1")
 config = ExtResource("2")
 
+[node name="Background" type="Panel" parent="."]
+show_behind_parent = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Odds" type="Label" parent="."]
 offset_left = 8.0
 offset_top = 94.0
@@ -24,7 +30,7 @@ offset_left = 125.0
 offset_top = 18.0
 offset_right = 228.0
 offset_bottom = 42.0
-text = "Leona: preview"
+text = "Leona Valli"
 unique_name_in_owner = true
 
 [node name="Spin" type="Button" parent="."]

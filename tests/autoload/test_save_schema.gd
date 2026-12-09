@@ -56,6 +56,8 @@ func test_migrates_v1_snapshot_with_default_appearance() -> void:
 func test_save_and_load_round_trips_character_appearance() -> void:
 	var test_path: String = "user://test_appearance_save.json"
 	var original: CharacterAppearance = GameState.appearance.duplicate_appearance()
+	var original_negotiation: bool = GameState.negotiation_resolved
+	var original_demo_end: bool = GameState.demo_end_seen
 	var custom: CharacterAppearance = CharacterAppearance.new()
 	custom.body_type = "body_broad"
 	custom.skin_tone = "skin_clay_deep"
@@ -67,13 +69,20 @@ func test_save_and_load_round_trips_character_appearance() -> void:
 	custom.palette_id = "palette_ember"
 
 	GameState.set_appearance(custom)
+	GameState.negotiation_resolved = true
+	GameState.demo_end_seen = true
 	assert_int(SaveManager.save_to_path(test_path)).is_equal(OK)
 
 	GameState.set_appearance(GameState.APPEARANCE_CATALOG.default_appearance())
+	GameState.negotiation_resolved = false
+	GameState.demo_end_seen = false
 	assert_bool(GameState.appearance.equals(custom)).is_false()
 
 	assert_int(SaveManager.load_from_path(test_path)).is_equal(OK)
 	assert_bool(GameState.appearance.equals(custom)).is_true()
+	assert_bool(GameState.negotiation_resolved and GameState.demo_end_seen).is_true()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
 	GameState.set_appearance(original)
+	GameState.negotiation_resolved = original_negotiation
+	GameState.demo_end_seen = original_demo_end

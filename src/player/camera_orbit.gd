@@ -1,6 +1,7 @@
 extends Node3D
 
 const OCCLUDER_GROUP: StringName = &"camera_occluder"
+const SOFT_OCCLUDER_GROUP: StringName = &"camera_soft_occluder"
 const WALL_TRANSPARENCY: float = 0.8
 const FADE_SPEED: float = 6.0
 
@@ -16,6 +17,12 @@ var _original_transparency: Dictionary[MeshInstance3D, float] = {}
 
 func _ready() -> void:
 	_arm.add_excluded_object(_player_rid)
+	_exclude_soft_occluders.call_deferred()
+
+
+func _exclude_soft_occluders() -> void:
+	for body: StaticBody3D in get_tree().get_nodes_in_group(SOFT_OCCLUDER_GROUP):
+		_arm.add_excluded_object(body.get_rid())
 
 
 func _exit_tree() -> void:
@@ -55,7 +62,10 @@ func _update_wall_fades(delta: float) -> void:
 		var original: float = _original_transparency[mesh]
 		var faded: bool = mesh in blockers
 		var target: float = maxf(original, WALL_TRANSPARENCY) if faded else original
-		mesh.transparency = move_toward(mesh.transparency, target, FADE_SPEED * delta)
+		if faded and mesh.get_parent().is_in_group(SOFT_OCCLUDER_GROUP):
+			mesh.transparency = target
+		else:
+			mesh.transparency = move_toward(mesh.transparency, target, FADE_SPEED * delta)
 		if not faded and mesh.transparency == original:
 			_original_transparency.erase(mesh)
 
@@ -74,10 +84,11 @@ func _occluding_meshes() -> Array[MeshInstance3D]:
 	while true:
 		var hit: Dictionary = space.intersect_ray(query)
 		var wall: StaticBody3D = hit.get("collider") as StaticBody3D
-		if wall == null or not wall.is_in_group(OCCLUDER_GROUP):
+		if wall == null:
 			break
-		for child: Node in wall.find_children("*", "MeshInstance3D", true, false):
-			meshes.append(child as MeshInstance3D)
+		if wall.is_in_group(OCCLUDER_GROUP):
+			for child: Node in wall.find_children("*", "MeshInstance3D", true, false):
+				meshes.append(child as MeshInstance3D)
 		excluded.append(wall.get_rid())
 		query.exclude = excluded
 	return meshes

@@ -27,7 +27,8 @@ func strike(facing: Vector3 = Vector3.ZERO, wielder: CollisionObject3D = null) -
 			target.receive(damage)
 			var current: int = target.health.current
 			if current < previous:
-				hit_confirmed.emit(contact, offset.normalized(), previous - current, current == 0)
+				var direction: Vector3 = (target.global_position - global_position).normalized()
+				hit_confirmed.emit(contact, direction, previous - current, current == 0)
 
 
 func _has_contact(target: Hurtbox, facing: Vector3) -> bool:

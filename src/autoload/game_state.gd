@@ -11,6 +11,8 @@ var reputation: Dictionary[String, int] = {}
 var fresh_proof: Dictionary[String, int] = {}
 var owned_items: Array[String] = []
 var territory_owners: Dictionary[String, String] = {}
+var negotiation_resolved: bool = false
+var demo_end_seen: bool = false
 var active_contract: ContractDef
 var forced_run_seed: int = -1
 var last_run_seed: int = -1
@@ -118,6 +120,8 @@ func reset_state() -> void:
 	fresh_proof.clear()
 	owned_items.clear()
 	territory_owners.clear()
+	negotiation_resolved = false
+	demo_end_seen = false
 	active_contract = null
 	forced_run_seed = -1
 	last_run_seed = -1

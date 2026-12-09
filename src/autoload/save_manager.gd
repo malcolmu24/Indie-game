@@ -25,6 +25,8 @@ func save_to_path(path: String) -> Error:
 		"fresh_proof": GameState.fresh_proof,
 		"owned_items": GameState.owned_items,
 		"territory_owners": GameState.territory_owners,
+		"negotiation_resolved": GameState.negotiation_resolved,
+		"demo_end_seen": GameState.demo_end_seen,
 		"appearance": current_appearance.to_dict(),
 	}
 	file.store_string(JSON.stringify(snapshot))
@@ -55,6 +57,8 @@ func load_from_path(path: String) -> Error:
 		GameState.fresh_proof.assign(snapshot.fresh_proof)
 	GameState.owned_items.assign(snapshot.owned_items)
 	GameState.territory_owners.assign(snapshot.territory_owners)
+	GameState.negotiation_resolved = snapshot.get("negotiation_resolved", false)
+	GameState.demo_end_seen = snapshot.get("demo_end_seen", false)
 	GameState.set_appearance(CharacterAppearance.from_dict(snapshot.appearance))
 	return OK
 
@@ -95,6 +99,9 @@ func _has_valid_v1_fields(snapshot: Dictionary) -> bool:
 		return false
 	if snapshot.has("fresh_proof") and not _is_valid_proof_map(snapshot.get("fresh_proof")):
 		return false
+	for field: String in ["negotiation_resolved", "demo_end_seen"]:
+		if snapshot.has(field) and not snapshot[field] is bool:
+			return false
 	return _has_valid_collections(reputation, owned_items, owners)
 
 

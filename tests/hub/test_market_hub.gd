@@ -14,6 +14,16 @@ const SHORT_WALK: float = 30.0
 const DISTRICTS: int = 5
 
 
+func before_test() -> void:
+	GameState.reset_state()
+	GameState.active_fixture_id = &"hub_test"
+
+
+func after_test() -> void:
+	GameState.reset_state()
+	GameState.set_appearance(GameState.APPEARANCE_CATALOG.default_appearance())
+
+
 func test_player_starts_at_the_desk_and_returns_at_canal_gate() -> void:
 	var fresh: MarketHub = _make("")
 	assert_float(_map(fresh.get_node("%Player")).distance_to(DESK_SPAWN)).is_less(0.1)
@@ -80,12 +90,95 @@ func test_glassworks_fronts_emit_their_hooks() -> void:
 	await _walk_to(hub, office)
 	_press(office)
 	assert_bool((hub.get_node("%PersuasionSpinner") as Control).visible).is_true()
+	assert_bool(office.prompt.visible).is_false()
 	assert_str((hub.get_node("%Status") as Label).text).contains("Leona Valli")
 	var shop: PlayerInteractable = hub.get_node("%CoatShop") as PlayerInteractable
 	await _walk_to(hub, shop)
+	assert_bool((hub.get_node("%PersuasionSpinner") as Control).visible).is_false()
 	_press(office)
 	_press(shop)
 	assert_array(opened).is_equal(["office", "shop"])
+
+
+func test_canal_gate_fades_without_collapsing_the_camera_arm() -> void:
+	var hub: MarketHub = _make("Extracted")
+	var player: Player = hub.get_node("%Player")
+	var gate: MeshInstance3D = hub.get_node("CanalGateArch/Gate/Mesh")
+	var arm: SpringArm3D = player.get_node("CameraOrbit/Pitch/SpringArm3D")
+	player.global_position = Vector3(160, 0, -31.25)
+	for frame: int in range(8):
+		await get_tree().physics_frame
+	assert_float(arm.get_hit_length()).is_equal_approx(arm.spring_length, 0.001)
+	assert_float(gate.transparency).is_greater(0.5)
+
+
+func test_two_clears_and_a_missed_spin_still_unlock_the_end_card() -> void:
+	var hub: MarketHub = _make("")
+	var office: PlayerInteractable = hub.get_node("%KilnOffice")
+	var accept: Button = hub.get_node("%AcceptClear")
+	var spinner: PersuasionSpinner = hub.get_node("%PersuasionSpinner")
+	var spin: Button = spinner.get_node("Spin")
+	var end_card: Control = hub.get_node("%DemoEnd")
+	await _walk_to(hub, office)
+	_press(office)
+	assert_bool(accept.disabled).is_true()
+	assert_bool(spin.disabled).is_true()
+	spin.pressed.emit()
+	assert_bool(spinner.spinning).is_false()
+	assert_str(hub.get_node("%Status").text).contains("No fresh proof")
+
+	_settle_extraction()
+	for clear_index: int in range(2):
+		_press(office)
+		assert_bool(accept.disabled).is_false()
+		accept.pressed.emit()
+		assert_object(GameState.active_contract).is_same(MarketHub.LEONA_CLEAR)
+		assert_bool(accept.disabled).is_true()
+		_settle_extraction()
+	assert_int(GameState.rank()).is_equal(3)
+
+	_press(office)
+	assert_bool(spin.disabled).is_false()
+	var odds: int = SpinnerMath.target_bins(
+		spinner.config, GameState.reputation_for(&"margin_office")
+	)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var miss_state: int = rng.state
+	while rng.randi_range(0, SpinnerMath.BIN_COUNT - 1) < odds:
+		miss_state = rng.state
+	spinner._rng.state = miss_state
+	spin.pressed.emit()
+	assert_int(GameState.fresh_proof_for(&"margin_office")).is_equal(0)
+	assert_bool(GameState.negotiation_resolved).is_true()
+	assert_bool(spin.disabled).is_true()
+	assert_int(GameState.gold).is_equal(185)
+
+	var shop: PlayerInteractable = hub.get_node("%CoatShop")
+	await _walk_to(hub, shop)
+	_press(shop)
+	var buy: Button = hub.get_node("%BuyCoat")
+	assert_bool(buy.disabled).is_false()
+	buy.pressed.emit()
+	buy.pressed.emit()
+	assert_int(GameState.gold).is_equal(120)
+	assert_str(GameState.appearance.outerwear_id).is_equal(MarketHub.MARGIN_COAT.item_id)
+	await spinner.persuasion_finished
+	assert_bool(end_card.visible).is_true()
+	assert_str(hub.get_node("%DemoRecap").text).contains("No Deal")
+	hub.get_node("%ContinueFreePlay").pressed.emit()
+	assert_bool(end_card.visible).is_false()
+
+
+func _settle_extraction() -> void:
+	var config: RunConfig = RunConfig.new()
+	config.dungeon = MarketHub.DEMO_DUNGEON
+	config.contract = GameState.active_contract
+	var result: RunResult = RunResult.new()
+	result.survived = true
+	result.kills = 4
+	result.completed_contract = config.contract
+	SceneRouter.settle_run(config, result)
 
 
 func _make(recap: String) -> MarketHub:

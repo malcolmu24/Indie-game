@@ -9,6 +9,10 @@ signal coat_shop_opened
 const DEMO_DUNGEON: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres")
 const DEMO_BOSS: StringName = &"margin_office"
 const LEONA_CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
+const MARGIN_COAT: ItemDef = preload("res://data/clothes/margin_coat_item.tres")
+const GLASS_MILE: String = "glass_mile"
+const SIGNING_BONUS: int = 40
+const TRUSTED_RANK: int = 3
 
 ## Off in tests so a gate interaction only emits `dungeon_requested`.
 @export var auto_route: bool = true
@@ -21,18 +25,13 @@ var _leaving: bool = false
 @onready var _progression: Label = %Progression
 @onready var _player: Player = %Player
 @onready var _status: Label = %Status
+@onready var _office: PlayerInteractable = %KilnOffice
+@onready var _shop: PlayerInteractable = %CoatShop
 
 
 func _ready() -> void:
 	%Recap.text = run_recap
-	var rep: int = GameState.reputation_for(DEMO_BOSS)
-	var proof: int = GameState.fresh_proof_for(DEMO_BOSS)
-	_spinner.set_reputation(rep)
-	_spinner.hide()
-	_progression.text = (
-		"Rank %d (%s) | SXP %d | Gold %d\nLeona Rep %d | Proof %d"
-		% [GameState.rank(), GameState.rank_name(), GameState.xp, GameState.gold, rep, proof]
-	)
+	_refresh_progression()
 	if GameState.forced_run_seed >= 0:
 		_seed_input.text = str(GameState.forced_run_seed)
 	var arrival: Marker3D = %DeskSpawn if run_recap.is_empty() else %GateReturn
@@ -42,8 +41,25 @@ func _ready() -> void:
 	for front: PlayerInteractable in [%CanalGate, %KilnOffice, %CoatShop]:
 		front.player_in_range_changed.connect(_on_player_in_range_changed)
 	%CanalGate.interacted.connect(_on_canal_gate_interacted)
-	%KilnOffice.interacted.connect(_on_kiln_office_interacted)
-	%CoatShop.interacted.connect(_on_coat_shop_interacted)
+	_office.interacted.connect(_on_kiln_office_interacted)
+	_office.player_in_range_changed.connect(_on_office_range_changed)
+	_shop.interacted.connect(_on_coat_shop_interacted)
+	_shop.player_in_range_changed.connect(_on_shop_range_changed)
+	%AcceptClear.pressed.connect(_accept_clear)
+	%BuyCoat.pressed.connect(_buy_coat)
+	%ContinueFreePlay.pressed.connect(_dismiss_end_card)
+	_spinner.persuasion_resolved.connect(_resolve_spin)
+	_spinner.persuasion_finished.connect(_on_spinner_finished)
+	_check_demo_end()
+
+
+func _refresh_progression() -> void:
+	var rep: int = GameState.reputation_for(DEMO_BOSS)
+	var proof: int = GameState.fresh_proof_for(DEMO_BOSS)
+	_progression.text = (
+		"Rank %d (%s) | SXP %d | Gold %d\nLeona Rep %d | Proof %d"
+		% [GameState.rank(), GameState.rank_name(), GameState.xp, GameState.gold, rep, proof]
+	)
 
 
 static func resolve_seed_input(raw_text: String) -> int:
@@ -91,15 +107,144 @@ func _on_canal_gate_interacted(_actor: Node3D) -> void:
 
 func _on_kiln_office_interacted(_actor: Node3D) -> void:
 	_spinner.show()
-	if GameState.active_contract == LEONA_CLEAR:
-		_status.text = "Leona Valli: Clear is active. Four kills, then extract alive."
-	elif GameState.rank() < LEONA_CLEAR.min_rank:
-		_status.text = "Leona Valli: come back at Slayer Rank %d for Clear." % LEONA_CLEAR.min_rank
-	else:
-		_status.text = "Leona Valli: Clear is on offer at the Kiln Office."
+	_office.prompt.hide()
+	_refresh_office()
 	kiln_office_opened.emit()
 
 
+func _refresh_office() -> void:
+	var contract_status: String
+	%AcceptClear.disabled = (
+		GameState.active_contract != null or GameState.rank() < LEONA_CLEAR.min_rank
+	)
+	%AcceptClear.show()
+	if GameState.active_contract != null:
+		contract_status = "Clear active: defeat %d, then extract alive." % LEONA_CLEAR.kill_quota
+	elif GameState.rank() < LEONA_CLEAR.min_rank:
+		contract_status = "Clear unlocks at Proven."
+	else:
+		contract_status = "Clear: defeat %d, then extract alive." % LEONA_CLEAR.kill_quota
+	_spinner.set_reputation(GameState.reputation_for(DEMO_BOSS))
+	var offer_status: String = _trade_status()
+	_spinner.set_offer_available(offer_status.is_empty())
+	if offer_status.is_empty():
+		offer_status = "Spin with fresh proof to negotiate."
+	_status.text = "Leona Valli: %s\n%s" % [contract_status, offer_status]
+
+
+func _trade_status() -> String:
+	if _spinner.spinning:
+		return "Negotiation in progress."
+	if _deal_signed():
+		return "Deal signed. Glass Mile joins the Margin Office."
+	if GameState.fresh_proof_for(DEMO_BOSS) == 0:
+		if GameState.negotiation_resolved:
+			return "No Deal. Complete another Clear for fresh proof."
+		return "No fresh proof. Complete a Clear to spin."
+	if not GameState.can_negotiate_with(DEMO_BOSS):
+		return "Reach 20 Leona reputation to spin."
+	return ""
+
+
+func _accept_clear() -> void:
+	if _spinner.visible and _office.player_in_range() and GameState.accept_contract(LEONA_CLEAR):
+		_refresh_office()
+
+
+func _on_office_range_changed(in_range: bool) -> void:
+	if not in_range and _spinner.visible:
+		_spinner.hide()
+		%AcceptClear.hide()
+		_status.text = ""
+
+
+func _resolve_spin(success: bool) -> void:
+	if not GameState.consume_fresh_proof(DEMO_BOSS):
+		return
+	GameState.negotiation_resolved = true
+	if success and not _deal_signed():
+		GameState.territory_owners[GLASS_MILE] = String(DEMO_BOSS)
+		GameState.credit(SIGNING_BONUS)
+	_save_progress()
+	_refresh_progression()
+	_refresh_office()
+
+
+func _on_spinner_finished(_success: bool) -> void:
+	if _spinner.visible:
+		_refresh_office()
+	_check_demo_end()
+
+
 func _on_coat_shop_interacted(_actor: Node3D) -> void:
-	_status.text = "Margin Coat shop: the purchase counter opens here."
+	%BuyCoat.show()
+	_shop.prompt.hide()
+	_refresh_shop()
 	coat_shop_opened.emit()
+
+
+func _refresh_shop() -> void:
+	var owned: bool = GameState.owned_items.has(MARGIN_COAT.item_id)
+	var equipped: bool = GameState.appearance.outerwear_id == MARGIN_COAT.item_id
+	%BuyCoat.disabled = (
+		equipped if owned else not Wallet.can_spend(GameState.gold, MARGIN_COAT.price)
+	)
+	%BuyCoat.text = "Equip Margin Coat" if owned else "Buy Margin Coat: %d gold" % MARGIN_COAT.price
+	_status.text = "%s - %d gold" % [MARGIN_COAT.display_name, MARGIN_COAT.price]
+	if owned:
+		_status.text = "Margin Coat equipped." if equipped else "Margin Coat owned."
+	elif %BuyCoat.disabled:
+		_status.text += "\nNot enough gold."
+
+
+func _buy_coat() -> void:
+	if not %BuyCoat.visible or not _shop.player_in_range():
+		return
+	if not GameState.owned_items.has(MARGIN_COAT.item_id) and not GameState.buy(MARGIN_COAT):
+		return
+	var appearance: CharacterAppearance = GameState.appearance.duplicate_appearance()
+	appearance.outerwear_id = MARGIN_COAT.item_id
+	GameState.set_appearance(appearance)
+	_save_progress()
+	_refresh_progression()
+	_refresh_shop()
+	_check_demo_end()
+
+
+func _on_shop_range_changed(in_range: bool) -> void:
+	if not in_range and %BuyCoat.visible:
+		%BuyCoat.hide()
+		_status.text = ""
+
+
+func _deal_signed() -> bool:
+	return GameState.territory_owners.get(GLASS_MILE, "") == String(DEMO_BOSS)
+
+
+func _check_demo_end() -> void:
+	if (
+		GameState.demo_end_seen
+		or GameState.rank() < TRUSTED_RANK
+		or not GameState.negotiation_resolved
+		or _spinner.spinning
+		or not GameState.owned_items.has(MARGIN_COAT.item_id)
+	):
+		return
+	%DemoRecap.text = (
+		"Trusted Slayer | Margin Coat owned\n"
+		+ ("Deal signed: Glass Mile changed hands." if _deal_signed() else "No Deal with Leona.")
+	)
+	%DemoEnd.show()
+	%ContinueFreePlay.grab_focus()
+
+
+func _dismiss_end_card() -> void:
+	%DemoEnd.hide()
+	GameState.demo_end_seen = true
+	_save_progress()
+
+
+func _save_progress() -> void:
+	var error: Error = SaveManager.save_game()
+	if error != OK:
+		push_warning("Could not save Market progress: %s" % error_string(error))

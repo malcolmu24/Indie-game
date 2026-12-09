@@ -94,6 +94,20 @@ func test_chase_camera_collides_and_fades_wall_then_restores() -> void:
 	assert_float(wall.transparency).is_equal_approx(0.0, 0.001)
 
 
+func test_camera_keeps_its_length_at_cover_in_both_side_rooms() -> void:
+	var dungeon: Dungeon = _make_dungeon()
+	var player: Player = dungeon.get_node("Player") as Player
+	var arm: SpringArm3D = player.get_node("CameraOrbit/Pitch/SpringArm3D") as SpringArm3D
+	for room: String in ["Room2", "Room3"]:
+		var side_room: Node3D = dungeon.get_node("Level/Rooms/" + room)
+		var cover: MeshInstance3D = side_room.get_node("Cover1/Mesh")
+		player.get_node("CameraOrbit").rotation.y = side_room.rotation.y
+		player.global_position = cover.global_position - Vector3.UP * 1.2 - side_room.global_basis.z
+		await _physics_frames(12)
+		assert_float(arm.get_hit_length()).is_equal_approx(arm.spring_length, 0.001)
+		assert_float(cover.transparency).is_greater(0.5)
+
+
 func test_dodge_protects_health_and_cannot_repeat_until_cooldown_expires() -> void:
 	var dungeon: Dungeon = _make_dungeon()
 	var player: Player = dungeon.get_node("Player") as Player
