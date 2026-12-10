@@ -24,6 +24,7 @@ func strike(facing: Vector3 = Vector3.ZERO, wielder: CollisionObject3D = null) -
 			hit_health.append(target.health)
 			var previous: int = target.health.current
 			var contact: Vector3 = target.global_position + Vector3.UP * 0.85
+			var offset: Vector3 = (target.global_position - global_position).slide(Vector3.UP)
 			target.receive(damage)
 			var current: int = target.health.current
 			if current < previous:

@@ -28,6 +28,10 @@ the slayer's rest pose and bind order (see `BONES` in `slayer_graybox.gd`), or s
 UVs into the 8×8 swatch grid: column is shade, row is skin (0), fixed neutral (1), head (2),
 outerwear (3), legs (4), footwear (5), fixed strap neutral (6), or amber (7).
 
+`outer_margin_coat` uses the authored `outerwear_margin_coat.glb`. Its tailored cloth sits in the
+asset atlas's tailored row, so outfit palettes do not recolor it. Skirt panels below the hips
+follow the thighs by up to 60%.
+
 The controller can set `set_locomotion(speed_ratio)` (idle 0, walk 0.5, run 1) and call
 `play_attack()`, `play_hit()`, or `play_dodge()`. The wrappers interrupt the previous action;
 `action_finished` fires for completed clips. The controller eases the blend from actual movement

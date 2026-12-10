@@ -33,6 +33,8 @@ GROUPS = {
     "boots": ("N1", "N2", "N3", "N4"),
 }
 FIXED = ("N7", "N6", "A6", "A3", "N2", "N8", "N3", "N4")
+# Tailored outerwear keeps its own cobalt cloth, amber lapel trim and dark lining.
+TAILORED = ("B2", "B3", "B4", "B5", "A6", "A4", "N2", "A7")
 VARIANTS = {
     "atlas_default": {},
     "atlas_skin_deep": {"skin": ("S2", "S3", "S4", "S5")},
@@ -60,6 +62,11 @@ CELLS.update(
         ("strap", "strap_dark", "clasp", "leather", "eye", "white", "base_dark", "base")
     )}
 )
+CELLS.update(
+    {name: (column * 16 + 8.5, 104.5) for column, name in enumerate(
+        ("tail1", "tail2", "tail3", "tail4", "lapel", "lapel_dark", "lining", "pin")
+    )}
+)
 
 
 def write_atlases():
@@ -67,7 +74,7 @@ def write_atlases():
         groups = GROUPS | changes
         atlas = Image.new("RGB", (SIZE, SIZE), SWATCHES["N1"])
         draw = ImageDraw.Draw(atlas)
-        for row, colors in enumerate((*groups.values(), FIXED)):
+        for row, colors in enumerate((*groups.values(), FIXED, TAILORED)):
             for col, color in enumerate(colors):
                 x, y = col * 16, row * 16
                 draw.rectangle((x, y, x + 15, y + 15), SWATCHES[color])
@@ -89,10 +96,12 @@ def write_atlases():
 
 
 class Mesh:
-    def __init__(self):
+    def __init__(self, cells=None, size=SIZE):
         self.positions = []
         self.normals = []
         self.uvs = []
+        self.cells = CELLS if cells is None else cells
+        self.size = size
 
     def triangle(self, a, b, c, color):
         ab = tuple(y - x for x, y in zip(a, b))
@@ -105,8 +114,8 @@ class Mesh:
         self.positions.extend((a, b, c))
         self.normals.extend([tuple(n / length for n in normal)] * 3)
         for point in (a, b, c):
-            u, v = color(point) if callable(color) else CELLS[color]
-            self.uvs.append((u / SIZE, v / SIZE))
+            u, v = color(point) if callable(color) else self.cells[color]
+            self.uvs.append((u / self.size, v / self.size))
 
     def quad(self, a, b, c, d, color):
         self.triangle(a, b, c, color)
@@ -280,6 +289,54 @@ def upper_body(equipped):
     return mesh
 
 
+def margin_coat():
+    """Leona's tailored long coat: squared shoulders, amber lapels and a hem split at the back."""
+    mesh = Mesh()
+    mesh.loft([
+        (0.847, 0, 0.016, 0.209, 0.121),
+        (1.010, 0, 0.009, 0.182, 0.107),
+        (1.164, 0, 0.005, 0.211, 0.114),
+        (1.318, 0, 0.012, 0.236, 0.110),
+        (1.364, 0, 0.012, 0.078, 0.077),
+    ], 12, surface("tail"))
+    for side in (-1, 1):
+        mesh.loft([
+            (0.912, side * 0.280, -0.013, 0.051, 0.049),
+            (0.953, side * 0.271, -0.006, 0.058, 0.056),
+            (1.074, side * 0.251, 0.008, 0.064, 0.065),
+            (1.183, side * 0.226, 0.017, 0.073, 0.076),
+            (1.300, side * 0.212, 0.017, 0.070, 0.074),
+            (1.326, side * 0.196, 0.015, 0.056, 0.057),
+        ], 8, surface("tail"))
+        # Skirt panels meet in front and leave a split up the back.
+        mesh.loft([
+            (0.470, side * 0.122, 0.030, 0.118, 0.134),
+            (0.870, side * 0.104, 0.016, 0.106, 0.118),
+        ], 6, lambda _row, x, z: "lining" if x == 0 and z == 0 else "tail2" if z > 0.35 else "tail3")
+        mesh.block(side * 0.064, 1.205, -0.121, 0.046, 0.250, 0.014, "lapel")
+    mesh.loft([
+        (1.330, 0, 0.013, 0.080, 0.074),
+        (1.392, 0, 0.013, 0.075, 0.071),
+    ], 8, "tail3")
+    for side, run in (
+        (-1, [(-0.141, 0.968, -0.096), (-0.071, 1.073, -0.111),
+              (0.010, 1.185, -0.127), (0.092, 1.292, -0.110), (0.126, 1.336, -0.088)]),
+        (1, [(-0.141, 0.968, 0.116), (-0.071, 1.073, 0.128),
+             (0.010, 1.185, 0.127), (0.092, 1.292, 0.128), (0.126, 1.336, 0.102)]),
+    ):
+        for index, (a, b) in enumerate(zip(run, run[1:])):
+            def edge(point, offset):
+                x, y, z = point
+                return x + offset, y - offset * 0.5, z
+            corners = (edge(a, -0.023), edge(a, 0.023), edge(b, 0.023), edge(b, -0.023))
+            mesh.quad(*(corners if side > 0 else corners[::-1]), "strap_dark" if index == 0 else "strap")
+    mesh.quad((0.103, 1.348, 0.102), (0.149, 1.325, 0.102),
+              (0.149, 1.325, -0.088), (0.103, 1.348, -0.088), "strap")
+    mesh.block(-0.064, 1.268, -0.131, 0.036, 0.036, 0.012, "pin")
+    mesh.block(-0.153, 0.978, 0.037, 0.110, 0.123, 0.150, "leather")
+    return mesh
+
+
 def hands():
     mesh = Mesh()
     for side in (-1, 1):
@@ -350,6 +407,7 @@ def main():
         "base_feet": footwear(False),
         "head_hair": hair,
         "outerwear_coat": upper_body(True),
+        "outerwear_margin_coat": margin_coat(),
         "legs_trousers": legs(True),
         "footwear_boots": footwear(True),
     }
@@ -358,6 +416,8 @@ def main():
         print(f"{name}: {count} tris")
     worn = ("base_face", "base_hands", "head_hair", "outerwear_coat", "legs_trousers", "footwear_boots")
     print(f"Default outfit: {sum(counts[name] for name in worn)} tris")
+    tailored = sum(counts[name] for name in worn) - counts["outerwear_coat"]
+    print(f"Margin Coat outfit: {tailored + counts['outerwear_margin_coat']} tris")
 
 
 if __name__ == "__main__":

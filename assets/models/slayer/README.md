@@ -24,9 +24,12 @@ All `atlas_*.png` files are lossless 128 × 128 textures using the art bible's m
 | Trousers ramp | 0–63 | 48–63 |
 | Boots ramp | 0–63 | 64–79 |
 | Fixed accents / base garment colors | 0–127 | 80–95 |
+| Tailored row (Margin Coat) | 0–127 | 96–111 |
 | Painted face (2 px UV inset) | 64–95 | 0–31 |
 
-Each four-step ramp has four 16 px cells, darkest first. The fixed row has eight cells: strap, strap shadow, clasp, leather, eye dark, eye light, base shadow and base cloth. The remaining space is unused.
+Each four-step ramp has four 16 px cells, darkest first. The fixed row has eight cells: strap, strap shadow, clasp, leather, eye dark, eye light, base shadow and base cloth. The tailored row holds the Margin Coat's fixed cobalt cloth (B2–B5), amber lapel (A6), lapel shadow (A4), lining (N2) and crest pin (A7). The remaining space is unused.
+
+`outerwear_margin_coat.glb` (474 tris) is the Margin Coat for the modular rig's shared `outerwear` slot: squared shoulders, amber lapels, crest pin and a long hem split at the back, keeping the strap and belt pouch. With it the default outfit is 1462 tris.
 
 - `atlas_default.png`: default complexion, dark hair and neutral courier outfit.
 - `atlas_skin_deep.png`, `atlas_skin_light.png`: change the skin ramp and painted face together. Apply the selected skin atlas to `Face`, `Hands`, `Head/Base`, `Outerwear/Base` and `Footwear/Base` mesh instances.
