@@ -6,6 +6,7 @@ const SOURCES: Dictionary[StringName, PackedScene] = {
 	&"scalp": preload("res://assets/models/slayer/base_scalp.glb"),
 	&"head_short_crop": preload("res://assets/models/slayer/head_hair.glb"),
 	&"outer_courier_coat": preload("res://assets/models/slayer/outerwear_coat.glb"),
+	&"outer_margin_coat": preload("res://assets/models/slayer/outerwear_margin_coat.glb"),
 	&"legs_field_trousers": preload("res://assets/models/slayer/legs_trousers.glb"),
 	&"foot_squared_boots": preload("res://assets/models/slayer/footwear_boots.glb"),
 }
@@ -45,7 +46,10 @@ static func _bind(part: StringName, vertex: Vector3) -> Array:
 	match part:
 		&"hands":
 			return [StringName("hand" + side), &"hips", 1.0]
-		&"outer_courier_coat":
+		&"outer_courier_coat", &"outer_margin_coat":
+			if part == &"outer_margin_coat" and vertex.y < 0.86:
+				var skirt: float = 0.6 * (1.0 - smoothstep(0.5, 0.86, vertex.y))
+				return [StringName("thigh" + side), &"hips", skirt]
 			if absf(vertex.x) > 0.22 and vertex.y > 0.94:
 				var shoulder: float = smoothstep(1.03, 1.16, vertex.y)
 				return [StringName("upper_arm" + side), StringName("forearm" + side), shoulder]
