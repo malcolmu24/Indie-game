@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/bosses/boss_visual.gd" id="1"]
+[ext_resource type="Material" path="res://assets/models/bosses/boss_leona_material.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/bosses/boss_leona.glb" id="3"]
+
+[node name="BossLeona" type="Node3D" node_paths=PackedStringArray("model")]
+script = ExtResource("1")
+atlas_material = ExtResource("2")
+library_name = &"boss_leona"
+model = NodePath("Model")
+
+[node name="Model" parent="." instance=ExtResource("3")]
