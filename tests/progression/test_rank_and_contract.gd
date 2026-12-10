@@ -93,6 +93,26 @@ func test_progression_settlement_reputation_and_fresh_proof() -> void:
 	assert_bool(GameState.can_negotiate_with(LEONA_FACTION.faction_id)).is_false()
 
 
+func test_leona_signing_requires_proof_and_pays_only_once() -> void:
+	var faction_id: StringName = LEONA_FACTION.faction_id
+	GameState.change_reputation(faction_id, 20)
+	assert_bool(GameState.sign_leona_deal()).is_false()
+	assert_bool(GameState.leona_deal_signed or GameState.negotiation_resolved).is_false()
+	assert_int(GameState.gold).is_equal(0)
+
+	GameState.grant_fresh_proof(faction_id)
+	assert_bool(GameState.sign_leona_deal()).is_true()
+	assert_bool(GameState.leona_deal_signed and GameState.negotiation_resolved).is_true()
+	assert_int(GameState.fresh_proof_for(faction_id)).is_equal(0)
+	assert_str(GameState.territory_owners.get("glass_mile", "")).is_equal(String(faction_id))
+	assert_int(GameState.gold).is_equal(40)
+
+	GameState.grant_fresh_proof(faction_id)
+	assert_bool(GameState.sign_leona_deal()).is_false()
+	assert_int(GameState.fresh_proof_for(faction_id)).is_equal(1)
+	assert_int(GameState.gold).is_equal(40)
+
+
 func _run_config(run_seed: int, contract: ContractDef) -> RunConfig:
 	var config: RunConfig = RunConfig.new()
 	config.dungeon = DUNGEON

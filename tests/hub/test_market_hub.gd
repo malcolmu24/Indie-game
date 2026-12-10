@@ -210,6 +210,7 @@ func test_two_clears_and_a_missed_spin_still_unlock_the_end_card() -> void:
 	assert_bool(GameState.negotiation_resolved).is_true()
 	assert_bool(spin.disabled).is_true()
 	assert_int(GameState.gold).is_equal(185)
+	assert_bool(hub.get_node("%TradeNotice").visible).is_false()
 
 	var shop: PlayerInteractable = hub.get_node("%CoatShop")
 	await _walk_to(hub, shop)
@@ -227,6 +228,32 @@ func test_two_clears_and_a_missed_spin_still_unlock_the_end_card() -> void:
 	assert_str(hub.get_node("%DemoRecap").text).contains("No Deal")
 	hub.get_node("%ContinueFreePlay").pressed.emit()
 	assert_bool(end_card.visible).is_false()
+
+
+func test_winning_the_spin_posts_the_transferred_license() -> void:
+	GameState.change_reputation(&"margin_office", 20)
+	GameState.grant_fresh_proof(&"margin_office")
+	var hub: MarketHub = _make("")
+	var office: PlayerInteractable = hub.get_node("%KilnOffice")
+	var notice: Label3D = hub.get_node("%TradeNotice")
+	var spinner: PersuasionSpinner = hub.get_node("%PersuasionSpinner")
+	await _walk_to(hub, office)
+	_press(office)
+	assert_bool(notice.visible).is_false()
+
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1
+	var win_state: int = rng.state
+	while rng.randi_range(0, SpinnerMath.BIN_COUNT - 1) >= spinner._bins:
+		win_state = rng.state
+	spinner._rng.state = win_state
+	spinner.get_node("%Spin").pressed.emit()
+	assert_bool(GameState.leona_deal_signed).is_true()
+	assert_int(GameState.gold).is_equal(40)
+	await spinner.persuasion_finished
+	assert_bool(notice.visible).is_true()
+	assert_str(notice.text).contains("Neon signage and shop lamps")
+	assert_bool(_make("").get_node("%TradeNotice").visible).is_true()
 
 
 func _settle_extraction() -> void:

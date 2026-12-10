@@ -733,6 +733,17 @@ outline_size = 10
 modulate = Color(0.9451, 0.8196, 0.6078, 1)
 text = "KILN OFFICE / LEONA VALLI"
 
+[node name="TradeNotice" type="Label3D" parent="Districts/Glassworks/KilnOfficeFacade"]
+unique_name_in_owner = true
+visible = false
+position = Vector3(0, 0.1, 5.15)
+pixel_size = 0.01
+font_size = 32
+outline_size = 10
+modulate = Color(0.9451, 0.8196, 0.6078, 1)
+text = "SIGNED: GLASS MILE → MARGIN OFFICE
+Exclusive license: Neon signage and shop lamps"
+
 [node name="CoatShopFacade" type="StaticBody3D" parent="Districts/Glassworks" groups=["camera_occluder"]]
 position = Vector3(108, 2.5, -199.5)
 

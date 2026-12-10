@@ -10,8 +10,6 @@ const DEMO_DUNGEON: DungeonDef = preload("res://data/dungeons/demo_dungeon.tres"
 const DEMO_BOSS: StringName = &"margin_office"
 const LEONA_CLEAR: ContractDef = preload("res://data/contracts/leona_clear.tres")
 const MARGIN_COAT: ItemDef = preload("res://data/clothes/margin_coat_item.tres")
-const GLASS_MILE: String = "glass_mile"
-const SIGNING_BONUS: int = 40
 const TRUSTED_RANK: int = 3
 
 ## Off in tests so a gate interaction only emits `dungeon_requested`.
@@ -54,6 +52,7 @@ func _ready() -> void:
 	%ContinueFreePlay.pressed.connect(_dismiss_end_card)
 	_spinner.persuasion_resolved.connect(_resolve_spin)
 	_spinner.persuasion_finished.connect(_on_spinner_finished)
+	_refresh_trade_notice()
 	_check_demo_end()
 
 
@@ -145,8 +144,8 @@ func _refresh_office() -> void:
 func _trade_status() -> String:
 	if _spinner.spinning:
 		return "Negotiation in progress."
-	if _deal_signed():
-		return "Deal signed. Glass Mile joins the Margin Office."
+	if GameState.leona_deal_signed:
+		return "Deal signed. See the license notice outside the Kiln Office."
 	if GameState.fresh_proof_for(DEMO_BOSS) == 0:
 		if GameState.negotiation_resolved:
 			return "No Deal. Complete another Clear for fresh proof."
@@ -181,18 +180,20 @@ func _on_office_range_changed(in_range: bool) -> void:
 
 
 func _resolve_spin(success: bool) -> void:
-	if not GameState.consume_fresh_proof(DEMO_BOSS):
-		return
-	GameState.negotiation_resolved = true
-	if success and not _deal_signed():
-		GameState.territory_owners[GLASS_MILE] = String(DEMO_BOSS)
-		GameState.credit(SIGNING_BONUS)
+	if success:
+		if not GameState.sign_leona_deal():
+			return
+	else:
+		if not GameState.consume_fresh_proof(DEMO_BOSS):
+			return
+		GameState.negotiation_resolved = true
 	_save_progress()
 	_refresh_progression()
 	_refresh_office()
 
 
 func _on_spinner_finished(_success: bool) -> void:
+	_refresh_trade_notice()
 	if _spinner.visible:
 		_refresh_office()
 	_check_demo_end()
@@ -251,8 +252,8 @@ func _on_shop_range_changed(in_range: bool) -> void:
 		_status.text = ""
 
 
-func _deal_signed() -> bool:
-	return GameState.territory_owners.get(GLASS_MILE, "") == String(DEMO_BOSS)
+func _refresh_trade_notice() -> void:
+	%TradeNotice.visible = GameState.leona_deal_signed
 
 
 func _check_demo_end() -> void:
@@ -266,7 +267,11 @@ func _check_demo_end() -> void:
 		return
 	%DemoRecap.text = (
 		"Trusted Slayer | Margin Coat owned\n"
-		+ ("Deal signed: Glass Mile changed hands." if _deal_signed() else "No Deal with Leona.")
+		+ (
+			"Deal signed: Glass Mile changed hands."
+			if GameState.leona_deal_signed
+			else "No Deal with Leona."
+		)
 	)
 	%DemoEnd.show()
 	%ContinueFreePlay.grab_focus()
