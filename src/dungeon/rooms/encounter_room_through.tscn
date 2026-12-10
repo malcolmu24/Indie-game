@@ -121,7 +121,7 @@ mesh = SubResource("BoxMesh_8")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WallEast"]
 shape = SubResource("BoxShape3D_9")
 
-[node name="Cover1" type="StaticBody3D" parent="." groups=["camera_occluder"]]
+[node name="Cover1" type="StaticBody3D" parent="." groups=["camera_occluder", "camera_soft_occluder"]]
 position = Vector3(-3, 1.2, 1)
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover1"]
@@ -130,7 +130,7 @@ mesh = SubResource("BoxMesh_11")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Cover1"]
 shape = SubResource("BoxShape3D_12")
 
-[node name="Cover2" type="StaticBody3D" parent="." groups=["camera_occluder"]]
+[node name="Cover2" type="StaticBody3D" parent="." groups=["camera_occluder", "camera_soft_occluder"]]
 position = Vector3(3, 1.2, 1)
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover2"]

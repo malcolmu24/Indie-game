@@ -733,6 +733,17 @@ outline_size = 10
 modulate = Color(0.9451, 0.8196, 0.6078, 1)
 text = "KILN OFFICE / LEONA VALLI"
 
+[node name="TradeNotice" type="Label3D" parent="Districts/Glassworks/KilnOfficeFacade"]
+unique_name_in_owner = true
+visible = false
+position = Vector3(0, 0.1, 5.15)
+pixel_size = 0.01
+font_size = 32
+outline_size = 10
+modulate = Color(0.9451, 0.8196, 0.6078, 1)
+text = "SIGNED: GLASS MILE → MARGIN OFFICE
+Exclusive license: Neon signage and shop lamps"
+
 [node name="CoatShopFacade" type="StaticBody3D" parent="Districts/Glassworks" groups=["camera_occluder"]]
 position = Vector3(108, 2.5, -199.5)
 
@@ -1170,7 +1181,7 @@ position = Vector3(160, 0, -116)
 [node name="CanalGateArch" type="Node3D" parent="."]
 position = Vector3(160, 0, -30)
 
-[node name="PillarWest" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+[node name="PillarWest" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder", "camera_soft_occluder"]]
 position = Vector3(-2.75, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/PillarWest"]
@@ -1179,7 +1190,7 @@ mesh = SubResource("BoxMesh_103")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/PillarWest"]
 shape = SubResource("BoxShape3D_104")
 
-[node name="PillarEast" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+[node name="PillarEast" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder", "camera_soft_occluder"]]
 position = Vector3(2.75, 2.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/PillarEast"]
@@ -1188,7 +1199,7 @@ mesh = SubResource("BoxMesh_103")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/PillarEast"]
 shape = SubResource("BoxShape3D_104")
 
-[node name="Lintel" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+[node name="Lintel" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder", "camera_soft_occluder"]]
 position = Vector3(0, 5.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/Lintel"]
@@ -1197,7 +1208,7 @@ mesh = SubResource("BoxMesh_105")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CanalGateArch/Lintel"]
 shape = SubResource("BoxShape3D_106")
 
-[node name="Gate" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder"]]
+[node name="Gate" type="StaticBody3D" parent="CanalGateArch" groups=["camera_occluder", "camera_soft_occluder"]]
 position = Vector3(0, 2.25, -0.3)
 
 [node name="Mesh" type="MeshInstance3D" parent="CanalGateArch/Gate"]
@@ -1310,6 +1321,7 @@ text = "Market / Breakwater Ward    E / A: interact"
 
 [node name="PersuasionSpinner" parent="UI" instance=ExtResource("2")]
 unique_name_in_owner = true
+visible = false
 offset_left = 380.0
 offset_top = 24.0
 offset_right = 610.0
@@ -1339,5 +1351,62 @@ offset_right = 360.0
 [node name="Status" type="Label" parent="UI"]
 unique_name_in_owner = true
 offset_left = 24.0
-offset_top = 300.0
+offset_top = 282.0
 offset_right = 616.0
+
+[node name="AcceptClear" type="Button" parent="UI"]
+unique_name_in_owner = true
+visible = false
+offset_left = 24.0
+offset_top = 326.0
+offset_right = 162.0
+offset_bottom = 352.0
+text = "Accept Clear"
+
+[node name="CancelClear" type="Button" parent="UI"]
+unique_name_in_owner = true
+visible = false
+disabled = true
+offset_left = 24.0
+offset_top = 326.0
+offset_right = 162.0
+offset_bottom = 352.0
+text = "Cancel Clear"
+
+[node name="BuyCoat" type="Button" parent="UI"]
+unique_name_in_owner = true
+visible = false
+offset_left = 24.0
+offset_top = 326.0
+offset_right = 244.0
+offset_bottom = 352.0
+text = "Buy Margin Coat"
+
+[node name="DemoEnd" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+offset_left = 132.0
+offset_top = 128.0
+offset_right = 508.0
+offset_bottom = 252.0
+
+[node name="Content" type="VBoxContainer" parent="UI/DemoEnd"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="UI/DemoEnd/Content"]
+layout_mode = 2
+text = "Demo complete"
+horizontal_alignment = 1
+
+[node name="DemoRecap" type="Label" parent="UI/DemoEnd/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="ContinueFreePlay" type="Button" parent="UI/DemoEnd/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Continue free play"

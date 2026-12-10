@@ -4,6 +4,9 @@ const RANKS: SlayerRank = preload("res://data/progression/ranks.tres")
 const APPEARANCE_CATALOG: AppearanceCatalog = preload(
 	"res://data/character/appearance_catalog.tres"
 )
+const LEONA: FactionDef = preload("res://data/factions/margin_office.tres")
+const GLASS_MILE: TerritoryDef = preload("res://data/territories/glass_mile.tres")
+const SIGNING_BONUS: int = 40
 
 var xp: int = 0
 var gold: int = 0
@@ -11,6 +14,9 @@ var reputation: Dictionary[String, int] = {}
 var fresh_proof: Dictionary[String, int] = {}
 var owned_items: Array[String] = []
 var territory_owners: Dictionary[String, String] = {}
+var negotiation_resolved: bool = false
+var leona_deal_signed: bool = false
+var demo_end_seen: bool = false
 var active_contract: ContractDef
 var forced_run_seed: int = -1
 var last_run_seed: int = -1
@@ -89,6 +95,21 @@ func can_negotiate_with(faction_id: StringName, min_reputation: int = 20) -> boo
 	)
 
 
+func sign_leona_deal() -> bool:
+	var faction_id: StringName = LEONA.faction_id
+	if leona_deal_signed or not can_negotiate_with(faction_id, LEONA.min_negotiation_reputation):
+		return false
+	var key: String = String(faction_id)
+	fresh_proof[key] -= 1
+	leona_deal_signed = true
+	negotiation_resolved = true
+	territory_owners[String(GLASS_MILE.territory_id)] = key
+	gold += SIGNING_BONUS
+	EventBus.fresh_proof_changed.emit(faction_id, fresh_proof[key])
+	EventBus.gold_changed.emit(gold)
+	return true
+
+
 func accept_contract(contract: ContractDef) -> bool:
 	if contract == null or active_contract != null or rank() < contract.min_rank:
 		return false
@@ -118,6 +139,9 @@ func reset_state() -> void:
 	fresh_proof.clear()
 	owned_items.clear()
 	territory_owners.clear()
+	negotiation_resolved = false
+	leona_deal_signed = false
+	demo_end_seen = false
 	active_contract = null
 	forced_run_seed = -1
 	last_run_seed = -1

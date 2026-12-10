@@ -9,6 +9,7 @@ const BORDER_IDLE: Color = Color(0.345098, 0.403922, 0.478431, 1.0)
 const BORDER_ACTIVE: Color = Color(0.956863, 0.768627, 0.415686, 1.0)
 const TEXT_LIGHT: Color = Color(0.890196, 0.909804, 0.909804, 1.0)
 const BUTTON_BG: Color = Color(0.164706, 0.203922, 0.262745, 1.0)
+const MARGIN_COAT: ItemDef = preload("res://data/clothes/margin_coat_item.tres")
 
 const OPTION_SPECS: Array[Dictionary] = [
 	{"field": &"body_type", "label": "BODY"},
@@ -43,6 +44,13 @@ var _next_buttons: Dictionary[StringName, Button] = {}
 
 func _ready() -> void:
 	_rng.randomize()
+	if not GameState.owned_items.has(MARGIN_COAT.item_id):
+		var available: Array[AppearanceOptionDef] = catalog.outerwear_options.filter(
+			func(option: AppearanceOptionDef) -> bool:
+				return option == null or option.option_id != MARGIN_COAT.item_id
+		)
+		catalog = catalog.duplicate() as AppearanceCatalog
+		catalog.outerwear_options = available
 	_draft = catalog.sanitize(GameState.appearance)
 	_build_option_rows()
 	_style_action_buttons()

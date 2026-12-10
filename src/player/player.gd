@@ -45,7 +45,8 @@ func _ready() -> void:
 		$Visual/Placeholder.hide()
 		_visual.add_child(_character)
 		if _character is ModularCharacter:
-			(_character as ModularCharacter).apply_appearance(GameState.appearance)
+			_apply_appearance(GameState.appearance)
+			EventBus.appearance_changed.connect(_apply_appearance)
 			var sword_mount: BoneAttachment3D = $Visual/Placeholder/SwordMeshMount
 			sword_mount.reparent(_character.get_node("Skeleton3D"), false)
 			sword_mount.position = Vector3.ZERO
@@ -57,14 +58,18 @@ func _ready() -> void:
 		health.changed.connect(_on_health_changed)
 
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"dodge"):
-		_dodge_pending = true
-		get_viewport().set_input_as_handled()
+func _apply_appearance(appearance: CharacterAppearance) -> void:
+	(_character as ModularCharacter).apply_appearance(appearance)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"attack"):
+	if event.is_action_pressed(&"dodge"):
+		var focused: BaseButton = get_viewport().gui_get_focus_owner() as BaseButton
+		if focused != null and not focused.disabled and event.is_action_pressed(&"ui_accept"):
+			return
+		_dodge_pending = true
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"attack"):
 		_attack_pending = true
 	elif event.is_action_pressed(&"use_item"):
 		use_tonic()
