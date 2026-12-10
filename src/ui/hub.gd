@@ -47,8 +47,9 @@ func _ready() -> void:
 	_shop.interacted.connect(_on_coat_shop_interacted)
 	_shop.player_in_range_changed.connect(_on_shop_range_changed)
 	%AcceptClear.pressed.connect(_accept_clear)
+	%CancelClear.pressed.connect(_cancel_clear)
 	%AcceptClear.focus_neighbor_top = %AcceptClear.get_path_to(_spin_button)
-	_spin_button.focus_neighbor_bottom = _spin_button.get_path_to(%AcceptClear)
+	%CancelClear.focus_neighbor_top = %CancelClear.get_path_to(_spin_button)
 	%BuyCoat.pressed.connect(_buy_coat)
 	%ContinueFreePlay.pressed.connect(_dismiss_end_card)
 	_spinner.persuasion_resolved.connect(_resolve_spin)
@@ -117,10 +118,15 @@ func _on_kiln_office_interacted(_actor: Node3D) -> void:
 
 func _refresh_office() -> void:
 	var contract_status: String
+	var can_cancel: bool = GameState.active_contract == LEONA_CLEAR and not _leaving
 	%AcceptClear.disabled = (
 		GameState.active_contract != null or GameState.rank() < LEONA_CLEAR.min_rank
 	)
-	%AcceptClear.show()
+	%AcceptClear.visible = not can_cancel
+	%CancelClear.visible = can_cancel
+	%CancelClear.disabled = not can_cancel
+	var contract_button: Button = %CancelClear if can_cancel else %AcceptClear
+	_spin_button.focus_neighbor_bottom = _spin_button.get_path_to(contract_button)
 	if GameState.active_contract != null:
 		contract_status = "Clear active: defeat %d, then extract alive." % LEONA_CLEAR.kill_quota
 	elif GameState.rank() < LEONA_CLEAR.min_rank:
@@ -133,7 +139,7 @@ func _refresh_office() -> void:
 	if offer_status.is_empty():
 		offer_status = "Spin with fresh proof to negotiate."
 	_status.text = "Leona Valli: %s\n%s" % [contract_status, offer_status]
-	_focus_panel_buttons([%AcceptClear, _spin_button])
+	_focus_panel_buttons([%AcceptClear, _spin_button, %CancelClear])
 
 
 func _trade_status() -> String:
@@ -155,10 +161,22 @@ func _accept_clear() -> void:
 		_refresh_office()
 
 
+func _cancel_clear() -> void:
+	if (
+		not _leaving
+		and _spinner.visible
+		and _office.player_in_range()
+		and GameState.active_contract == LEONA_CLEAR
+		and GameState.cancel_contract()
+	):
+		_refresh_office()
+
+
 func _on_office_range_changed(in_range: bool) -> void:
 	if not in_range and _spinner.visible:
 		_spinner.hide()
 		%AcceptClear.hide()
+		%CancelClear.hide()
 		_status.text = ""
 
 

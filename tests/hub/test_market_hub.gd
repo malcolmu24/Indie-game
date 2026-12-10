@@ -133,6 +133,40 @@ func test_canal_gate_fades_without_collapsing_the_camera_arm() -> void:
 	assert_float(gate.transparency).is_greater(0.5)
 
 
+func test_cancelling_clear_before_canal_gate_starts_a_free_hunt_without_penalty() -> void:
+	var previous_mount: Node = SceneRouter._mount
+	var previous_scene: Node = SceneRouter._current
+	var mount: Node = auto_free(Node.new())
+	add_child(mount)
+	SceneRouter._mount = mount
+	SceneRouter._current = null
+	GameState.add_xp(40)
+	GameState.change_reputation(&"margin_office", 20)
+	SceneRouter.show_hub()
+	var hub: MarketHub = SceneRouter._current
+	var office: PlayerInteractable = hub.get_node("%KilnOffice")
+	var cancel: Button = hub.get_node("%CancelClear")
+	await _walk_to(hub, office)
+	_press(office)
+	assert_bool(cancel.visible).is_false()
+	hub.get_node("%AcceptClear").pressed.emit()
+	assert_bool(cancel.visible and not cancel.disabled and cancel.has_focus()).is_true()
+	cancel.pressed.emit()
+	assert_bool(cancel.visible).is_false()
+	assert_bool(hub.get_node("%AcceptClear").has_focus()).is_true()
+
+	var gate: PlayerInteractable = hub.get_node("%CanalGate")
+	await _walk_to(hub, gate)
+	_press(gate)
+	var dungeon: Dungeon = SceneRouter._current
+	assert_object(dungeon._config.contract).is_null()
+	var recap: String = SceneRouter.settle_run(dungeon._config, RunResult.new())
+	assert_str(recap).not_contains("Clear failed")
+	assert_int(GameState.reputation_for(&"margin_office")).is_equal(20)
+	SceneRouter._mount = previous_mount
+	SceneRouter._current = previous_scene
+
+
 func test_two_clears_and_a_missed_spin_still_unlock_the_end_card() -> void:
 	var hub: MarketHub = _make("")
 	var office: PlayerInteractable = hub.get_node("%KilnOffice")
